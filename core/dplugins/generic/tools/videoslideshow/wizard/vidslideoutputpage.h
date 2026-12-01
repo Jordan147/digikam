@@ -38,6 +38,8 @@ namespace DigikamGenericVideoSlideShowPlugin
 
 class VidSlideOutputPage : public DWizardPage
 {
+    Q_OBJECT
+
 public:
 
     explicit VidSlideOutputPage(QWizard* const dialog, const QString& title);
@@ -46,6 +48,12 @@ public:
     void initializePage();
     bool validatePage();
     bool isComplete() const;
+
+private Q_SLOTS:
+
+    void slotRefreshCacheList();
+    void slotKeepAllMaterials();
+    void slotDiscardAllMaterials();
 
 private:
 

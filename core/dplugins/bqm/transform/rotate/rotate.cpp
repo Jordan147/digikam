@@ -35,6 +35,7 @@
 
 // Local includes
 
+#include "autoorient.h"
 #include "dlayoutbox.h"
 #include "digikam_debug.h"
 #include "dcombobox.h"
@@ -57,6 +58,7 @@ public:
       : CUSTOM_ANGLE(DImg::ROT270 + 1),
         label(nullptr),
         useExif(nullptr),
+        autoUpright(nullptr),
         comboBox(nullptr),
         frSettings(nullptr)
     {
@@ -67,6 +69,7 @@ public:
     QLabel*               label;
 
     QCheckBox*            useExif;
+    QCheckBox*            autoUpright;
 
     DComboBox*            comboBox;
 
@@ -89,6 +92,7 @@ void Rotate::registerSettingsWidget()
 
     DVBox* const vbox = new DVBox;
     d->useExif        = new QCheckBox(i18n("Use Exif Orientation"), vbox);
+    d->autoUpright    = new QCheckBox(i18n("Auto Upright (People, Sky, Buildings, Cars, Trees, Animals)"), vbox);
 
     d->label     = new QLabel(vbox);
     d->comboBox  = new DComboBox(vbox);
@@ -114,6 +118,9 @@ void Rotate::registerSettingsWidget()
     connect(d->useExif, SIGNAL(toggled(bool)),
             this, SLOT(slotSettingsChanged()));
 
+    connect(d->autoUpright, SIGNAL(toggled(bool)),
+            this, SLOT(slotSettingsChanged()));
+
     connect(d->frSettings, SIGNAL(signalSettingsChanged()),
             this, SLOT(slotSettingsChanged()));
 
@@ -127,8 +134,9 @@ BatchToolSettings Rotate::defaultSettings()
     BatchToolSettings settings;
     FreeRotationContainer defaultPrm = d->frSettings->defaultSettings();
 
-    settings.insert(QLatin1String("useExif"),   true);
-    settings.insert(QLatin1String("rotation"),  d->comboBox->defaultIndex());
+    settings.insert(QLatin1String("useExif"),     true);
+    settings.insert(QLatin1String("autoUpright"), false);
+    settings.insert(QLatin1String("rotation"),    d->comboBox->defaultIndex());
     settings.insert(QLatin1String("angle"),     defaultPrm.angle);
     settings.insert(QLatin1String("antiAlias"), defaultPrm.antiAlias);
     settings.insert(QLatin1String("autoCrop"),  defaultPrm.autoCrop);
@@ -138,6 +146,7 @@ BatchToolSettings Rotate::defaultSettings()
 void Rotate::slotAssignSettings2Widget()
 {
     d->useExif->setChecked(settings()[QLatin1String("useExif")].toBool());
+    d->autoUpright->setChecked(settings()[QLatin1String("autoUpright")].toBool());
     d->comboBox->setCurrentIndex(settings()[QLatin1String("rotation")].toInt());
     FreeRotationContainer prm;
     prm.angle     = settings()[QLatin1String("angle")].toDouble();
@@ -148,18 +157,20 @@ void Rotate::slotAssignSettings2Widget()
 
 void Rotate::slotSettingsChanged()
 {
-    d->label->setEnabled(!d->useExif->isChecked());
-    d->comboBox->setEnabled(!d->useExif->isChecked());
-    d->frSettings->setEnabled(d->comboBox->isEnabled() && d->comboBox->currentIndex() == d->CUSTOM_ANGLE);
+    const bool manualEnabled = !d->useExif->isChecked() && !d->autoUpright->isChecked();
+    d->label->setEnabled(manualEnabled);
+    d->comboBox->setEnabled(manualEnabled);
+    d->frSettings->setEnabled(manualEnabled && d->comboBox->currentIndex() == d->CUSTOM_ANGLE);
 
     BatchToolSettings settings;
     FreeRotationContainer currentPrm = d->frSettings->settings();
 
-    settings.insert(QLatin1String("useExif"),   d->useExif->isChecked());
-    settings.insert(QLatin1String("rotation"),  d->comboBox->currentIndex());
-    settings.insert(QLatin1String("angle"),     currentPrm.angle);
-    settings.insert(QLatin1String("antiAlias"), currentPrm.antiAlias);
-    settings.insert(QLatin1String("autoCrop"),  currentPrm.autoCrop);
+    settings.insert(QLatin1String("useExif"),     d->useExif->isChecked());
+    settings.insert(QLatin1String("autoUpright"), d->autoUpright->isChecked());
+    settings.insert(QLatin1String("rotation"),    d->comboBox->currentIndex());
+    settings.insert(QLatin1String("angle"),       currentPrm.angle);
+    settings.insert(QLatin1String("antiAlias"),   currentPrm.antiAlias);
+    settings.insert(QLatin1String("autoCrop"),    currentPrm.autoCrop);
 
     BatchTool::slotSettingsChanged(settings);
 }
@@ -167,15 +178,16 @@ void Rotate::slotSettingsChanged()
 bool Rotate::toolOperations()
 {
     FreeRotationContainer prm;
-    bool useExif  = settings()[QLatin1String("useExif")].toBool();
-    int rotation  = settings()[QLatin1String("rotation")].toInt();
-    prm.angle     = settings()[QLatin1String("angle")].toDouble();
-    prm.antiAlias = settings()[QLatin1String("antiAlias")].toBool();
-    prm.autoCrop  = settings()[QLatin1String("autoCrop")].toInt();
+    bool useExif     = settings()[QLatin1String("useExif")].toBool();
+    bool autoUpright = settings()[QLatin1String("autoUpright")].toBool();
+    int rotation     = settings()[QLatin1String("rotation")].toInt();
+    prm.angle        = settings()[QLatin1String("angle")].toDouble();
+    prm.antiAlias    = settings()[QLatin1String("antiAlias")].toBool();
+    prm.autoCrop     = settings()[QLatin1String("autoCrop")].toInt();
 
-    // JPEG image : lossless method if non-custom rotation angle.
+    // JPEG image : lossless method if non-custom rotation angle (when not using Auto Upright).
 
-    if (JPEGUtils::isJpegImage(inputUrl().toLocalFile()) && image().isNull())
+    if (!autoUpright && JPEGUtils::isJpegImage(inputUrl().toLocalFile()) && image().isNull())
     {
         JPEGUtils::JpegRotator rotator(inputUrl().toLocalFile());
         rotator.setDestinationFile(outputUrl().toLocalFile());
@@ -208,7 +220,7 @@ bool Rotate::toolOperations()
         }
     }
 
-    // Non-JPEG image: DImg
+    // Non-JPEG image or Auto Upright: DImg
 
     if (!loadToDImg())
     {
@@ -220,7 +232,28 @@ bool Rotate::toolOperations()
         // Exif rotation is currently not recorded to image history
         image().rotateAndFlip(LoadSaveThread::exifOrientation(image(), inputUrl().toLocalFile()));
     }
-    else
+
+    if (autoUpright)
+    {
+        const int angle = AutoOrient::detectUprightRotation(image());
+
+        if (angle == 90)
+        {
+            DImgBuiltinFilter filter(DImgBuiltinFilter::Rotate90);
+            applyFilter(&filter);
+        }
+        else if (angle == 180)
+        {
+            DImgBuiltinFilter filter(DImgBuiltinFilter::Rotate180);
+            applyFilter(&filter);
+        }
+        else if (angle == 270)
+        {
+            DImgBuiltinFilter filter(DImgBuiltinFilter::Rotate270);
+            applyFilter(&filter);
+        }
+    }
+    else if (!useExif)
     {
         DImgBuiltinFilter filter;
 

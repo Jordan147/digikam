@@ -137,6 +137,12 @@ public:
     explicit VidSlideSettings();
     ~VidSlideSettings();
 
+    struct SubdirPreface
+    {
+        bool    enabled = true;
+        QString title;
+    };
+
     // Read and write settings in config file between sessions.
     void  readSettings(KConfigGroup& group);
     void  writeSettings(KConfigGroup& group);
@@ -146,6 +152,16 @@ public:
     qreal   videoFrameRate() const;     // Return the current video frame rate.
     QString videoCodec()     const;     // Return the current video ffmpeg codec name.
     QString videoFormat()    const;     // Return the current video format extension.
+
+    // Directory structure & media helpers.
+    QString     detectRootDirectory()    const;
+    QString     detectTopLevelName()     const;
+    QStringList detectSubdirectories()   const;
+    QString     subdirectoryForUrl(const QUrl& url, const QString& rootDir) const;
+    void        syncDirectoryMetadata();
+    QString     materialCacheDir()       const;
+    static bool compareSubdirNames(const QString& a, const QString& b);
+    static bool isVideoFile(const QString& filePath);
 
     // Helper methods to fill combobox from GUI.
     static QMap<VidType,    QString> videoTypeNames();
@@ -179,6 +195,22 @@ public:
 
     FileSaveConflictBox::ConflictRule conflictRule;  // Rule to follow if video file already exists.
     QUrl                              outputDir;     // Encoded video stream directory.
+
+    // ---------------------
+
+    bool                              enablePrologue;       // Show top-level folder name as opening title segment.
+    QString                           prologueTitle;        // Editable opening title text.
+    int                               titleFrames;          // Frames to display prologue/preface title cards.
+
+    bool                              enableSubdirPrefaces; // Insert section preface when subdirectory changes.
+    QMap<QString, SubdirPreface>      subdirPrefaces;       // Per-subdirectory preface settings (key = relative subdir).
+
+    bool                              enableVideoClips;     // Support video files with automatic 3-segment story clipping.
+    int                               videoClipCount;       // Number of story segments to clip per video (default 3).
+    bool                              enableAutoOrient;     // Automatically upright-orient photos (people, sky, buildings, cars, trees, animals).
+
+    bool                              enableMaterialCache;  // Keep transcoded photo/video materials to speed up regeneration.
+    QStringList                       discardedMaterials;   // Cache keys explicitly marked for discard on regeneration.
 
     // ---------------------
 

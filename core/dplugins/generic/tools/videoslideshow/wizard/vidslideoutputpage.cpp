@@ -24,8 +24,14 @@
 
 // Qt includes
 
+#include <QCheckBox>
+#include <QDir>
+#include <QGroupBox>
+#include <QHBoxLayout>
 #include <QIcon>
 #include <QLabel>
+#include <QListWidget>
+#include <QPushButton>
 #include <QUrl>
 #include <QWidget>
 #include <QApplication>
@@ -44,6 +50,7 @@
 // Local includes
 
 #include "vidslidewizard.h"
+#include "vidslidematerialcache.h"
 #include "dfileselector.h"
 #include "filesaveconflictbox.h"
 
@@ -61,6 +68,10 @@ public:
         conflictBox(nullptr),
         playerVal(nullptr),
         formatVal(nullptr),
+        cacheCheck(nullptr),
+        cacheList(nullptr),
+        keepAllBtn(nullptr),
+        discardAllBtn(nullptr),
         wizard(nullptr),
         settings(nullptr)
     {
@@ -76,6 +87,10 @@ public:
     FileSaveConflictBox* conflictBox;
     QComboBox*           playerVal;
     QComboBox*           formatVal;
+    QCheckBox*           cacheCheck;
+    QListWidget*         cacheList;
+    QPushButton*         keepAllBtn;
+    QPushButton*         discardAllBtn;
     VidSlideWizard*      wizard;
     VidSlideSettings*    settings;
 };
@@ -156,6 +171,26 @@ VidSlideOutputPage::VidSlideOutputPage(QWizard* const dialog, const QString& tit
 
     // --------------------
 
+    QGroupBox* const cacheGrp = new QGroupBox(i18n("Transcoded Material Cache"), main);
+    d->cacheCheck             = new QCheckBox(i18n("Preserve transcoded photos and video clips to speed up regeneration"), cacheGrp);
+    d->cacheList              = new QListWidget(cacheGrp);
+    d->cacheList->setMaximumHeight(130);
+    d->keepAllBtn             = new QPushButton(i18n("Keep All"), cacheGrp);
+    d->discardAllBtn          = new QPushButton(i18n("Discard All"), cacheGrp);
+
+    QHBoxLayout* const btnLayout = new QHBoxLayout;
+    btnLayout->addWidget(d->keepAllBtn);
+    btnLayout->addWidget(d->discardAllBtn);
+    btnLayout->addStretch(10);
+
+    QGridLayout* const cacheGrid = new QGridLayout(cacheGrp);
+    cacheGrid->setSpacing(QApplication::style()->pixelMetric(QStyle::PM_DefaultLayoutSpacing));
+    cacheGrid->addWidget(d->cacheCheck, 0, 0, 1, 1);
+    cacheGrid->addWidget(d->cacheList,  1, 0, 1, 1);
+    cacheGrid->addLayout(btnLayout,     2, 0, 1, 1);
+
+    // --------------------
+
     QGridLayout* const grid = new QGridLayout(main);
     grid->setSpacing(QApplication::style()->pixelMetric(QStyle::PM_DefaultLayoutSpacing));
     grid->addWidget(formatLabel,     0, 0, 1, 1);
@@ -166,7 +201,8 @@ VidSlideOutputPage::VidSlideOutputPage(QWizard* const dialog, const QString& tit
     grid->addWidget(d->conflictBox,  3, 0, 1, 2);
     grid->addWidget(playerLabel,     4, 0, 1, 1);
     grid->addWidget(d->playerVal,    4, 1, 1, 1);
-    grid->setRowStretch(5, 10);
+    grid->addWidget(cacheGrp,        5, 0, 1, 2);
+    grid->setRowStretch(6, 10);
 
     setPageWidget(main);
     setLeftBottomPix(QIcon::fromTheme(QLatin1String("folder-video")));
@@ -176,11 +212,84 @@ VidSlideOutputPage::VidSlideOutputPage(QWizard* const dialog, const QString& tit
 
     connect(d->destUrl, SIGNAL(signalUrlSelected(QUrl)),
             this, SIGNAL(completeChanged()));
+
+    connect(d->destUrl, SIGNAL(signalUrlSelected(QUrl)),
+            this, SLOT(slotRefreshCacheList()));
+
+    connect(d->cacheCheck, SIGNAL(toggled(bool)),
+            d->cacheList, SLOT(setEnabled(bool)));
+
+    connect(d->cacheCheck, SIGNAL(toggled(bool)),
+            d->keepAllBtn, SLOT(setEnabled(bool)));
+
+    connect(d->cacheCheck, SIGNAL(toggled(bool)),
+            d->discardAllBtn, SLOT(setEnabled(bool)));
+
+    connect(d->keepAllBtn, SIGNAL(clicked()),
+            this, SLOT(slotKeepAllMaterials()));
+
+    connect(d->discardAllBtn, SIGNAL(clicked()),
+            this, SLOT(slotDiscardAllMaterials()));
 }
 
 VidSlideOutputPage::~VidSlideOutputPage()
 {
     delete d;
+}
+
+void VidSlideOutputPage::slotRefreshCacheList()
+{
+    d->cacheList->clear();
+
+    const QString outDir = d->destUrl->fileDlgPath();
+
+    if (outDir.isEmpty())
+    {
+        return;
+    }
+
+    VidSlideMaterialCache cache(QDir(outDir).filePath(QLatin1String(".vidslide_cache")));
+    cache.loadManifest();
+
+    const QList<VidSlideMaterialCache::MaterialEntry> entries = cache.entries();
+
+    for (const VidSlideMaterialCache::MaterialEntry& entry : entries)
+    {
+        const QString sizeStr = QString::number(qMax<qint64>(1, entry.cachedBytes / 1024)) + QLatin1String(" KB");
+        const QString text    = QString::fromLatin1("[%1] %2 (%3x%4, %5)")
+                                    .arg(entry.kind)
+                                    .arg(entry.label)
+                                    .arg(entry.width)
+                                    .arg(entry.height)
+                                    .arg(sizeStr);
+
+        QListWidgetItem* const item = new QListWidgetItem(text, d->cacheList);
+        item->setData(Qt::UserRole, entry.key);
+        item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
+
+        const bool discarded = d->settings->discardedMaterials.contains(entry.key);
+        item->setCheckState(discarded ? Qt::Unchecked : Qt::Checked);
+    }
+
+    const bool hasItems = (d->cacheList->count() > 0);
+    d->keepAllBtn->setEnabled(d->cacheCheck->isChecked() && hasItems);
+    d->discardAllBtn->setEnabled(d->cacheCheck->isChecked() && hasItems);
+}
+
+void VidSlideOutputPage::slotKeepAllMaterials()
+{
+    for (int i = 0; i < d->cacheList->count(); ++i)
+    {
+        d->cacheList->item(i)->setCheckState(Qt::Checked);
+    }
+}
+
+void VidSlideOutputPage::slotDiscardAllMaterials()
+{
+    for (int i = 0; i < d->cacheList->count(); ++i)
+    {
+        d->cacheList->item(i)->setCheckState(Qt::Unchecked);
+    }
 }
 
 void VidSlideOutputPage::initializePage()
@@ -189,6 +298,9 @@ void VidSlideOutputPage::initializePage()
     d->destUrl->setFileDlgPath(d->settings->outputDir.toLocalFile());
     d->conflictBox->setConflictRule(d->settings->conflictRule);
     d->playerVal->setCurrentIndex(d->settings->outputPlayer);
+    d->cacheCheck->setChecked(d->settings->enableMaterialCache);
+    d->cacheList->setEnabled(d->settings->enableMaterialCache);
+    slotRefreshCacheList();
 }
 
 bool VidSlideOutputPage::validatePage()
@@ -196,10 +308,23 @@ bool VidSlideOutputPage::validatePage()
     if (d->destUrl->fileDlgPath().isEmpty())
         return false;
 
-    d->settings->vFormat      = (VidSlideSettings::VidFormat)d->formatVal->currentIndex();
-    d->settings->outputDir    = QUrl::fromLocalFile(d->destUrl->fileDlgPath());
-    d->settings->conflictRule = d->conflictBox->conflictRule();
-    d->settings->outputPlayer = (VidSlideSettings::VidPlayer)d->playerVal->currentIndex();
+    d->settings->vFormat             = (VidSlideSettings::VidFormat)d->formatVal->currentIndex();
+    d->settings->outputDir           = QUrl::fromLocalFile(d->destUrl->fileDlgPath());
+    d->settings->conflictRule        = d->conflictBox->conflictRule();
+    d->settings->outputPlayer        = (VidSlideSettings::VidPlayer)d->playerVal->currentIndex();
+    d->settings->enableMaterialCache = d->cacheCheck->isChecked();
+
+    d->settings->discardedMaterials.clear();
+
+    for (int i = 0; i < d->cacheList->count(); ++i)
+    {
+        QListWidgetItem* const item = d->cacheList->item(i);
+
+        if (item->checkState() == Qt::Unchecked)
+        {
+            d->settings->discardedMaterials.append(item->data(Qt::UserRole).toString());
+        }
+    }
 
     return true;
 }

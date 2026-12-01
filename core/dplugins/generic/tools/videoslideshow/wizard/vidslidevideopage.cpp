@@ -24,9 +24,15 @@
 
 // Qt includes
 
+#include <QCheckBox>
+#include <QFileInfo>
+#include <QHeaderView>
 #include <QIcon>
 #include <QLabel>
+#include <QLineEdit>
+#include <QScrollArea>
 #include <QSpinBox>
+#include <QTreeWidget>
 #include <QUrl>
 #include <QWidget>
 #include <QApplication>
@@ -66,6 +72,12 @@ public:
         codecVal(nullptr),
         transVal(nullptr),
         effVal(nullptr),
+        prologueCheck(nullptr),
+        prologueEdit(nullptr),
+        videoClipsCheck(nullptr),
+        autoOrientCheck(nullptr),
+        subdirPrefCheck(nullptr),
+        subdirTree(nullptr),
         duration(nullptr),
         wizard(nullptr),
         settings(nullptr),
@@ -87,6 +99,12 @@ public:
     QComboBox*         codecVal;
     QComboBox*         transVal;
     QComboBox*         effVal;
+    QCheckBox*         prologueCheck;
+    QLineEdit*         prologueEdit;
+    QCheckBox*         videoClipsCheck;
+    QCheckBox*         autoOrientCheck;
+    QCheckBox*         subdirPrefCheck;
+    QTreeWidget*       subdirTree;
     QLabel*            duration;
     VidSlideWizard*    wizard;
     VidSlideSettings*  settings;
@@ -270,6 +288,39 @@ VidSlideVideoPage::VidSlideVideoPage(QWizard* const dialog, const QString& title
 
     // --------------------
 
+    QGroupBox* const storyGrp  = new QGroupBox(i18n("Story Structure, Chapters && Video Clips"), main);
+    d->prologueCheck           = new QCheckBox(i18n("Show top-level folder name as opening prologue:"), storyGrp);
+    d->prologueEdit            = new QLineEdit(storyGrp);
+    d->prologueEdit->setPlaceholderText(i18n("Opening prologue title"));
+
+    d->videoClipsCheck         = new QCheckBox(i18n("Support videos: automatically clip 3 story segments and play sequentially"), storyGrp);
+    d->autoOrientCheck         = new QCheckBox(i18n("Automatically upright-orient photos (people, sky, buildings, cars, trees, animals)"), storyGrp);
+
+    d->subdirPrefCheck         = new QCheckBox(i18n("Insert chapter preface when switching subdirectories:"), storyGrp);
+    d->subdirTree              = new QTreeWidget(storyGrp);
+    d->subdirTree->setHeaderLabels(QStringList() << i18n("Subdirectory (Check to insert)") << i18n("Preface Title (Double-click to edit)"));
+    d->subdirTree->setRootIsDecorated(false);
+    d->subdirTree->setMaximumHeight(130);
+    d->subdirTree->header()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
+    d->subdirTree->header()->setSectionResizeMode(1, QHeaderView::Stretch);
+
+    QGridLayout* const storyGrid = new QGridLayout(storyGrp);
+    storyGrid->setSpacing(QApplication::style()->pixelMetric(QStyle::PM_DefaultLayoutSpacing));
+    storyGrid->addWidget(d->prologueCheck,   0, 0, 1, 1);
+    storyGrid->addWidget(d->prologueEdit,    0, 1, 1, 1);
+    storyGrid->addWidget(d->videoClipsCheck, 1, 0, 1, 2);
+    storyGrid->addWidget(d->autoOrientCheck, 2, 0, 1, 2);
+    storyGrid->addWidget(d->subdirPrefCheck, 3, 0, 1, 2);
+    storyGrid->addWidget(d->subdirTree,      4, 0, 1, 2);
+
+    connect(d->prologueCheck, SIGNAL(toggled(bool)),
+            d->prologueEdit, SLOT(setEnabled(bool)));
+
+    connect(d->subdirPrefCheck, SIGNAL(toggled(bool)),
+            d->subdirTree, SLOT(setEnabled(bool)));
+
+    // --------------------
+
     d->duration     = new QLabel(main);
 
     // --------------------
@@ -288,10 +339,16 @@ VidSlideVideoPage::VidSlideVideoPage(QWizard* const dialog, const QString& title
     grid->addWidget(d->codecVal,     4, 1, 1, 1);
     grid->addWidget(effGrp,          5, 0, 1, 2);
     grid->addWidget(transGrp,        6, 0, 1, 2);
-    grid->addWidget(d->duration,     7, 0, 1, 2);
-    grid->setRowStretch(8, 10);
+    grid->addWidget(storyGrp,        7, 0, 1, 2);
+    grid->addWidget(d->duration,     8, 0, 1, 2);
+    grid->setRowStretch(9, 10);
 
-    setPageWidget(main);
+    QScrollArea* const scroll = new QScrollArea(this);
+    scroll->setWidgetResizable(true);
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setWidget(main);
+
+    setPageWidget(scroll);
     setLeftBottomPix(QIcon::fromTheme(QLatin1String("video-mp4")));
 
     // --------------------
@@ -348,6 +405,35 @@ void VidSlideVideoPage::initializePage()
     d->transVal->setCurrentIndex(d->settings->transition);
     d->transPreview->setImagesList(d->settings->inputImages);
     d->effPreview->setImagesList(d->settings->inputImages);
+
+    d->settings->syncDirectoryMetadata();
+
+    d->prologueCheck->setChecked(d->settings->enablePrologue);
+    d->prologueEdit->setEnabled(d->settings->enablePrologue);
+    d->prologueEdit->setText(d->settings->prologueTitle);
+    d->videoClipsCheck->setChecked(d->settings->enableVideoClips);
+    d->autoOrientCheck->setChecked(d->settings->enableAutoOrient);
+
+    d->subdirPrefCheck->setChecked(d->settings->enableSubdirPrefaces);
+    d->subdirTree->clear();
+
+    const QStringList subdirs = d->settings->detectSubdirectories();
+
+    for (const QString& sub : subdirs)
+    {
+        const VidSlideSettings::SubdirPreface pref = d->settings->subdirPrefaces.value(sub);
+        QTreeWidgetItem* const item = new QTreeWidgetItem(d->subdirTree);
+        item->setText(0, sub);
+        item->setText(1, pref.title);
+        item->setData(0, Qt::UserRole, sub);
+        item->setFlags(item->flags() | Qt::ItemIsUserCheckable | Qt::ItemIsEditable);
+        item->setCheckState(0, pref.enabled ? Qt::Checked : Qt::Unchecked);
+    }
+
+    const bool hasSubdirs = !subdirs.isEmpty();
+    d->subdirPrefCheck->setEnabled(hasSubdirs);
+    d->subdirTree->setEnabled(hasSubdirs && d->settings->enableSubdirPrefaces);
+
     slotSlideDuration();
 }
 
@@ -362,6 +448,32 @@ bool VidSlideVideoPage::validatePage()
     d->settings->vCodec     = (VidSlideSettings::VidCodec)d->codecVal->currentData().toInt();
     d->settings->vEffect    = (EffectMngr::EffectType)d->effVal->currentIndex();
     d->settings->transition = (TransitionMngr::TransType)d->transVal->currentIndex();
+
+    d->settings->enablePrologue       = d->prologueCheck->isChecked();
+    d->settings->prologueTitle        = d->prologueEdit->text().trimmed();
+    d->settings->enableVideoClips     = d->videoClipsCheck->isChecked();
+    d->settings->enableAutoOrient     = d->autoOrientCheck->isChecked();
+    d->settings->enableSubdirPrefaces = d->subdirPrefCheck->isChecked();
+
+    for (int i = 0; i < d->subdirTree->topLevelItemCount(); ++i)
+    {
+        QTreeWidgetItem* const item = d->subdirTree->topLevelItem(i);
+        const QString sub           = item->data(0, Qt::UserRole).toString();
+
+        if (!sub.isEmpty())
+        {
+            VidSlideSettings::SubdirPreface pref;
+            pref.enabled = (item->checkState(0) == Qt::Checked);
+            pref.title   = item->text(1).trimmed();
+
+            if (pref.title.isEmpty())
+            {
+                pref.title = QFileInfo(sub).fileName();
+            }
+
+            d->settings->subdirPrefaces[sub] = pref;
+        }
+    }
 
     return true;
 }

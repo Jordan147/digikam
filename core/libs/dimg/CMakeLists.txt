@@ -111,6 +111,7 @@ set(libdimgfilters_SRCS
     filters/transform/freerotationsettings.cpp
     filters/transform/shearfilter.cpp
     filters/transform/autocrop.cpp
+    filters/transform/autoorient.cpp
     filters/greycstoration/greycstorationfilter.cpp
     filters/greycstoration/greycstorationsettings.cpp
     filters/lens/antivignettingfilter.cpp

@@ -24,7 +24,16 @@
 
 // Qt includes
 
+#include <QCollator>
+#include <QDir>
+#include <QFileInfo>
+#include <QMimeDatabase>
+#include <QRegularExpression>
 #include <QStandardPaths>
+
+// C++ includes
+
+#include <algorithm>
 
 // KDE includes
 
@@ -47,9 +56,16 @@ VidSlideSettings::VidSlideSettings()
     vEffect      = EffectMngr::None;
     transition   = TransitionMngr::None;
     abitRate     = 64000;
-    conflictRule = FileSaveConflictBox::OVERWRITE;
-    outputDir    = QUrl::fromLocalFile(QStandardPaths::writableLocation(QStandardPaths::MoviesLocation));
-    outputPlayer = INTERNAL;
+    conflictRule         = FileSaveConflictBox::OVERWRITE;
+    outputDir            = QUrl::fromLocalFile(QStandardPaths::writableLocation(QStandardPaths::MoviesLocation));
+    enablePrologue       = true;
+    titleFrames          = 75;
+    enableSubdirPrefaces = true;
+    enableVideoClips     = true;
+    videoClipCount       = 3;
+    enableAutoOrient     = true;
+    enableMaterialCache  = true;
+    outputPlayer         = INTERNAL;
 }
 
 VidSlideSettings::~VidSlideSettings()
@@ -82,6 +98,13 @@ void VidSlideSettings::readSettings(KConfigGroup& group)
                    (int)FileSaveConflictBox::OVERWRITE);
     outputDir    = group.readEntry("OutputDir",
                    QUrl::fromLocalFile(QStandardPaths::writableLocation(QStandardPaths::MoviesLocation)));
+    enablePrologue       = group.readEntry("EnablePrologue",       true);
+    titleFrames          = group.readEntry("TitleFrames",          75);
+    enableSubdirPrefaces = group.readEntry("EnableSubdirPrefaces", true);
+    enableVideoClips     = group.readEntry("EnableVideoClips",     true);
+    videoClipCount       = group.readEntry("VideoClipCount",       3);
+    enableAutoOrient     = group.readEntry("EnableAutoOrient",     true);
+    enableMaterialCache  = group.readEntry("EnableMaterialCache",  true);
     outputPlayer = (VidPlayer)group.readEntry("OutputPlayer",
                    (int)INTERNAL);
 }
@@ -100,6 +123,13 @@ void VidSlideSettings::writeSettings(KConfigGroup& group)
     group.writeEntry("ABitRate",     abitRate);
     group.writeEntry("ConflictRule", (int)conflictRule);
     group.writeEntry("OutputDir",    outputDir);
+    group.writeEntry("EnablePrologue",       enablePrologue);
+    group.writeEntry("TitleFrames",          titleFrames);
+    group.writeEntry("EnableSubdirPrefaces", enableSubdirPrefaces);
+    group.writeEntry("EnableVideoClips",     enableVideoClips);
+    group.writeEntry("VideoClipCount",       videoClipCount);
+    group.writeEntry("EnableAutoOrient",     enableAutoOrient);
+    group.writeEntry("EnableMaterialCache",  enableMaterialCache);
     group.writeEntry("OutputPlayer", (int)outputPlayer);
 }
 
@@ -420,6 +450,241 @@ QMap<VidSlideSettings::VidPlayer, QString> VidSlideSettings::videoPlayerNames()
     pla[DESKTOP]  = i18nc("Video Standard DESKTOP",  "Default from Desktop");
 
     return pla;
+}
+
+QString VidSlideSettings::detectRootDirectory() const
+{
+    if (inputImages.isEmpty())
+    {
+        return QString();
+    }
+
+    QStringList commonParts;
+    bool first = true;
+
+    for (const QUrl& url : inputImages)
+    {
+        const QString localFile = url.toLocalFile();
+
+        if (localFile.isEmpty())
+        {
+            continue;
+        }
+
+        const QString dirPath = QDir::cleanPath(QFileInfo(localFile).absolutePath());
+        const QStringList parts = dirPath.split(QLatin1Char('/'), QString::SkipEmptyParts);
+
+        if (first)
+        {
+            commonParts = parts;
+            first       = false;
+        }
+        else
+        {
+            int matchLen = 0;
+            const int maxLen = qMin(commonParts.size(), parts.size());
+
+            while (matchLen < maxLen && commonParts.at(matchLen) == parts.at(matchLen))
+            {
+                ++matchLen;
+            }
+
+            commonParts = commonParts.mid(0, matchLen);
+        }
+    }
+
+    if (commonParts.isEmpty())
+    {
+        return QFileInfo(inputImages.first().toLocalFile()).absolutePath();
+    }
+
+    return QLatin1Char('/') + commonParts.join(QLatin1Char('/'));
+}
+
+QString VidSlideSettings::detectTopLevelName() const
+{
+    const QString rootDir = detectRootDirectory();
+
+    if (rootDir.isEmpty())
+    {
+        return QString();
+    }
+
+    const QFileInfo fi(QDir::cleanPath(rootDir));
+    return fi.fileName().isEmpty() ? fi.absoluteFilePath() : fi.fileName();
+}
+
+QString VidSlideSettings::subdirectoryForUrl(const QUrl& url, const QString& rootDir) const
+{
+    const QString localFile = url.toLocalFile();
+
+    if (localFile.isEmpty() || rootDir.isEmpty())
+    {
+        return QString();
+    }
+
+    const QDir root(QDir::cleanPath(rootDir));
+    const QString fileDir = QDir::cleanPath(QFileInfo(localFile).absolutePath());
+    const QString rel     = QDir::cleanPath(root.relativeFilePath(fileDir));
+
+    if (rel.isEmpty() || rel == QLatin1String(".") || rel.startsWith(QLatin1String("..")))
+    {
+        return QString();
+    }
+
+    return rel;
+}
+
+QStringList VidSlideSettings::detectSubdirectories() const
+{
+    const QString rootDir = detectRootDirectory();
+
+    if (rootDir.isEmpty())
+    {
+        return QStringList();
+    }
+
+    QStringList subdirs;
+
+    for (const QUrl& url : inputImages)
+    {
+        const QString sub = subdirectoryForUrl(url, rootDir);
+
+        if (!sub.isEmpty() && !subdirs.contains(sub))
+        {
+            subdirs.append(sub);
+        }
+    }
+
+    std::sort(subdirs.begin(), subdirs.end(), VidSlideSettings::compareSubdirNames);
+
+    return subdirs;
+}
+
+namespace
+{
+
+bool extractDateKey(const QString& name, int& dateKey)
+{
+    // Match YYYY-MM-DD, YYYY_MM_DD, YYYY.MM.DD, or YYYYMMDD (year 1900-2099)
+    static const QRegularExpression fullDateRe(
+        QLatin1String("(19\\d{2}|20\\d{2})[-_.]?(0[1-9]|1[0-2])[-_.]?(0[1-9]|[12]\\d|3[01])"));
+    const QRegularExpressionMatch fullMatch = fullDateRe.match(name);
+
+    if (fullMatch.hasMatch())
+    {
+        const int y = fullMatch.captured(1).toInt();
+        const int m = fullMatch.captured(2).toInt();
+        const int d = fullMatch.captured(3).toInt();
+        dateKey = (y * 10000) + (m * 100) + d;
+        return true;
+    }
+
+    // Match YYYY-MM, YYYY_MM, YYYY.MM, or YYYYMM
+    static const QRegularExpression ymRe(
+        QLatin1String("(19\\d{2}|20\\d{2})[-_.]?(0[1-9]|1[0-2])(?!\\d)"));
+    const QRegularExpressionMatch ymMatch = ymRe.match(name);
+
+    if (ymMatch.hasMatch())
+    {
+        const int y = ymMatch.captured(1).toInt();
+        const int m = ymMatch.captured(2).toInt();
+        dateKey = (y * 10000) + (m * 100);
+        return true;
+    }
+
+    dateKey = 0;
+    return false;
+}
+
+} // anonymous namespace
+
+bool VidSlideSettings::compareSubdirNames(const QString& a, const QString& b)
+{
+    const QString nameA = QFileInfo(a).fileName().isEmpty() ? a : QFileInfo(a).fileName();
+    const QString nameB = QFileInfo(b).fileName().isEmpty() ? b : QFileInfo(b).fileName();
+
+    int dateA = 0;
+    int dateB = 0;
+    const bool hasDateA = extractDateKey(nameA, dateA) || extractDateKey(a, dateA);
+    const bool hasDateB = extractDateKey(nameB, dateB) || extractDateKey(b, dateB);
+
+    if (hasDateA != hasDateB)
+    {
+        return hasDateA; // Date-labeled directories come first
+    }
+
+    if (hasDateA && dateA != dateB)
+    {
+        return dateA < dateB;
+    }
+
+    QCollator collator;
+    collator.setNumericMode(true);
+    collator.setCaseSensitivity(Qt::CaseInsensitive);
+
+    const int cmp = collator.compare(nameA, nameB);
+
+    if (cmp != 0)
+    {
+        return (cmp < 0);
+    }
+
+    return collator.compare(a, b) < 0;
+}
+
+void VidSlideSettings::syncDirectoryMetadata()
+{
+    const QString topName = detectTopLevelName();
+
+    if (prologueTitle.isEmpty() && !topName.isEmpty())
+    {
+        prologueTitle = topName;
+    }
+
+    const QStringList subdirs = detectSubdirectories();
+    QMap<QString, SubdirPreface> updated;
+
+    for (const QString& sub : subdirs)
+    {
+        if (subdirPrefaces.contains(sub))
+        {
+            updated[sub] = subdirPrefaces.value(sub);
+        }
+        else
+        {
+            SubdirPreface pref;
+            pref.enabled = true;
+            pref.title   = QFileInfo(sub).fileName();
+            updated[sub] = pref;
+        }
+    }
+
+    subdirPrefaces = updated;
+}
+
+QString VidSlideSettings::materialCacheDir() const
+{
+    const QString baseDir = outputDir.toLocalFile();
+
+    if (baseDir.isEmpty())
+    {
+        return QString();
+    }
+
+    return QDir(baseDir).filePath(QLatin1String(".vidslide_cache"));
+}
+
+bool VidSlideSettings::isVideoFile(const QString& filePath)
+{
+    if (filePath.isEmpty())
+    {
+        return false;
+    }
+
+    const QMimeType mime = QMimeDatabase().mimeTypeForFile(filePath, QMimeDatabase::MatchDefault);
+
+    return mime.name().startsWith(QLatin1String("video/"));
 }
 
 } // namespace Digikam

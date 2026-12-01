@@ -29,10 +29,12 @@
 
 // Qt includes
 
+#include <QDir>
 #include <QImage>
 #include <QSize>
 #include <QPainter>
 #include <QFileInfo>
+#include <QVector>
 
 // KDE includes
 
@@ -43,6 +45,7 @@
 #include <QtAV/VideoFrame.h>     // krazy:exclude=includes
 #include <QtAV/AudioFrame.h>     // krazy:exclude=includes
 #include <QtAV/VideoEncoder.h>   // krazy:exclude=includes
+#include <QtAV/VideoDecoder.h>   // krazy:exclude=includes
 #include <QtAV/AudioEncoder.h>   // krazy:exclude=includes
 #include <QtAV/AudioDecoder.h>   // krazy:exclude=includes
 #include <QtAV/AVMuxer.h>        // krazy:exclude=includes
@@ -54,6 +57,7 @@
 #include "dfileoperations.h"
 #include "transitionmngr.h"
 #include "effectmngr.h"
+#include "vidslidematerialcache.h"
 #include "digikam_debug.h"
 #include "digikam_config.h"
 
@@ -78,10 +82,54 @@ public:
         adec->close();
     }
 
+    struct SlideSegment
+    {
+        enum Kind
+        {
+            Prologue = 0,
+            Preface,
+            Photo,
+            Video
+        };
+
+        Kind    kind   = Photo;
+        QString title;
+        QString filePath;
+        int     frames = 0;
+    };
+
     bool       encodeFrame(VideoFrame& vframe,
                            VideoEncoder* const venc,
                            AudioEncoder* const aenc,
                            AVMuxer& mux);
+
+    bool       encodeTransition(const QImage& fromImg,
+                                const QImage& toImg,
+                                TransitionMngr& transmngr,
+                                VideoEncoder* const venc,
+                                AudioEncoder* const aenc,
+                                AVMuxer& mux,
+                                bool* const cancelled);
+
+    QList<SlideSegment> buildSegments() const;
+
+    QVector<QImage> extractStoryVideoFrames(const QString& videoFile,
+                                            const QSize& outSize,
+                                            int totalFrames,
+                                            int clipCount,
+                                            bool* const cancelled) const;
+
+    bool       streamCachedVideoClip(const QString& clipFile,
+                                     int expectedFrames,
+                                     VideoEncoder* const venc,
+                                     AudioEncoder* const aenc,
+                                     AVMuxer& mux,
+                                     bool* const cancelled);
+
+    bool       writeVideoClipCache(const QString& clipFile,
+                                   const QVector<QImage>& frames,
+                                   const QSize& outSize,
+                                   qreal fps) const;
 
     AudioFrame nextAudioFrame(const AudioFormat& afmt);
 
@@ -227,6 +275,497 @@ AudioFrame VidSlideTask::Private::nextAudioFrame(const AudioFormat& afmt)
     return AudioFrame();
 }
 
+bool VidSlideTask::Private::encodeTransition(const QImage& fromImg,
+                                             const QImage& toImg,
+                                             TransitionMngr& transmngr,
+                                             VideoEncoder* const venc,
+                                             AudioEncoder* const aenc,
+                                             AVMuxer& mux,
+                                             bool* const cancelled)
+{
+    transmngr.setInImage(fromImg);
+    transmngr.setOutImage(toImg);
+    transmngr.setTransition(settings->transition);
+
+    int tmout = 0;
+
+    do
+    {
+        VideoFrame frame(transmngr.currentFrame(tmout));
+
+        if (!encodeFrame(frame, venc, aenc, mux))
+        {
+            qCWarning(DIGIKAM_GENERAL_LOG) << "Cannot encode transition frame";
+        }
+    }
+    while (tmout != -1 && !(*cancelled));
+
+    return !(*cancelled);
+}
+
+QList<VidSlideTask::Private::SlideSegment> VidSlideTask::Private::buildSegments() const
+{
+    QList<SlideSegment> segments;
+
+    // 1. Opening title segment from top-level folder name (editable)
+    if (settings->enablePrologue)
+    {
+        QString proTitle = settings->prologueTitle.trimmed();
+
+        if (proTitle.isEmpty())
+        {
+            proTitle = settings->detectTopLevelName();
+        }
+
+        if (!proTitle.isEmpty())
+        {
+            SlideSegment pro;
+            pro.kind   = SlideSegment::Prologue;
+            pro.title  = proTitle;
+            pro.frames = qMax(1, settings->titleFrames);
+            segments.append(pro);
+        }
+    }
+
+    // 2. Items list with subdirectory preface insertion on directory change
+    //    When subdirectories exist, order items by subdirectory name (date-labeled first)
+    const QString rootDir         = settings->detectRootDirectory();
+    const QStringList sortedSubs  = settings->detectSubdirectories();
+    QList<QUrl> orderedUrls;
+
+    if (sortedSubs.isEmpty())
+    {
+        orderedUrls = settings->inputImages;
+    }
+    else
+    {
+        for (const QString& sub : sortedSubs)
+        {
+            for (const QUrl& url : settings->inputImages)
+            {
+                if (settings->subdirectoryForUrl(url, rootDir) == sub)
+                {
+                    orderedUrls.append(url);
+                }
+            }
+        }
+
+        // Append any items residing directly in the root directory
+        for (const QUrl& url : settings->inputImages)
+        {
+            if (settings->subdirectoryForUrl(url, rootDir).isEmpty())
+            {
+                orderedUrls.append(url);
+            }
+        }
+    }
+
+    QString lastSubdir = QStringLiteral("\x01__UNSET__");
+
+    for (const QUrl& url : orderedUrls)
+    {
+        const QString filePath = url.toLocalFile();
+
+        if (filePath.isEmpty())
+        {
+            continue;
+        }
+
+        const QString sub = settings->subdirectoryForUrl(url, rootDir);
+
+        if (sub != lastSubdir)
+        {
+            lastSubdir = sub;
+
+            if (settings->enableSubdirPrefaces && !sub.isEmpty())
+            {
+                VidSlideSettings::SubdirPreface pref = settings->subdirPrefaces.value(sub);
+
+                if (!settings->subdirPrefaces.contains(sub))
+                {
+                    pref.enabled = true;
+                    pref.title   = QFileInfo(sub).fileName();
+                }
+
+                if (pref.enabled && !pref.title.trimmed().isEmpty())
+                {
+                    SlideSegment pre;
+                    pre.kind     = SlideSegment::Preface;
+                    pre.title    = pref.title.trimmed();
+                    pre.filePath = sub;
+                    pre.frames   = qMax(1, settings->titleFrames);
+                    segments.append(pre);
+                }
+            }
+        }
+
+        SlideSegment item;
+        item.kind     = (settings->enableVideoClips && VidSlideSettings::isVideoFile(filePath))
+                        ? SlideSegment::Video
+                        : SlideSegment::Photo;
+        item.title    = QFileInfo(filePath).fileName();
+        item.filePath = filePath;
+        item.frames   = qMax(1, settings->imgFrames);
+        segments.append(item);
+    }
+
+    return segments;
+}
+
+namespace
+{
+
+double scoreFrameVisualInterest(const QImage& cur, const QImage& prev)
+{
+    if (cur.isNull())
+    {
+        return -1.0;
+    }
+
+    const QImage thumb = cur.scaled(32, 18, Qt::IgnoreAspectRatio, Qt::FastTransformation)
+                            .convertToFormat(QImage::Format_Grayscale8);
+    const int n = thumb.width() * thumb.height();
+
+    if (n <= 0)
+    {
+        return 0.0;
+    }
+
+    const uchar* bits = thumb.constBits();
+    double sum = 0.0;
+
+    for (int i = 0; i < n; ++i)
+    {
+        sum += bits[i];
+    }
+
+    const double mean = sum / n;
+    double var = 0.0;
+
+    for (int i = 0; i < n; ++i)
+    {
+        const double diff = bits[i] - mean;
+        var += diff * diff;
+    }
+
+    const double stddev = std::sqrt(var / n);
+    double motionDelta  = 0.0;
+
+    if (!prev.isNull() && prev.size() == thumb.size())
+    {
+        const uchar* prevBits = prev.constBits();
+        double diffSum = 0.0;
+
+        for (int i = 0; i < n; ++i)
+        {
+            diffSum += std::abs(static_cast<int>(bits[i]) - static_cast<int>(prevBits[i]));
+        }
+
+        motionDelta = diffSum / n;
+    }
+
+    // Prefer non-black, high-contrast, dynamic story moments
+    return stddev + (motionDelta * 1.5);
+}
+
+QImage decodeNextVideoImage(AVDemuxer& vdemux, VideoDecoder* const vdec, int vstream)
+{
+    while (!vdemux.atEnd())
+    {
+        if (!vdemux.readFrame() || vdemux.stream() != vstream)
+        {
+            continue;
+        }
+
+        Packet pkt = vdemux.packet();
+
+        if (!pkt.isValid())
+        {
+            continue;
+        }
+
+        if (vdec->decode(pkt))
+        {
+            const VideoFrame vf = vdec->frame();
+
+            if (vf.isValid())
+            {
+                return vf.toImage();
+            }
+        }
+    }
+
+    return QImage();
+}
+
+} // anonymous namespace
+
+QVector<QImage> VidSlideTask::Private::extractStoryVideoFrames(const QString& videoFile,
+                                                                const QSize& outSize,
+                                                                int totalFrames,
+                                                                int clipCount,
+                                                                bool* const cancelled) const
+{
+    QVector<QImage> result;
+
+    if (totalFrames <= 0 || videoFile.isEmpty())
+    {
+        return result;
+    }
+
+    const int numClips = qMax(1, clipCount);
+    AVDemuxer vdemux;
+    vdemux.setMedia(videoFile);
+
+    if (!vdemux.load())
+    {
+        qCWarning(DIGIKAM_GENERAL_LOG) << "Failed to open video file:" << videoFile;
+        return result;
+    }
+
+    const int vstream = vdemux.videoStream();
+
+    if (vstream < 0)
+    {
+        qCWarning(DIGIKAM_GENERAL_LOG) << "No video stream found in:" << videoFile;
+        return result;
+    }
+
+    VideoDecoder* const vdec = VideoDecoder::create("FFmpeg");
+
+    if (!vdec)
+    {
+        return result;
+    }
+
+    vdec->setCodecContext(vdemux.videoCodecContext(vstream));
+
+    if (!vdec->open())
+    {
+        delete vdec;
+        return result;
+    }
+
+    const qint64 durationMs = vdemux.duration();
+    QVector<qint64> clipStarts(numClips, 0);
+
+    if (durationMs > 1500)
+    {
+        const qint64 actLen = durationMs / numClips;
+        QImage prevThumb;
+
+        for (int act = 0; act < numClips && !(*cancelled); ++act)
+        {
+            const qint64 actStart = act * actLen;
+            qint64 bestTs         = actStart + (actLen / 3);
+            double bestScore      = -1.0;
+
+            const int samples = 4;
+
+            for (int s = 0; s < samples && !(*cancelled); ++s)
+            {
+                const qint64 candTs = actStart + ((actLen * (s + 1)) / (samples + 1));
+                vdemux.seek(candTs);
+                vdec->flush();
+
+                const QImage raw = decodeNextVideoImage(vdemux, vdec, vstream);
+
+                if (raw.isNull())
+                {
+                    continue;
+                }
+
+                const QImage curThumb = raw.scaled(32, 18, Qt::IgnoreAspectRatio, Qt::FastTransformation)
+                                           .convertToFormat(QImage::Format_Grayscale8);
+                const double score = scoreFrameVisualInterest(raw, prevThumb);
+                prevThumb = curThumb;
+
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    bestTs    = candTs;
+                }
+            }
+
+            clipStarts[act] = bestTs;
+        }
+    }
+
+    const int baseSegFrames = totalFrames / numClips;
+    const int remFrames     = totalFrames % numClips;
+    QImage lastValid        = FrameUtils::makeFramedImage(QString(), outSize);
+
+    for (int act = 0; act < numClips && !(*cancelled); ++act)
+    {
+        const int targetSegFrames = baseSegFrames + (act == numClips - 1 ? remFrames : 0);
+
+        if (durationMs > 0)
+        {
+            vdemux.seek(clipStarts.at(act));
+            vdec->flush();
+        }
+
+        for (int f = 0; f < targetSegFrames && !(*cancelled); ++f)
+        {
+            QImage raw = decodeNextVideoImage(vdemux, vdec, vstream);
+
+            if (!raw.isNull())
+            {
+                lastValid = FrameUtils::makeScaledImage(raw, outSize);
+            }
+
+            result.append(lastValid);
+        }
+    }
+
+    vdec->close();
+    delete vdec;
+    return result;
+}
+
+bool VidSlideTask::Private::writeVideoClipCache(const QString& clipFile,
+                                                const QVector<QImage>& frames,
+                                                const QSize& outSize,
+                                                qreal fps) const
+{
+    if (frames.isEmpty() || clipFile.isEmpty())
+    {
+        return false;
+    }
+
+    VideoEncoder* const cvenc = VideoEncoder::create("FFmpeg");
+
+    if (!cvenc)
+    {
+        return false;
+    }
+
+    cvenc->setCodecName(settings->videoCodec());
+    cvenc->setBitRate(settings->videoBitRate());
+    cvenc->setFrameRate(fps);
+    cvenc->setWidth(outSize.width());
+    cvenc->setHeight(outSize.height());
+
+    if (!cvenc->open())
+    {
+        delete cvenc;
+        return false;
+    }
+
+    AVMuxer cmux;
+    cmux.setMedia(clipFile);
+    cmux.copyProperties(cvenc);
+
+    if (!cmux.open())
+    {
+        cvenc->close();
+        delete cvenc;
+        return false;
+    }
+
+    for (const QImage& img : frames)
+    {
+        VideoFrame vf(img);
+
+        if (vf.pixelFormat() != cvenc->pixelFormat())
+        {
+            vf = vf.to(cvenc->pixelFormat());
+        }
+
+        if (cvenc->encode(vf))
+        {
+            const Packet pkt = cvenc->encoded();
+
+            if (pkt.isValid())
+            {
+                cmux.writeVideo(pkt);
+            }
+        }
+    }
+
+    while (cvenc->encode())
+    {
+        const Packet pkt = cvenc->encoded();
+
+        if (pkt.isValid())
+        {
+            cmux.writeVideo(pkt);
+        }
+    }
+
+    cvenc->close();
+    cmux.close();
+    delete cvenc;
+    return true;
+}
+
+bool VidSlideTask::Private::streamCachedVideoClip(const QString& clipFile,
+                                                  int expectedFrames,
+                                                  VideoEncoder* const venc,
+                                                  AudioEncoder* const aenc,
+                                                  AVMuxer& mux,
+                                                  bool* const cancelled)
+{
+    AVDemuxer cdmx;
+    cdmx.setMedia(clipFile);
+
+    if (!cdmx.load())
+    {
+        return false;
+    }
+
+    const int vstream = cdmx.videoStream();
+
+    if (vstream < 0)
+    {
+        return false;
+    }
+
+    VideoDecoder* const vdec = VideoDecoder::create("FFmpeg");
+
+    if (!vdec)
+    {
+        return false;
+    }
+
+    vdec->setCodecContext(cdmx.videoCodecContext(vstream));
+
+    if (!vdec->open())
+    {
+        delete vdec;
+        return false;
+    }
+
+    int count = 0;
+    QImage lastImg;
+
+    while (count < expectedFrames && !(*cancelled))
+    {
+        QImage img = decodeNextVideoImage(cdmx, vdec, vstream);
+
+        if (img.isNull())
+        {
+            break;
+        }
+
+        lastImg = img;
+        VideoFrame vf(img);
+        encodeFrame(vf, venc, aenc, mux);
+        ++count;
+    }
+
+    while (count < expectedFrames && !lastImg.isNull() && !(*cancelled))
+    {
+        VideoFrame vf(lastImg);
+        encodeFrame(vf, venc, aenc, mux);
+        ++count;
+    }
+
+    vdec->close();
+    delete vdec;
+    return (count > 0);
+}
+
 // -------------------------------------------------------
 
 VidSlideTask::VidSlideTask(VidSlideSettings* const settings)
@@ -326,62 +865,200 @@ void VidSlideTask::run()
         return;
     }
 
-    QImage qiimg;
+    // ---------------------------------------------
+    // Setup Material Cache & Segments Plan
+
+    const bool useCache = d->settings->enableMaterialCache && !d->settings->materialCacheDir().isEmpty();
+    VidSlideMaterialCache cache(d->settings->materialCacheDir());
+
+    if (useCache)
+    {
+        cache.loadManifest();
+
+        if (!d->settings->discardedMaterials.isEmpty())
+        {
+            cache.pruneDiscarded(d->settings->discardedMaterials);
+            d->settings->discardedMaterials.clear();
+            emit signalMessage(i18n("Pruned discarded cached materials."), false);
+        }
+    }
+
+    const QList<Private::SlideSegment> segments = d->buildSegments();
+    const int totalItems = qMax(1, d->settings->inputImages.count());
+    int processedMedia   = 0;
+
+    QImage qiimg = FrameUtils::makeFramedImage(QString(), osize);
 
     // ---------------------------------------------
-    // Loop to encode frames with images list
+    // Loop to encode frames with planned segments
 
     TransitionMngr transmngr;
     transmngr.setOutputSize(osize);
 
     EffectMngr effmngr;
     effmngr.setOutputSize(osize);
-    effmngr.setFrames(d->settings->imgFrames);
 
-    for (int i = 0 ; i < d->settings->inputImages.count()+1 && !m_cancel ; ++i)
+    for (int i = 0 ; i < segments.count() && !m_cancel ; ++i)
     {
-        if (i == 0)
+        const Private::SlideSegment& seg = segments.at(i);
+
+        if (seg.kind == Private::SlideSegment::Video)
         {
-            qiimg = FrameUtils::makeFramedImage(QString(), osize);
+            const QString cacheKey = VidSlideMaterialCache::computeKey(
+                QLatin1String("video"), seg.filePath, osize, seg.frames);
+
+            const bool hitCache = useCache &&
+                                  cache.hasValidVideoClip(cacheKey, seg.filePath, osize, seg.frames);
+
+            if (hitCache)
+            {
+                emit signalMessage(i18n("Reusing cached video clips for %1", seg.title), false);
+                QImage firstImg = cache.videoFirstFrame(cacheKey);
+                QImage lastImg  = cache.videoLastFrame(cacheKey);
+
+                if (!firstImg.isNull())
+                {
+                    d->encodeTransition(qiimg, firstImg, transmngr, venc, aenc, mux, &m_cancel);
+                }
+
+                if (!m_cancel &&
+                    d->streamCachedVideoClip(cache.videoClipFile(cacheKey),
+                                             seg.frames, venc, aenc, mux, &m_cancel))
+                {
+                    qiimg = lastImg.isNull() ? firstImg : lastImg;
+                }
+            }
+            else
+            {
+                emit signalMessage(i18n("Extracting 3 story segments from video %1...", seg.title), false);
+                const QVector<QImage> clipFrames = d->extractStoryVideoFrames(
+                    seg.filePath, osize, seg.frames, d->settings->videoClipCount, &m_cancel);
+
+                if (!clipFrames.isEmpty() && !m_cancel)
+                {
+                    const QImage& firstImg = clipFrames.first();
+                    const QImage& lastImg  = clipFrames.last();
+
+                    d->encodeTransition(qiimg, firstImg, transmngr, venc, aenc, mux, &m_cancel);
+
+                    for (const QImage& cf : clipFrames)
+                    {
+                        if (m_cancel)
+                        {
+                            break;
+                        }
+
+                        VideoFrame frame(cf);
+                        d->encodeFrame(frame, venc, aenc, mux);
+                    }
+
+                    qiimg = lastImg;
+
+                    if (useCache && !m_cancel)
+                    {
+                        const QString clipFile = cache.videoClipFile(cacheKey);
+                        QDir().mkpath(QFileInfo(clipFile).absolutePath());
+
+                        if (d->writeVideoClipCache(clipFile, clipFrames, osize, d->settings->videoFrameRate()))
+                        {
+                            cache.saveVideoClipMeta(cacheKey, seg.title, seg.filePath,
+                                                    osize, seg.frames, firstImg, lastImg);
+                        }
+                    }
+                }
+            }
+
+            ++processedMedia;
+            emit signalMessage(i18n("Encoding video %1 Done", seg.title), false);
+            emit signalProgress(qMin(totalItems, processedMedia));
+            continue;
         }
 
-        QString ofile;
+        // Still frame segments: Prologue, Preface, or Photo
+        QImage qoimg;
+        const bool isTitleCard = (seg.kind == Private::SlideSegment::Prologue ||
+                                  seg.kind == Private::SlideSegment::Preface);
 
-        if (i < d->settings->inputImages.count())
+        if (seg.kind == Private::SlideSegment::Prologue)
         {
-            ofile = d->settings->inputImages[i].toLocalFile();
-        }
+            const QString cacheKey = VidSlideMaterialCache::computeKey(
+                QLatin1String("prologue"), seg.title, osize, seg.frames);
 
-        QImage qoimg = FrameUtils::makeFramedImage(ofile, osize);
+            if (useCache && cache.hasValidPhoto(cacheKey, QString(), osize))
+            {
+                qoimg = cache.loadPhoto(cacheKey);
+                emit signalMessage(i18n("Reusing cached prologue title: %1", seg.title), false);
+            }
+            else
+            {
+                qoimg = FrameUtils::makeTitleImage(seg.title, i18n("Prologue"), osize);
+
+                if (useCache)
+                {
+                    cache.savePhoto(cacheKey, QLatin1String("prologue"), seg.title,
+                                    QString(), osize, seg.frames, qoimg);
+                }
+            }
+        }
+        else if (seg.kind == Private::SlideSegment::Preface)
+        {
+            const QString cacheKey = VidSlideMaterialCache::computeKey(
+                QLatin1String("preface"), seg.filePath + QLatin1Char('|') + seg.title, osize, seg.frames);
+
+            if (useCache && cache.hasValidPhoto(cacheKey, QString(), osize))
+            {
+                qoimg = cache.loadPhoto(cacheKey);
+                emit signalMessage(i18n("Reusing cached chapter preface: %1", seg.title), false);
+            }
+            else
+            {
+                qoimg = FrameUtils::makeTitleImage(seg.title, QString(), osize);
+
+                if (useCache)
+                {
+                    cache.savePhoto(cacheKey, QLatin1String("preface"), seg.title,
+                                    QString(), osize, seg.frames, qoimg);
+                }
+            }
+        }
+        else
+        {
+            const QString cacheId = seg.filePath +
+                                    (d->settings->enableAutoOrient ? QLatin1String("|autoOrient") : QString());
+            const QString cacheKey = VidSlideMaterialCache::computeKey(
+                QLatin1String("photo"), cacheId, osize, seg.frames);
+
+            if (useCache && cache.hasValidPhoto(cacheKey, seg.filePath, osize))
+            {
+                qoimg = cache.loadPhoto(cacheKey);
+                emit signalMessage(i18n("Reusing cached photo material: %1", seg.title), false);
+            }
+            else
+            {
+                qoimg = FrameUtils::makeFramedImage(seg.filePath, osize, d->settings->enableAutoOrient);
+
+                if (useCache)
+                {
+                    cache.savePhoto(cacheKey, QLatin1String("photo"), seg.title,
+                                    seg.filePath, osize, seg.frames, qoimg);
+                }
+            }
+        }
 
         // -- Transition encoding ----------
 
-        transmngr.setInImage(qiimg);
-        transmngr.setOutImage(qoimg);
-        transmngr.setTransition(d->settings->transition);
+        d->encodeTransition(qiimg, qoimg, transmngr, venc, aenc, mux, &m_cancel);
 
-        int tmout = 0;
+        // -- Still frames encoding ----------
 
-        do
-        {
-            VideoFrame frame(transmngr.currentFrame(tmout));
-
-            if (!d->encodeFrame(frame, venc, aenc, mux))
-            {
-                qCWarning(DIGIKAM_GENERAL_LOG) << "Cannot encode transition frame";
-            }
-        }
-        while (tmout != -1 && !m_cancel);
-
-        // -- Images encoding ----------
-
-        if (i < d->settings->inputImages.count())
+        if (!m_cancel)
         {
             VideoFrame frame;
             int count = 0;
             int tmout = 0;
+            effmngr.setFrames(seg.frames);
             effmngr.setImage(qoimg);
-            effmngr.setEffect(d->settings->vEffect);
+            effmngr.setEffect(isTitleCard ? EffectMngr::None : d->settings->vEffect);
 
             do
             {
@@ -390,23 +1067,34 @@ void VidSlideTask::run()
 
                 if (d->encodeFrame(frame, venc, aenc, mux))
                 {
-
                     ++count;
-/*
-                    qCDebug(DIGIKAM_GENERAL_LOG) << ofile
-                                                 << " => encode count:" << count
-                                                 << "frame size:"       << frame.width()
-                                                 << "x"                 << frame.height();
-*/
                 }
             }
-            while (count < d->settings->imgFrames && !m_cancel);
+            while (count < seg.frames && !m_cancel);
         }
 
-        qCDebug(DIGIKAM_GENERAL_LOG) << "Encoded image" << i << "done";
+        if (seg.kind == Private::SlideSegment::Photo)
+        {
+            ++processedMedia;
+            emit signalMessage(i18n("Encoding %1 Done", seg.filePath), false);
+            emit signalProgress(qMin(totalItems, processedMedia));
+        }
+        else
+        {
+            emit signalMessage(i18n("Encoded title segment: %1", seg.title), false);
+        }
+    }
 
-        emit signalMessage(i18n("Encoding %1 Done", ofile), false);
-        emit signalProgress(i);
+    // Final transition out to black frame
+    if (!m_cancel)
+    {
+        const QImage endBlack = FrameUtils::makeFramedImage(QString(), osize);
+        d->encodeTransition(qiimg, endBlack, transmngr, venc, aenc, mux, &m_cancel);
+    }
+
+    if (useCache && !m_cancel)
+    {
+        cache.saveManifest();
     }
 
     // ---------------------------------------------
