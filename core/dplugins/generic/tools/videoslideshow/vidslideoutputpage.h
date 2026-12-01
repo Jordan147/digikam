@@ -43,6 +43,9 @@ public:
 private Q_SLOTS:
 
     void slotTriggerUpdate();
+    void slotRefreshCacheList();
+    void slotKeepAllMaterials();
+    void slotDiscardAllMaterials();
 
 private:
 

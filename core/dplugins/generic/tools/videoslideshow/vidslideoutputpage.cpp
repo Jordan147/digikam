@@ -22,6 +22,10 @@
 #include <QTimer>
 #include <QWidget>
 #include <QApplication>
+#include <QDir>
+#include <QHBoxLayout>
+#include <QListWidget>
+#include <QPushButton>
 #include <QStyle>
 #include <QComboBox>
 #include <QCheckBox>
@@ -40,6 +44,7 @@
 #include "digikam_debug.h"
 #include "frameosdwidget.h"
 #include "vidslidewizard.h"
+#include "vidslidematerialcache.h"
 #include "dfileselector.h"
 #include "filesaveconflictbox.h"
 #include "ffmpeglauncher.h"
@@ -81,8 +86,12 @@ public:
     QTimer*              trigUpdate  = nullptr;
     QCheckBox*           equalize    = nullptr;
     QSpinBox*            strength    = nullptr;
-    FrameOsdWidget*      frameOsd    = nullptr;
-    DExpanderBox*        expanderBox = nullptr;
+    FrameOsdWidget*      frameOsd      = nullptr;
+    DExpanderBox*        expanderBox   = nullptr;
+    QCheckBox*           cacheCheck    = nullptr;
+    QListWidget*         cacheList     = nullptr;
+    QPushButton*         keepAllBtn    = nullptr;
+    QPushButton*         discardAllBtn = nullptr;
 
 #ifdef HAVE_MEDIAPLAYER
 
@@ -287,6 +296,31 @@ VidSlideOutputPage::VidSlideOutputPage(QWizard* const dialog, const QString& tit
                             i18n("Target File"),
                             QLatin1String("File"), true);
 
+    // --------------------
+
+    QWidget* const cacheBox      = new QWidget(d->expanderBox);
+    QGridLayout* const cacheGrid = new QGridLayout(cacheBox);
+
+    d->cacheCheck                = new QCheckBox(i18n("Preserve transcoded photos and video clips to speed up regeneration"), cacheBox);
+    d->cacheList                 = new QListWidget(cacheBox);
+    d->cacheList->setMaximumHeight(130);
+    d->keepAllBtn                = new QPushButton(i18n("Keep All"), cacheBox);
+    d->discardAllBtn             = new QPushButton(i18n("Discard All"), cacheBox);
+
+    QHBoxLayout* const btnLayout = new QHBoxLayout;
+    btnLayout->addWidget(d->keepAllBtn);
+    btnLayout->addWidget(d->discardAllBtn);
+    btnLayout->addStretch(10);
+
+    cacheGrid->addWidget(d->cacheCheck, 0, 0, 1, 1);
+    cacheGrid->addWidget(d->cacheList,  1, 0, 1, 1);
+    cacheGrid->addLayout(btnLayout,     2, 0, 1, 1);
+
+    d->expanderBox->addItem(cacheBox,
+                            QIcon::fromTheme(QLatin1String("view-refresh")),
+                            i18n("Transcoded Material Cache"),
+                            QLatin1String("MaterialCache"), true);
+
     d->expanderBox->addStretch();
 
     setPageWidget(d->expanderBox);
@@ -300,6 +334,24 @@ VidSlideOutputPage::VidSlideOutputPage(QWizard* const dialog, const QString& tit
 
     connect(d->destUrl, SIGNAL(signalUrlSelected(QUrl)),
             this, SLOT(slotTriggerUpdate()));
+
+    connect(d->destUrl, SIGNAL(signalUrlSelected(QUrl)),
+            this, SLOT(slotRefreshCacheList()));
+
+    connect(d->cacheCheck, SIGNAL(toggled(bool)),
+            d->cacheList, SLOT(setEnabled(bool)));
+
+    connect(d->cacheCheck, SIGNAL(toggled(bool)),
+            d->keepAllBtn, SLOT(setEnabled(bool)));
+
+    connect(d->cacheCheck, SIGNAL(toggled(bool)),
+            d->discardAllBtn, SLOT(setEnabled(bool)));
+
+    connect(d->keepAllBtn, SIGNAL(clicked()),
+            this, SLOT(slotKeepAllMaterials()));
+
+    connect(d->discardAllBtn, SIGNAL(clicked()),
+            this, SLOT(slotDiscardAllMaterials()));
 
     connect(d->audioUrl->lineEdit(), &QLineEdit::textEdited,
             this, &VidSlideOutputPage::slotTriggerUpdate);
@@ -369,6 +421,9 @@ void VidSlideOutputPage::initializePage()
     d->strength->setValue(d->settings->strength);
 
     d->frameOsd->setSettings(d->settings->osdSettings);
+    d->cacheCheck->setChecked(d->settings->enableMaterialCache);
+    d->cacheList->setEnabled(d->settings->enableMaterialCache);
+    slotRefreshCacheList();
 }
 
 bool VidSlideOutputPage::validatePage()
@@ -378,17 +433,85 @@ bool VidSlideOutputPage::validatePage()
         return false;
     }
 
-    d->settings->vFormat      = (VidSlideSettings::VidFormat)d->formatVal->currentIndex();
-    d->settings->outputDir    = d->destUrl->fileDlgPath();
-    d->settings->audioTrack   = d->audioUrl->fileDlgPath();
-    d->settings->conflictRule = d->conflictBox->conflictRule();
-    d->settings->outputPlayer = (VidSlideSettings::VidPlayer)d->playerVal->currentIndex();
-    d->settings->equalize     = d->equalize->isChecked();
-    d->settings->strength     = d->strength->value();
+    d->settings->vFormat             = (VidSlideSettings::VidFormat)d->formatVal->currentIndex();
+    d->settings->outputDir           = d->destUrl->fileDlgPath();
+    d->settings->audioTrack          = d->audioUrl->fileDlgPath();
+    d->settings->conflictRule        = d->conflictBox->conflictRule();
+    d->settings->outputPlayer        = (VidSlideSettings::VidPlayer)d->playerVal->currentIndex();
+    d->settings->equalize            = d->equalize->isChecked();
+    d->settings->strength            = d->strength->value();
+    d->settings->enableMaterialCache = d->cacheCheck->isChecked();
+
+    d->settings->discardedMaterials.clear();
+
+    for (int i = 0; i < d->cacheList->count(); ++i)
+    {
+        QListWidgetItem* const item = d->cacheList->item(i);
+
+        if (item->checkState() == Qt::Unchecked)
+        {
+            d->settings->discardedMaterials.append(item->data(Qt::UserRole).toString());
+        }
+    }
 
     d->settings->osdSettings  = d->frameOsd->settings();
 
     return true;
+}
+
+void VidSlideOutputPage::slotRefreshCacheList()
+{
+    d->cacheList->clear();
+
+    const QString outDir = d->destUrl->fileDlgPath();
+
+    if (outDir.isEmpty())
+    {
+        return;
+    }
+
+    VidSlideMaterialCache cache(QDir(outDir).filePath(QLatin1String(".vidslide_cache")));
+    cache.loadManifest();
+
+    const QList<VidSlideMaterialCache::MaterialEntry> entries = cache.entries();
+
+    for (const VidSlideMaterialCache::MaterialEntry& entry : entries)
+    {
+        const QString sizeStr = QString::number(qMax<qint64>(1, entry.cachedBytes / 1024)) + QLatin1String(" KB");
+        const QString text    = QString::fromLatin1("[%1] %2 (%3x%4, %5)")
+                                    .arg(entry.kind)
+                                    .arg(entry.label)
+                                    .arg(entry.width)
+                                    .arg(entry.height)
+                                    .arg(sizeStr);
+
+        QListWidgetItem* const item = new QListWidgetItem(text, d->cacheList);
+        item->setData(Qt::UserRole, entry.key);
+        item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
+
+        const bool discarded = d->settings->discardedMaterials.contains(entry.key);
+        item->setCheckState(discarded ? Qt::Unchecked : Qt::Checked);
+    }
+
+    const bool hasItems = (d->cacheList->count() > 0);
+    d->keepAllBtn->setEnabled(d->cacheCheck->isChecked() && hasItems);
+    d->discardAllBtn->setEnabled(d->cacheCheck->isChecked() && hasItems);
+}
+
+void VidSlideOutputPage::slotKeepAllMaterials()
+{
+    for (int i = 0; i < d->cacheList->count(); ++i)
+    {
+        d->cacheList->item(i)->setCheckState(Qt::Checked);
+    }
+}
+
+void VidSlideOutputPage::slotDiscardAllMaterials()
+{
+    for (int i = 0; i < d->cacheList->count(); ++i)
+    {
+        d->cacheList->item(i)->setCheckState(Qt::Unchecked);
+    }
 }
 
 void VidSlideOutputPage::slotTriggerUpdate()

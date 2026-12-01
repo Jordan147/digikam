@@ -18,6 +18,7 @@ include_directories($<TARGET_PROPERTY:Qt6::Widgets,INTERFACE_INCLUDE_DIRECTORIES
 
 set(libvideotoolscommon_SRCS
     ${CMAKE_CURRENT_SOURCE_DIR}/manager/vidslidesettings.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/manager/vidslidematerialcache.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/manager/ffmpegbinary.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/manager/ffmpeglauncher.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/manager/vidslidetask.cpp

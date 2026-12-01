@@ -26,6 +26,7 @@
 
 // Local includes
 
+#include "autoorient.h"
 #include "dlayoutbox.h"
 #include "digikam_debug.h"
 #include "dcombobox.h"
@@ -52,6 +53,7 @@ public:
     QLabel*               label         = nullptr;
 
     QCheckBox*            useExif       = nullptr;
+    QCheckBox*            autoUpright   = nullptr;
 
     DComboBox*            comboBox      = nullptr;
 
@@ -78,6 +80,7 @@ void Rotate::registerSettingsWidget()
 {
     DVBox* const vbox   = new DVBox;
     d->useExif          = new QCheckBox(i18nc("@title", "Use Exif Orientation"), vbox);
+    d->autoUpright      = new QCheckBox(i18nc("@title", "Auto Upright (People, Sky, Buildings, Cars, Trees, Animals)"), vbox);
 
     d->label            = new QLabel(vbox);
     d->comboBox         = new DComboBox(vbox);
@@ -103,6 +106,9 @@ void Rotate::registerSettingsWidget()
     connect(d->useExif, SIGNAL(toggled(bool)),
             this, SLOT(slotSettingsChanged()));
 
+    connect(d->autoUpright, SIGNAL(toggled(bool)),
+            this, SLOT(slotSettingsChanged()));
+
     connect(d->frSettings, SIGNAL(signalSettingsChanged()),
             this, SLOT(slotSettingsChanged()));
 
@@ -117,6 +123,7 @@ BatchToolSettings Rotate::defaultSettings()
     FreeRotationContainer defaultPrm = d->frSettings->defaultSettings();
 
     settings.insert(QLatin1String("useExif"),         true);
+    settings.insert(QLatin1String("autoUpright"),     false);
     settings.insert(QLatin1String("rotation"),        d->comboBox->defaultIndex());
     settings.insert(QLatin1String("angle"),           defaultPrm.angle);
     settings.insert(QLatin1String("antiAlias"),       defaultPrm.antiAlias);
@@ -129,6 +136,7 @@ BatchToolSettings Rotate::defaultSettings()
 void Rotate::slotAssignSettings2Widget()
 {
     d->useExif->setChecked(settings().value(QLatin1String("useExif")).toBool());
+    d->autoUpright->setChecked(settings().value(QLatin1String("autoUpright")).toBool());
     d->comboBox->setCurrentIndex(settings().value(QLatin1String("rotation")).toInt());
     FreeRotationContainer prm;
     prm.angle           = settings().value(QLatin1String("angle")).toDouble();
@@ -140,14 +148,16 @@ void Rotate::slotAssignSettings2Widget()
 
 void Rotate::slotSettingsChanged()
 {
-    d->label->setEnabled(!d->useExif->isChecked());
-    d->comboBox->setEnabled(!d->useExif->isChecked());
-    d->frSettings->setEnabled(d->comboBox->isEnabled() && d->comboBox->currentIndex() == d->CUSTOM_ANGLE);
+    const bool manualEnabled = !d->useExif->isChecked() && !d->autoUpright->isChecked();
+    d->label->setEnabled(manualEnabled);
+    d->comboBox->setEnabled(manualEnabled);
+    d->frSettings->setEnabled(manualEnabled && d->comboBox->currentIndex() == d->CUSTOM_ANGLE);
 
     BatchToolSettings settings;
     FreeRotationContainer currentPrm = d->frSettings->settings();
 
     settings.insert(QLatin1String("useExif"),         d->useExif->isChecked());
+    settings.insert(QLatin1String("autoUpright"),     d->autoUpright->isChecked());
     settings.insert(QLatin1String("rotation"),        d->comboBox->currentIndex());
     settings.insert(QLatin1String("angle"),           currentPrm.angle);
     settings.insert(QLatin1String("antiAlias"),       currentPrm.antiAlias);
@@ -161,6 +171,7 @@ bool Rotate::toolOperations()
 {
     FreeRotationContainer prm;
     bool useExif        = settings().value(QLatin1String("useExif")).toBool();
+    bool autoUpright    = settings().value(QLatin1String("autoUpright")).toBool();
     int rotation        = settings().value(QLatin1String("rotation")).toInt();
     prm.angle           = settings().value(QLatin1String("angle")).toDouble();
     prm.antiAlias       = settings().value(QLatin1String("antiAlias")).toBool();
@@ -169,7 +180,7 @@ bool Rotate::toolOperations()
 
     // JPEG image : lossless method if non-custom rotation angle.
 
-    if (JPEGUtils::isJpegImage(inputUrl().toLocalFile()) && image().isNull())
+    if (!autoUpright && JPEGUtils::isJpegImage(inputUrl().toLocalFile()) && image().isNull())
     {
         JPEGUtils::JpegRotator rotator(inputUrl().toLocalFile());
         rotator.setDestinationFile(outputUrl().toLocalFile());
@@ -220,7 +231,28 @@ bool Rotate::toolOperations()
 
         image().rotateAndFlip(image().exifOrientation(inputUrl().toLocalFile()));
     }
-    else
+
+    if (autoUpright)
+    {
+        const int angle = AutoOrient::detectUprightRotation(image());
+
+        if (angle == 90)
+        {
+            DImgBuiltinFilter filter(DImgBuiltinFilter::Rotate90);
+            applyFilter(&filter);
+        }
+        else if (angle == 180)
+        {
+            DImgBuiltinFilter filter(DImgBuiltinFilter::Rotate180);
+            applyFilter(&filter);
+        }
+        else if (angle == 270)
+        {
+            DImgBuiltinFilter filter(DImgBuiltinFilter::Rotate270);
+            applyFilter(&filter);
+        }
+    }
+    else if (!useExif)
     {
         switch (rotation)
         {

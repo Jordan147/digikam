@@ -185,6 +185,12 @@ public:
 
 public:
 
+    struct SubdirPreface
+    {
+        bool    enabled = true;
+        QString title;
+    };
+
     VidSlideSettings()  = default;
     ~VidSlideSettings() = default;
 
@@ -214,6 +220,16 @@ public:
     static bool isVideoTVFormat(VidType type);          ///< Return true if type is a video TV format. If false is returned type is computer graphics screen format.
 
     QStringList defaultFFmpegSearchPaths() const;
+
+    // Directory structure, sorting & media helpers.
+    QString     detectRootDirectory()    const;
+    QString     detectTopLevelName()     const;
+    QStringList detectSubdirectories()   const;
+    QString     subdirectoryForUrl(const QUrl& url, const QString& rootDir) const;
+    void        syncDirectoryMetadata();
+    QString     materialCacheDir()       const;
+    static bool compareSubdirNames(const QString& a, const QString& b);
+    static bool isVideoFile(const QString& filePath);
 
 public:
 
@@ -265,6 +281,23 @@ public:
 
     FrameOsdSettings                  osdSettings;                              ///< On Screen Display parameters.
     DInfoInterface*                   iface             = nullptr;              ///< Plugin host interface to handle item properties.
+
+    // -- Story, Chapters, Video Clips, Auto-Orient & Material Cache --------
+
+    bool                              enablePrologue       = true;              ///< Show top-level folder name as opening title segment.
+    QString                           prologueTitle;                            ///< Editable opening title text.
+    int                               titleFrames          = 75;                ///< Frames to display prologue/preface title cards.
+
+    bool                              enableSubdirPrefaces = true;              ///< Insert section preface when subdirectory changes.
+    QMap<QString, SubdirPreface>      subdirPrefaces;                           ///< Per-subdirectory preface settings.
+
+    bool                              enableVideoClips     = true;              ///< Support video files with automatic story clipping.
+    int                               videoClipCount       = 3;                 ///< Number of story segments to clip per video.
+    double                            videoClipSeconds     = 3.0;               ///< Duration in seconds per video story segment (default 3s).
+    bool                              enableAutoOrient     = true;              ///< Automatically upright-orient photos.
+
+    bool                              enableMaterialCache  = true;              ///< Keep transcoded materials to speed up regeneration.
+    QStringList                       discardedMaterials;                       ///< Cache keys explicitly marked for discard.
 };
 
 } // namespace Digikam

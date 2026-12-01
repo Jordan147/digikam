@@ -31,8 +31,13 @@ class DIGIKAM_EXPORT FrameUtils
 {
 public:
 
-    static QImage makeFramedImage(const QString& file, const QSize& outSize);
+    static QImage makeFramedImage(const QString& file,
+                                  const QSize& outSize,
+                                  bool autoOrient = false);
     static QImage makeScaledImage(QImage& timg, const QSize& outSize);
+    static QImage makeTitleImage(const QString& title,
+                                 const QString& subtitle,
+                                 const QSize& outSize);
 };
 
 } // namespace Digikam
