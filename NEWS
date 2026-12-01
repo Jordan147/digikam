@@ -1,0 +1,155 @@
+digiKam 9.3.0 - Release date: 2027-03-xx
+
+*****************************************************************************************************
+NEW FEATURES:
+
+Bundles component versions:
+
+(*): Updated compared to previous digiKam release.
+
+| Bundles       | Qt         | KDE        | (lib)MariaDB | OpenCV   | FFmpeg    | Heif       | ExifTool  | Exiv2      | G'Mic-Qt  | LibRaw       | Llama.cpp | Build Environment   |
+|---------------|------------|------------|--------------|----------|-----------|------------|-----------|------------|-----------|--------------|-----------|---------------------|
+| Windows Qt6   | 6.11.3 (*) | 6.30.0 (*) | 3.4.8 (*)    | 4.12     | 9.0.2 (*) | 1.23.5 (*) | 13.64 (*) | 0.28.9 (*) | 4.0.3 (*) | 20261030 (*) | 0.6.0     | Windows 11 + VCPKG  |
+| AppImage Qt6  | 6.11.2 (*) | 6.28.0 (*) | 10.06.23     | 4.14 (*) | 9.0.1 (*) | 1.23.3 (*) | 13.64 (*) | 0.28.9 (*) | 4.0.3 (*) | 20261030 (*) | 0.6.0     | XUbuntu 22.04       |
+| macOS Intel   | 6.11.2 (*) | 6.28.0 (*) | 10.11.18     | 4.14 (*) | 8.1.2 (*) | 1.23.4 (*) | 13.64 (*) | 0.28.9 (*) | 4.0.3 (*) | 20261030 (*) | 0.6.0     | Sequoia + Macports  |
+| macOS Silicon | 6.11.2 (*) | 6.28.0 (*) | 10.11.18     | 4.14 (*) | 8.1.2 (*) | 1.23.4 (*) | 13.64 (*) | 0.28.9 (*) | 4.0.3 (*) | 20261030 (*) | 0.6.0     | Tathoe   + Macports |
+
+Item View  : Support copying and pasting item properties (rating, color/pick labels,
+             date and time, tags, captions/titles, and metadata template) between images.
+Item View  : Selective Paste Properties dialog to choose which attributes to apply.
+Item View  : Dedicated "Copy Properties as Text" action (Ctrl+Shift+C / Ctrl+Shift+V).
+Item View  : Drag & drop property assignment onto images and album folders.
+Item View  : Support copying and pasting file metadata (EXIF, IPTC, and XMP) between images.
+Item View  : Selective Paste Metadata dialog with descriptive whitelist filtering and container synchronization.
+Item View  : Drag & drop metadata assignment onto images and album folders ("Assign Metadata Here...").
+Item View  : Reorganized "Advanced Clipboard" context submenu with formatted text clipboard export.
+Database   : Add remote PostgreSQL database backend support.
+
+*****************************************************************************************************
+
+BUGFIXES:
+
+001 --> 155384 - Easily copy properties from one image to another one.
+002 --> 139441 - Wish: Copy tags as strings.
+003 --> 259193 - Easily copy tags to several images.
+004 --> 351934 - Copy captions and tags to other images.
+005 --> 394589 - Allow copying geotags from one image to another.
+006 --> 407587 - Allow copy-pasting of tags between photos.
+007 --> 430568 - Allow assigning tags by right-clicking on photo.
+008 --> 464371 - Copy and paste tags from thumbnail.
+009 --> 127321 - Allow to use another database backends such as PostgreSQL through QtSQL plugin.
+010 --> 134594 - Independent database backend support for increased usability (MySQL/PostgreSQL etc).
+011 --> 509267 - Add PostgreSQL support as external database backend in digiKam.
+012 --> 206416 - MYSQL support for multiuser.
+013 --> 414117 - Full screen cannot close Image Editor by clicking Close Editor.
+014 --> 469671 - problems with full-screen mode.
+015 --> 529585 - Channel Mixer > Output Channel toggles to Red when working in Green or Blue.
+016 --> 529250 - UI freezes for seconds when selecting/displaying an image while DatesJob runs.
+017 --> 173120 - Copy and paste file metadata between images.
+018 --> 221250 - Copy/paste metadata from one picture to other(s).
+019 --> 367970 - Copy EXIF/IPTC metadata to another file.
+020 --> 382001 - Copy and paste EXIF data.
+021 --> 405148 - Copy metadata to multiple pictures.
+022 --> 528125 - Crash when trying to use image editor.
+023 --> 418376 - Exiting from fullscreen causes slight flicker.
+024 --> 469373 - Main window got stuck in Full Screen mode.
+025 --> 279474 - Add keyboard shortcuts to copy & paste GPS info between items.
+026 --> 529588 - Missing 9.2 source tarball.
+027 --> 529560 - Immich plugin missing from windows install of 9.2.0.
+028 --> 529645 - Missing jxl support.
+029 --> 527427 - Automatic AI tagging in digiKam 9.2.0 creates English keywords even though German translation is configured.
+030 --> 527829 - Auto Tags translation to German does not work.
+031 --> 528891 - Auto-tags, incorrect language.
+032 --> 
+033 --> 
+034 --> 
+035 --> 
+036 --> 
+037 --> 
+038 --> 
+039 --> 
+040 --> 
+041 --> 
+042 --> 
+043 --> 
+044 --> 
+045 --> 
+046 --> 
+047 --> 
+048 --> 
+049 --> 
+050 --> 
+051 -->
+052 -->
+053 -->
+054 -->
+055 -->
+056 -->
+057 -->
+058 -->
+059 -->
+060 -->
+061 -->
+062 -->
+063 -->
+064 -->
+065 -->
+066 -->
+067 -->
+068 -->
+069 -->
+070 -->
+071 -->
+072 -->
+073 -->
+074 -->
+075 -->
+076 -->
+077 -->
+078 -->
+079 -->
+080 -->
+081 -->
+082 -->
+083 -->
+084 -->
+085 -->
+086 -->
+087 -->
+088 -->
+089 -->
+090 -->
+091 -->
+092 -->
+093 -->
+094 -->
+095 -->
+096 -->
+097 -->
+098 -->
+099 -->
+100 -->
+101 -->
+102 -->
+103 -->
+104 -->
+104 -->
+105 -->
+106 -->
+107 -->
+108 -->
+109 -->
+110 -->
+111 -->
+112 -->
+113 -->
+114 -->
+115 -->
+116 -->
+117 -->
+118 -->
+119 -->
+120 -->
+121 -->
+122 -->
+123 -->
