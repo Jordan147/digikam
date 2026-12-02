@@ -306,6 +306,16 @@ DIGIKAM_EXPORT void loadEcmQtTranslationFiles(QApplication& app);
 DIGIKAM_EXPORT void installQtTranslationFiles(QApplication& app);
 
 /**
+ * Cross-platform pre-QApplication locale environment setup (sanitizes C/C.UTF-8, reads klanguageoverridesrc, sets XDG_DATA_DIRS).
+ */
+DIGIKAM_EXPORT void setupLocaleEnvironmentPreApp(const char* const appName, const char* const argv0 = nullptr);
+
+/**
+ * Cross-platform post-QApplication KDE/KF6 domain locale directory registration.
+ */
+DIGIKAM_EXPORT void setupKdeDomainLocaleDirs();
+
+/**
  * For MacOS bundles only, set necessary MacOS environment variables
  */
 DIGIKAM_EXPORT void setMacOSEnvironment();

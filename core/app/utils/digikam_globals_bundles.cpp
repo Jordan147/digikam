@@ -14,6 +14,17 @@
 
 #include "digikam_globals_p.h"
 
+#include <QFileInfo>
+#include <QLocale>
+
+#ifdef Q_OS_MACOS
+#   include <mach-o/dyld.h>
+#endif
+
+#ifdef Q_OS_WIN
+#   include <windows.h>
+#endif
+
 namespace Digikam
 {
 
@@ -490,6 +501,271 @@ void installQtTranslationFiles(QApplication& app)
         unloadQtTranslationFiles(app);
         loadStdQtTranslationFiles(app);
         loadEcmQtTranslationFiles(app);
+    }
+}
+
+void setupLocaleEnvironmentPreApp(const char* const appName, const char* const argv0)
+{
+    auto isCLocale = [](const QByteArray& val) -> bool
+    {
+        return (val == "C" || val == "C.UTF-8" || val == "C.utf8" || val == "POSIX");
+    };
+
+    if (isCLocale(qgetenv("LC_ALL")))
+    {
+        qunsetenv("LC_ALL");
+    }
+
+    if (isCLocale(qgetenv("LC_MESSAGES")))
+    {
+        qunsetenv("LC_MESSAGES");
+    }
+
+    if (isCLocale(qgetenv("LANG")))
+    {
+        qunsetenv("LANG");
+    }
+
+    if (isCLocale(qgetenv("LC_CTYPE")))
+    {
+        qunsetenv("LC_CTYPE");
+    }
+
+    QString exeDir;
+
+#ifdef Q_OS_MACOS
+
+    char exeBuf[4096] = { 0 };
+    uint32_t bufSize  = sizeof(exeBuf);
+
+    if (_NSGetExecutablePath(exeBuf, &bufSize) == 0)
+    {
+        exeDir = QFileInfo(QFile::decodeName(exeBuf)).absolutePath();
+    }
+
+#elif defined(Q_OS_WIN)
+
+    wchar_t exeBuf[4096] = { 0 };
+    const DWORD len      = GetModuleFileNameW(nullptr, exeBuf, 4096);
+
+    if ((len > 0) && (len < 4096))
+    {
+        exeDir = QFileInfo(QString::fromWCharArray(exeBuf, static_cast<int>(len))).absolutePath();
+    }
+
+#else
+
+    const QString procExe = QFileInfo(QLatin1String("/proc/self/exe")).symLinkTarget();
+
+    if (!procExe.isEmpty())
+    {
+        exeDir = QFileInfo(procExe).absolutePath();
+    }
+
+#endif
+
+    if (exeDir.isEmpty() && argv0 && *argv0)
+    {
+        exeDir = QFileInfo(QFile::decodeName(argv0)).absolutePath();
+    }
+
+    if (!exeDir.isEmpty())
+    {
+        const QStringList shareCandidates =
+        {
+            QDir::cleanPath(exeDir + QLatin1String("/../Resources")),
+            QDir::cleanPath(exeDir + QLatin1String("/../share")),
+            QDir::cleanPath(exeDir + QLatin1String("/../../../share")),
+            QDir::cleanPath(exeDir + QLatin1String("/share")),
+            exeDir
+        };
+
+        QStringList dataDirs;
+        const QByteArray curXdg = qgetenv("XDG_DATA_DIRS");
+
+        if (!curXdg.isEmpty())
+        {
+            dataDirs = QString::fromUtf8(curXdg).split(QLatin1Char(':'), Qt::SkipEmptyParts);
+        }
+
+        for (const QString& candidate : shareCandidates)
+        {
+            if (QDir(candidate + QLatin1String("/locale")).exists() && !dataDirs.contains(candidate))
+            {
+                dataDirs.prepend(candidate);
+            }
+        }
+
+        if (!dataDirs.isEmpty())
+        {
+            qputenv("XDG_DATA_DIRS", dataDirs.join(QLatin1Char(':')).toUtf8());
+        }
+    }
+
+    const QStringList cfgCandidates =
+    {
+        QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QLatin1String("/klanguageoverridesrc"),
+        QDir::homePath() + QLatin1String("/.config/klanguageoverridesrc")
+    };
+
+    const QString appKey = (appName && *appName) ? QString::fromLatin1(appName) : QLatin1String("digikam");
+
+    for (const QString& cfgPath : cfgCandidates)
+    {
+        if (QFileInfo::exists(cfgPath))
+        {
+            QSettings langCfg(cfgPath, QSettings::IniFormat);
+            langCfg.beginGroup(QLatin1String("Language"));
+            QString langVal = langCfg.value(appKey, QString()).toString();
+
+            if (langVal.isEmpty() && (appKey != QLatin1String("digikam")))
+            {
+                langVal = langCfg.value(QLatin1String("digikam"), QString()).toString();
+            }
+
+            langCfg.endGroup();
+
+            if (!langVal.isEmpty())
+            {
+                const QStringList langs = langVal.split(QLatin1Char(':'), Qt::SkipEmptyParts);
+
+                if (!langs.isEmpty())
+                {
+                    qputenv("LANGUAGE", langs.join(QLatin1Char(':')).toUtf8());
+                    KLocalizedString::setLanguages(langs);
+                    QLocale::setDefault(QLocale(langs.constFirst()));
+                }
+
+                break;
+            }
+        }
+    }
+
+    if (qgetenv("LANGUAGE").isEmpty())
+    {
+        QStringList mappedLangs;
+        const QStringList uiLangs = QLocale::system().uiLanguages();
+
+        for (QString lang : uiLangs)
+        {
+            if (lang.startsWith(QLatin1String("zh-Hant"), Qt::CaseInsensitive) ||
+                lang.compare(QLatin1String("zh-TW"), Qt::CaseInsensitive) == 0 ||
+                lang.compare(QLatin1String("zh-HK"), Qt::CaseInsensitive) == 0)
+            {
+                lang = QLatin1String("zh_TW");
+            }
+            else if (lang.startsWith(QLatin1String("zh-Hans"), Qt::CaseInsensitive) ||
+                     lang.compare(QLatin1String("zh-CN"), Qt::CaseInsensitive) == 0)
+            {
+                lang = QLatin1String("zh_CN");
+            }
+            else
+            {
+                lang.replace(QLatin1Char('-'), QLatin1Char('_'));
+            }
+
+            if (!lang.isEmpty() && !mappedLangs.contains(lang))
+            {
+                mappedLangs.append(lang);
+            }
+        }
+
+        if (!mappedLangs.isEmpty())
+        {
+            qputenv("LANGUAGE", mappedLangs.join(QLatin1Char(':')).toUtf8());
+            KLocalizedString::setLanguages(mappedLangs);
+            QLocale::setDefault(QLocale(mappedLangs.constFirst()));
+        }
+    }
+
+    if (qgetenv("LANG").isEmpty())
+    {
+        const QByteArray envLang = qgetenv("LANGUAGE");
+        QString sysLocale        = QLocale::system().name();
+
+        if (envLang.startsWith("zh_TW") || sysLocale.startsWith(QLatin1String("zh_Hant"), Qt::CaseInsensitive))
+        {
+            sysLocale = QLatin1String("zh_TW");
+        }
+        else if (envLang.startsWith("zh_CN") || sysLocale.startsWith(QLatin1String("zh_Hans"), Qt::CaseInsensitive))
+        {
+            sysLocale = QLatin1String("zh_CN");
+        }
+        else if (sysLocale != QLatin1String("zh_TW") && sysLocale != QLatin1String("zh_CN"))
+        {
+            sysLocale = QLatin1String("en_US");
+        }
+
+        qputenv("LANG", (sysLocale + QLatin1String(".UTF-8")).toUtf8());
+    }
+
+#ifdef Q_OS_MACOS
+
+    if (qgetenv("LC_CTYPE").isEmpty())
+    {
+        qputenv("LC_CTYPE", "UTF-8");
+    }
+
+#endif
+}
+
+void setupKdeDomainLocaleDirs()
+{
+    const QString appDir = QCoreApplication::applicationDirPath();
+    const QStringList localeCandidates =
+    {
+        QDir::cleanPath(appDir + QLatin1String("/../Resources/locale")),
+        QDir::cleanPath(appDir + QLatin1String("/../share/locale")),
+        QDir::cleanPath(appDir + QLatin1String("/../../../share/locale")),
+        QDir::cleanPath(appDir + QLatin1String("/locale"))
+    };
+
+    QString localeDir;
+
+    for (const QString& candidate : localeCandidates)
+    {
+        if (QDir(candidate).exists())
+        {
+            localeDir = candidate;
+            break;
+        }
+    }
+
+    if (!localeDir.isEmpty())
+    {
+        static const char* const domains[] =
+        {
+            "digikam",
+            "kxmlgui6",
+            "kconfigwidgets6",
+            "kio6",
+            "ktextwidgets6",
+            "kiconthemes6",
+            "ki18n6",
+            "kservice6",
+            "kparts6",
+            "kcmutils6",
+            "knotifyconfig6",
+            "kcolorscheme6",
+            "libkpackage6"
+        };
+
+        for (const char* const dom : domains)
+        {
+            KLocalizedString::addDomainLocaleDir(QByteArray(dom), localeDir);
+        }
+    }
+
+    const QByteArray curLang = qgetenv("LANGUAGE");
+
+    if (!curLang.isEmpty())
+    {
+        const QStringList langs = QString::fromUtf8(curLang).split(QLatin1Char(':'), Qt::SkipEmptyParts);
+
+        if (!langs.isEmpty())
+        {
+            KLocalizedString::setLanguages(langs);
+        }
     }
 }
 

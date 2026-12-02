@@ -43,8 +43,6 @@ public:
 
 private Q_SLOTS:
 
-    void slotSelectSubAlbums();
-    void slotClearSubAlbums();
     void slotModelDataChanged(const QModelIndex& topLeft,
                               const QModelIndex& bottomRight,
                               const QList<int>& roles);

@@ -101,10 +101,6 @@ using namespace Magick;
 #include "filesdownloader.h"
 #include "dfileoperations.h"
 
-#ifdef Q_OS_MACOS
-#   include <mach-o/dyld.h>
-#endif
-
 #ifdef Q_OS_WIN
 #   include <windows.h>
 #   include <shellapi.h>
@@ -173,106 +169,7 @@ MAIN_EXPORT int MAIN_FN(int argc, char** argv)
 
 #endif
 
-#ifdef Q_OS_MACOS
-
-    // Set XDG_DATA_DIRS and LANGUAGE BEFORE QApplication so KI18n and Qt load translations for all pages/menus
-    {
-        char exeBuf[4096] = { 0 };
-        uint32_t bufSize  = sizeof(exeBuf);
-
-        if (_NSGetExecutablePath(exeBuf, &bufSize) == 0)
-        {
-            const QString exeDir      = QFileInfo(QFile::decodeName(exeBuf)).absolutePath();
-            const QString resShare    = QDir::cleanPath(exeDir + QLatin1String("/../Resources"));
-            const QString prefixShare = QDir::cleanPath(exeDir + QLatin1String("/../../../share"));
-
-            QStringList dataDirs;
-            const QByteArray curXdg = qgetenv("XDG_DATA_DIRS");
-
-            if (!curXdg.isEmpty())
-            {
-                dataDirs = QString::fromUtf8(curXdg).split(QLatin1Char(':'), Qt::SkipEmptyParts);
-            }
-
-            for (const QString& candidate : { resShare, prefixShare })
-            {
-                if (QDir(candidate + QLatin1String("/locale")).exists() && !dataDirs.contains(candidate))
-                {
-                    dataDirs.prepend(candidate);
-                }
-            }
-
-            if (!dataDirs.isEmpty())
-            {
-                qputenv("XDG_DATA_DIRS", dataDirs.join(QLatin1Char(':')).toUtf8());
-            }
-        }
-
-        auto isCLocale = [](const QByteArray& val) -> bool
-        {
-            return (val == "C" || val == "C.UTF-8" || val == "C.utf8" || val == "POSIX");
-        };
-
-        if (isCLocale(qgetenv("LC_ALL")))
-        {
-            qunsetenv("LC_ALL");
-        }
-
-        if (isCLocale(qgetenv("LC_MESSAGES")))
-        {
-            qunsetenv("LC_MESSAGES");
-        }
-
-        if (isCLocale(qgetenv("LANG")))
-        {
-            qunsetenv("LANG");
-        }
-
-        const QStringList cfgCandidates =
-        {
-            QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + QLatin1String("/klanguageoverridesrc"),
-            QDir::homePath() + QLatin1String("/.config/klanguageoverridesrc")
-        };
-
-        for (const QString& cfgPath : cfgCandidates)
-        {
-            if (QFileInfo::exists(cfgPath))
-            {
-                QSettings langCfg(cfgPath, QSettings::IniFormat);
-                langCfg.beginGroup(QLatin1String("Language"));
-                const QString langVal = langCfg.value(QLatin1String("digikam"), QString()).toString();
-                langCfg.endGroup();
-
-                if (!langVal.isEmpty())
-                {
-                    const QStringList langs = langVal.split(QLatin1Char(':'), Qt::SkipEmptyParts);
-
-                    if (!langs.isEmpty())
-                    {
-                        qputenv("LANGUAGE", langs.join(QLatin1Char(':')).toUtf8());
-                        KLocalizedString::setLanguages(langs);
-                        QLocale::setDefault(QLocale(langs.constFirst()));
-                    }
-
-                    break;
-                }
-            }
-        }
-
-        if (qgetenv("LANG").isEmpty())
-        {
-            QString sysLocale = QLocale::system().name();
-
-            if (sysLocale.isEmpty() || sysLocale == QLatin1String("C"))
-            {
-                sysLocale = QLatin1String("en_US");
-            }
-
-            qputenv("LANG", (sysLocale + QLatin1String(".UTF-8")).toUtf8());
-        }
-    }
-
-#endif
+    setupLocaleEnvironmentPreApp("digikam", (argc > 0) ? argv[0] : nullptr);
 
     QApplication app(argc, argv);
 
@@ -316,55 +213,7 @@ MAIN_EXPORT int MAIN_FN(int argc, char** argv)
     DXmlGuiWindow::setupIconTheme();
 
     KLocalizedString::setApplicationDomain("digikam");
-
-#ifdef Q_OS_MACOS
-
-    {
-        const QString appDir      = QCoreApplication::applicationDirPath();
-        const QString resLocale   = QDir::cleanPath(appDir + QLatin1String("/../Resources/locale"));
-        const QString shareLocale = QDir::cleanPath(appDir + QLatin1String("/../../../share/locale"));
-
-        const QString localeDir = QDir(resLocale).exists() ? resLocale
-                                                           : (QDir(shareLocale).exists() ? shareLocale : QString());
-
-        if (!localeDir.isEmpty())
-        {
-            static const char* const domains[] =
-            {
-                "digikam",
-                "kxmlgui6",
-                "kconfigwidgets6",
-                "kio6",
-                "ktextwidgets6",
-                "kiconthemes6",
-                "ki18n6",
-                "kservice6",
-                "kparts6",
-                "kcmutils6",
-                "knotifyconfig6",
-                "kcolorscheme6"
-            };
-
-            for (const char* const dom : domains)
-            {
-                KLocalizedString::addDomainLocaleDir(QByteArray(dom), localeDir);
-            }
-        }
-
-        const QByteArray curLang = qgetenv("LANGUAGE");
-
-        if (!curLang.isEmpty())
-        {
-            const QStringList langs = QString::fromUtf8(curLang).split(QLatin1Char(':'), Qt::SkipEmptyParts);
-
-            if (!langs.isEmpty())
-            {
-                KLocalizedString::setLanguages(langs);
-            }
-        }
-    }
-
-#endif
+    setupKdeDomainLocaleDirs();
 
     KAboutData aboutData(QLatin1String("digikam"), // component name
                          i18n("digiKam"),          // display name

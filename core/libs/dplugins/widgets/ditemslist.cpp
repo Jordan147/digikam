@@ -383,29 +383,33 @@ void DItemsList::slotAddImages(const QList<QUrl>& list)
     QList<QUrl> urls;
     bool raw = false;
 
-    for (QList<QUrl>::ConstIterator it = list.constBegin() ; it != list.constEnd() ; ++it)
+    QSet<QUrl> existingUrls;
+
+    if (!d->allowDuplicate)
     {
-        QUrl imageUrl = *it;
-
-        // Check if the new item already exist in the list.
-
-        bool found    = false;
-
         QTreeWidgetItemIterator iter(d->listView);
 
         while (*iter)
         {
             const DItemsListViewItem* const item = dynamic_cast<DItemsListViewItem*>(*iter);
 
-            if (item && (item->url() == imageUrl))
+            if (item)
             {
-                found = true;
+                existingUrls.insert(item->url());
             }
 
             ++iter;
         }
+    }
 
-        if (d->allowDuplicate || !found)
+    const bool wasUpdatesEnabled = d->listView->updatesEnabled();
+    d->listView->setUpdatesEnabled(false);
+
+    for (QList<QUrl>::ConstIterator it = list.constBegin() ; it != list.constEnd() ; ++it)
+    {
+        const QUrl& imageUrl = *it;
+
+        if (d->allowDuplicate || !existingUrls.contains(imageUrl))
         {
             // if RAW files are not allowed, skip the image
 
@@ -417,8 +421,15 @@ void DItemsList::slotAddImages(const QList<QUrl>& list)
 
             new DItemsListViewItem(listView(), imageUrl);
             urls.append(imageUrl);
+
+            if (!d->allowDuplicate)
+            {
+                existingUrls.insert(imageUrl);
+            }
         }
     }
+
+    d->listView->setUpdatesEnabled(wasUpdatesEnabled);
 
     Q_EMIT signalAddItems(urls);
     Q_EMIT signalImageListChanged();

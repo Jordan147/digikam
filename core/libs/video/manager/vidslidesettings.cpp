@@ -24,6 +24,7 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QMimeDatabase>
+#include <QProcess>
 #include <QRegularExpression>
 #include <QSet>
 #include <QStandardPaths>
@@ -1124,6 +1125,72 @@ bool VidSlideSettings::isVideoFile(const QString& filePath)
     const QMimeType mime = QMimeDatabase().mimeTypeForFile(filePath, QMimeDatabase::MatchExtension);
 
     return mime.name().startsWith(QLatin1String("video/"));
+}
+
+QString VidSlideSettings::resolveWorkingFFmpegPath(const QString& configuredPath)
+{
+    auto isExecutableWorking = [](const QString& binPath) -> bool
+    {
+        if (binPath.isEmpty())
+        {
+            return false;
+        }
+
+        QProcess proc;
+        proc.setProcessChannelMode(QProcess::MergedChannels);
+        proc.start(binPath, QStringList() << QLatin1String("-version"));
+
+        if (!proc.waitForFinished(3000))
+        {
+            proc.kill();
+            proc.waitForFinished(500);
+            return false;
+        }
+
+        return (proc.exitStatus() == QProcess::NormalExit && proc.exitCode() == 0);
+    };
+
+    if (isExecutableWorking(configuredPath))
+    {
+        return configuredPath;
+    }
+
+    QStringList candidates;
+    const QString inPath = QStandardPaths::findExecutable(QLatin1String("ffmpeg"));
+
+    if (!inPath.isEmpty())
+    {
+        candidates << inPath;
+    }
+
+#ifdef Q_OS_MACOS
+    candidates << QLatin1String("/opt/homebrew/bin/ffmpeg")
+               << QLatin1String("/usr/local/bin/ffmpeg");
+#elif defined(Q_OS_LINUX)
+    candidates << QLatin1String("/usr/bin/ffmpeg")
+               << QLatin1String("/usr/local/bin/ffmpeg");
+#endif
+
+    const QStringList defaults = VidSlideSettings().defaultFFmpegSearchPaths();
+
+    for (const QString& dir : defaults)
+    {
+#ifdef Q_OS_WIN
+        candidates << QDir(dir).filePath(QLatin1String("ffmpeg.exe"));
+#else
+        candidates << QDir(dir).filePath(QLatin1String("ffmpeg"));
+#endif
+    }
+
+    for (const QString& cand : std::as_const(candidates))
+    {
+        if (cand != configuredPath && isExecutableWorking(cand))
+        {
+            return cand;
+        }
+    }
+
+    return configuredPath;
 }
 
 } // namespace Digikam

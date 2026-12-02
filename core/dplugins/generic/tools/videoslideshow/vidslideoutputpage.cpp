@@ -485,12 +485,17 @@ bool VidSlideOutputPage::validatePage()
 
 void VidSlideOutputPage::slotRefreshCacheList()
 {
+    d->cacheList->setUpdatesEnabled(false);
+    d->cacheList->blockSignals(true);
+    d->cacheList->setUniformItemSizes(true);
     d->cacheList->clear();
 
     const QString cacheDir = d->settings ? d->settings->materialCacheDir() : QString();
 
     if (cacheDir.isEmpty())
     {
+        d->cacheList->blockSignals(false);
+        d->cacheList->setUpdatesEnabled(true);
         return;
     }
 
@@ -498,9 +503,12 @@ void VidSlideOutputPage::slotRefreshCacheList()
     cache.loadManifest();
 
     const QList<VidSlideMaterialCache::MaterialEntry> entries = cache.entries();
+    const int maxShown                                        = 200;
+    const int showCount                                       = qMin(entries.size(), maxShown);
 
-    for (const VidSlideMaterialCache::MaterialEntry& entry : entries)
+    for (int i = 0; i < showCount; ++i)
     {
+        const VidSlideMaterialCache::MaterialEntry& entry = entries.at(i);
         const QString sizeStr = QString::number(qMax<qint64>(1, entry.cachedBytes / 1024)) + QLatin1String(" KB");
         const QString text    = QString::fromLatin1("[%1] %2 (%3x%4, %5)")
                                     .arg(entry.kind)
@@ -517,9 +525,12 @@ void VidSlideOutputPage::slotRefreshCacheList()
         item->setCheckState(discarded ? Qt::Unchecked : Qt::Checked);
     }
 
-    const bool hasItems = (d->cacheList->count() > 0);
+    d->cacheList->blockSignals(false);
+    d->cacheList->setUpdatesEnabled(true);
+
+    const bool hasItems = (entries.size() > 0);
     d->cacheInfoLabel->setText(hasItems
-        ? i18n("%1 cached materials found (checked = keep, unchecked = discard):", d->cacheList->count())
+        ? i18n("%1 cached materials found (checked = keep, unchecked = discard):", entries.size())
         : i18n("No cached materials yet in this folder (transcoded clips will be saved after export)."));
     d->keepAllBtn->setEnabled(d->cacheCheck->isChecked() && hasItems);
     d->discardAllBtn->setEnabled(d->cacheCheck->isChecked() && hasItems);

@@ -255,7 +255,12 @@ QString resolveFFprobeBinary(const QString& ffmpegPath)
         }
     }
 
-    return QLatin1String("ffprobe");
+    return
+#ifdef Q_OS_WIN
+        QLatin1String("ffprobe.exe");
+#else
+        QLatin1String("ffprobe");
+#endif
 }
 
 bool waitProcessWithCancel(QProcess& proc, int maxWaitMs, const bool& cancelled)
@@ -343,7 +348,7 @@ QVector<QImage> extractStoryVideoFramesFFmpeg(const VidSlideSettings* const sett
         return result;
     }
 
-    const QString ffmpegBin  = settings->ffmpegPath.isEmpty() ? QLatin1String("ffmpeg") : settings->ffmpegPath;
+    const QString ffmpegBin  = VidSlideSettings::resolveWorkingFFmpegPath(settings->ffmpegPath);
     const QString ffprobeBin = resolveFFprobeBinary(ffmpegBin);
     const int numClips       = qMax(1, clipCount);
     const double durationSec = probeVideoDurationSec(ffprobeBin, videoFile, cancelled);
@@ -528,7 +533,28 @@ void VidSlideTask::run()
     }
 
     const QList<SlideSegment> segments = buildSegments(m_settings);
+    const QString rootDir              = m_settings->detectRootDirectory();
     const int totalItems               = qMax(1, m_settings->inputImages.count());
+
+    auto relativeCachePath = [&](const QString& absPath) -> QString
+    {
+        if (!rootDir.isEmpty() && absPath.startsWith(rootDir))
+        {
+            QString rel = absPath.mid(rootDir.size());
+
+            while (rel.startsWith(QLatin1Char('/')) || rel.startsWith(QLatin1Char('\\')))
+            {
+                rel.remove(0, 1);
+            }
+
+            if (!rel.isEmpty())
+            {
+                return QDir::fromNativeSeparators(rel);
+            }
+        }
+
+        return QDir::fromNativeSeparators(absPath);
+    };
     const qreal fps                    = qMax<qreal>(1.0, m_settings->videoFrameRate());
     int processedMedia                 = 0;
 
@@ -547,7 +573,7 @@ void VidSlideTask::run()
 
     auto appendConcatFile = [&](const QString& absPath, double durationSec)
     {
-        QString escaped = absPath;
+        QString escaped = QDir::fromNativeSeparators(absPath);
         escaped.replace(QLatin1Char('\''), QLatin1String("'\\''"));
         out << QString::fromUtf8("file '%1'").arg(escaped) << Qt::endl;
 
@@ -630,16 +656,25 @@ void VidSlideTask::run()
 
         if (seg.kind == SlideSegment::Video)
         {
-            const int clipCount    = qMax(1, m_settings->videoClipCount);
-            const QString cacheId  = seg.filePath +
-                                     QString::fromLatin1("|clips=%1|sec=%2")
-                                         .arg(clipCount)
-                                         .arg(m_settings->videoClipSeconds, 0, 'f', 1);
-            const QString cacheKey = VidSlideMaterialCache::computeKey(
-                QLatin1String("video"), cacheId, osize, seg.frames);
+            const int clipCount       = qMax(1, m_settings->videoClipCount);
+            const QString relPath     = relativeCachePath(seg.filePath);
+            const QString suffix      = QString::fromLatin1("|clips=%1|sec=%2")
+                                            .arg(clipCount)
+                                            .arg(m_settings->videoClipSeconds, 0, 'f', 1);
+            QString cacheKey          = VidSlideMaterialCache::computeKey(
+                                            QLatin1String("video"), relPath + suffix, osize, seg.frames);
+            const QString legacyKey   = VidSlideMaterialCache::computeKey(
+                                            QLatin1String("video"), seg.filePath + suffix, osize, seg.frames);
 
-            const bool hitCache = useCache &&
-                                  cache.hasValidVideoClip(cacheKey, seg.filePath, osize, seg.frames);
+            bool hitCache = useCache &&
+                            cache.hasValidVideoClip(cacheKey, seg.filePath, osize, seg.frames);
+
+            if (!hitCache && useCache && (legacyKey != cacheKey) &&
+                cache.hasValidVideoClip(legacyKey, seg.filePath, osize, seg.frames))
+            {
+                cacheKey = legacyKey;
+                hitCache = true;
+            }
 
             if (hitCache)
             {
@@ -721,120 +756,10 @@ void VidSlideTask::run()
             continue;
         }
 
-        // Still segments: Prologue, Preface, or Photo
+        // Still segments: Prologue, Preface, or Photo (effects are synthesized later in FFmpegLauncher).
+        // Use FFmpeg concat `duration` directive with a single cached JPEG!
         const bool isTitleCard = (seg.kind == SlideSegment::Prologue ||
                                   seg.kind == SlideSegment::Preface);
-        const bool useEffect   = (!isTitleCard && m_settings->vEffect != EffectMngr::None);
-
-        // Animated photo (with EffectMngr): cache/reuse full frame sequence
-        if (useEffect)
-        {
-            const QString cacheId  = seg.filePath +
-                                     (m_settings->enableAutoOrient ? QLatin1String("|autoOrient") : QString()) +
-                                     QString::fromLatin1("|eff=%1").arg((int)m_settings->vEffect);
-            const QString cacheKey = VidSlideMaterialCache::computeKey(
-                QLatin1String("photo_fx"), cacheId, osize, seg.frames);
-
-            const bool hitCache = useCache &&
-                                  cache.hasValidVideoClip(cacheKey, seg.filePath, osize, seg.frames);
-
-            if (hitCache)
-            {
-                const QStringList paths = cache.videoFramePaths(cacheKey, seg.frames);
-
-                if (!paths.isEmpty())
-                {
-                    if (m_settings->transition != TransitionMngr::None)
-                    {
-                        const QImage firstImg = cache.videoFirstFrame(cacheKey);
-                        const QImage lastImg  = cache.videoLastFrame(cacheKey);
-                        encodeTransition(prevCacheKey, cacheKey, qiimg, firstImg);
-                        qiimg = lastImg.isNull() ? firstImg : lastImg;
-                    }
-
-                    for (const QString& p : paths)
-                    {
-                        if (m_cancel)
-                        {
-                            break;
-                        }
-
-                        appendConcatFile(p, 0.0);
-                    }
-
-                    prevCacheKey = cacheKey;
-                }
-            }
-            else
-            {
-                QImage qoimg = FrameUtils::makeFramedImage(seg.filePath, osize, m_settings->enableAutoOrient);
-                encodeTransition(prevCacheKey, cacheKey, qiimg, qoimg);
-
-                QVector<QImage> effFrames;
-                effFrames.reserve(seg.frames);
-
-                int count  = 0;
-                int itmout = 0;
-                effmngr.setFrames(seg.frames);
-                effmngr.setImage(qoimg);
-                effmngr.setEffect(m_settings->vEffect);
-
-                do
-                {
-                    qiimg = effmngr.currentFrame(itmout);
-
-                    if ((osize.width() >= 1024) && (osize.height() >= 576))
-                    {
-                        osd.insertOsdToFrame(qiimg,
-                                             QUrl::fromLocalFile(seg.filePath),
-                                             m_settings->osdSettings,
-                                             m_settings->iface);
-                    }
-
-                    effFrames.append(qiimg);
-                    ++count;
-                }
-                while ((count < seg.frames) && !m_cancel);
-
-                if (!effFrames.isEmpty() && !m_cancel)
-                {
-                    if (useCache && cache.saveVideoFrames(cacheKey, seg.title, seg.filePath, osize, effFrames))
-                    {
-                        ++unsavedCacheOps;
-                        const QStringList paths = cache.videoFramePaths(cacheKey, effFrames.size());
-
-                        for (const QString& p : paths)
-                        {
-                            appendConcatFile(p, 0.0);
-                        }
-                    }
-                    else
-                    {
-                        for (const QImage& ef : effFrames)
-                        {
-                            writeSlideFrame(ef, m_settings->tempDir, frameId, out);
-                        }
-                    }
-
-                    prevCacheKey = cacheKey;
-                }
-
-                Q_EMIT signalMessage(i18n("Generating frames from %1 Done", seg.filePath), false);
-            }
-
-            if (useCache && unsavedCacheOps >= 20)
-            {
-                cache.saveManifest();
-                unsavedCacheOps = 0;
-            }
-
-            ++processedMedia;
-            Q_EMIT signalProgress(qMin(totalItems, processedMedia));
-            continue;
-        }
-
-        // Static still frame (Prologue, Preface, or Photo without pan/zoom effect):
-        // Use FFmpeg concat `duration` directive with a single cached JPEG!
         QImage qoimg;
         QString jpgPath;
         QString cacheKey;
@@ -843,11 +768,19 @@ void VidSlideTask::run()
 
         if (seg.kind == SlideSegment::Prologue)
         {
-            cacheKey = VidSlideMaterialCache::computeKey(
-                QLatin1String("prologue"), seg.title, osize, seg.frames);
+            cacheKey                = VidSlideMaterialCache::computeKey(
+                                          QLatin1String("prologue"), seg.title, osize, 0);
+            const QString legacyKey = VidSlideMaterialCache::computeKey(
+                                          QLatin1String("prologue"), seg.title, osize, seg.frames);
 
-            if (useCache && cache.hasValidPhoto(cacheKey, QString(), osize))
+            if (useCache && (cache.hasValidPhoto(cacheKey, QString(), osize) ||
+                             ((legacyKey != cacheKey) && cache.hasValidPhoto(legacyKey, QString(), osize))))
             {
+                if (!cache.hasValidPhoto(cacheKey, QString(), osize))
+                {
+                    cacheKey = legacyKey;
+                }
+
                 if (needTransitionImg)
                 {
                     qoimg = cache.loadPhoto(cacheKey);
@@ -870,11 +803,20 @@ void VidSlideTask::run()
         }
         else if (seg.kind == SlideSegment::Preface)
         {
-            cacheKey = VidSlideMaterialCache::computeKey(
-                QLatin1String("preface"), seg.filePath + QLatin1Char('|') + seg.title, osize, seg.frames);
+            const QString relSub    = relativeCachePath(seg.filePath);
+            cacheKey                = VidSlideMaterialCache::computeKey(
+                                          QLatin1String("preface"), relSub + QLatin1Char('|') + seg.title, osize, seg.frames);
+            const QString legacyKey = VidSlideMaterialCache::computeKey(
+                                          QLatin1String("preface"), seg.filePath + QLatin1Char('|') + seg.title, osize, seg.frames);
 
-            if (useCache && cache.hasValidPhoto(cacheKey, QString(), osize))
+            if (useCache && (cache.hasValidPhoto(cacheKey, QString(), osize) ||
+                             ((legacyKey != cacheKey) && cache.hasValidPhoto(legacyKey, QString(), osize))))
             {
+                if (!cache.hasValidPhoto(cacheKey, QString(), osize))
+                {
+                    cacheKey = legacyKey;
+                }
+
                 if (needTransitionImg)
                 {
                     qoimg = cache.loadPhoto(cacheKey);
@@ -897,20 +839,49 @@ void VidSlideTask::run()
         }
         else
         {
-            const QString cacheId = seg.filePath +
-                                    (m_settings->enableAutoOrient ? QLatin1String("|autoOrient") : QString());
-            cacheKey = VidSlideMaterialCache::computeKey(
-                QLatin1String("photo"), cacheId, osize, seg.frames);
+            const QString relPath     = relativeCachePath(seg.filePath);
+            const QFileInfo sfi(seg.filePath);
+            const QString subRelPath  = sfi.dir().dirName() + QLatin1Char('/') + sfi.fileName();
+            const QString suffix      = m_settings->enableAutoOrient ? QLatin1String("|autoOrient") : QString();
+            cacheKey                  = VidSlideMaterialCache::computeKey(
+                                            QLatin1String("photo"), relPath + suffix, osize, 0);
+            const QStringList fallbacks =
+            {
+                VidSlideMaterialCache::computeKey(QLatin1String("photo"), relPath + suffix, osize, seg.frames),
+                VidSlideMaterialCache::computeKey(QLatin1String("photo"), subRelPath + suffix, osize, 0),
+                VidSlideMaterialCache::computeKey(QLatin1String("photo"), subRelPath + suffix, osize, seg.frames),
+                VidSlideMaterialCache::computeKey(QLatin1String("photo"), seg.filePath + suffix, osize, 0),
+                VidSlideMaterialCache::computeKey(QLatin1String("photo"), seg.filePath + suffix, osize, seg.frames)
+            };
 
-            if (useCache && cache.hasValidPhoto(cacheKey, seg.filePath, osize))
+            if (useCache)
+            {
+                if (cache.hasValidPhoto(cacheKey, seg.filePath, osize))
+                {
+                    hitCache = true;
+                }
+                else
+                {
+                    for (const QString& fbKey : fallbacks)
+                    {
+                        if (fbKey != cacheKey && cache.hasValidPhoto(fbKey, seg.filePath, osize))
+                        {
+                            cacheKey = fbKey;
+                            hitCache = true;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (hitCache)
             {
                 if (needTransitionImg)
                 {
                     qoimg = cache.loadPhoto(cacheKey);
                 }
 
-                jpgPath  = cache.photoJpegPath(cacheKey);
-                hitCache = true;
+                jpgPath = cache.photoJpegPath(cacheKey);
             }
             else
             {

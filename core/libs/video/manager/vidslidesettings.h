@@ -220,6 +220,7 @@ public:
     static bool isVideoTVFormat(VidType type);          ///< Return true if type is a video TV format. If false is returned type is computer graphics screen format.
 
     QStringList defaultFFmpegSearchPaths() const;
+    static QString resolveWorkingFFmpegPath(const QString& configuredPath);
 
     // Directory structure, sorting & media helpers.
     QString     detectRootDirectory()    const;

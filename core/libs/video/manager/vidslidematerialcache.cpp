@@ -264,7 +264,7 @@ bool VidSlideMaterialCache::hasValidPhoto(const QString& key,
         const QFileInfo fi(sourcePath);
 
         if (!fi.exists() ||
-            fi.lastModified().toMSecsSinceEpoch() != entry.sourceMtime ||
+            qAbs(fi.lastModified().toMSecsSinceEpoch() - entry.sourceMtime) > 2000 ||
             fi.size() != entry.sourceSize)
         {
             return false;
@@ -393,7 +393,7 @@ bool VidSlideMaterialCache::hasValidVideoClip(const QString& key,
         const QFileInfo fi(sourcePath);
 
         if (!fi.exists() ||
-            fi.lastModified().toMSecsSinceEpoch() != entry.sourceMtime ||
+            qAbs(fi.lastModified().toMSecsSinceEpoch() - entry.sourceMtime) > 2000 ||
             fi.size() != entry.sourceSize)
         {
             return false;

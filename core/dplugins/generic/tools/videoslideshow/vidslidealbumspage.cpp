@@ -50,12 +50,11 @@ public:
         }
     }
 
-    bool              albumSupport       = false;
-    bool              propagatingChecks  = false;
-    QCheckBox*        autoSubAlbumsCheck = nullptr;
-    QWidget*          albumSelector      = nullptr;
-    VidSlideWizard*   wizard             = nullptr;
-    VidSlideSettings* settings           = nullptr;
+    bool              albumSupport      = false;
+    bool              propagatingChecks = false;
+    QWidget*          albumSelector     = nullptr;
+    VidSlideWizard*   wizard            = nullptr;
+    VidSlideSettings* settings          = nullptr;
 };
 
 VidSlideAlbumsPage::VidSlideAlbumsPage(QWizard* const dialog, const QString& title)
@@ -64,20 +63,7 @@ VidSlideAlbumsPage::VidSlideAlbumsPage(QWizard* const dialog, const QString& tit
 {
     QWidget* const container = new QWidget(this);
     QVBoxLayout* const vbox  = new QVBoxLayout(container);
-    vbox->setContentsMargins(QMargins());
-
-    d->autoSubAlbumsCheck           = new QCheckBox(i18n("Auto-apply check/uncheck to sub-albums"), container);
-    d->autoSubAlbumsCheck->setChecked(true);
-    QPushButton* const selectSubBtn = new QPushButton(i18n("Select Sub-albums"), container);
-    QPushButton* const clearSubBtn  = new QPushButton(i18n("Clear Sub-albums"), container);
-
-    QHBoxLayout* const btnRow = new QHBoxLayout;
-    btnRow->addWidget(d->autoSubAlbumsCheck);
-    btnRow->addStretch(10);
-    btnRow->addWidget(selectSubBtn);
-    btnRow->addWidget(clearSubBtn);
-
-    vbox->addLayout(btnRow);
+    vbox->setContentsMargins(0, 4, 0, 0);
 
     if (d->settings && d->settings->iface)
     {
@@ -103,12 +89,6 @@ VidSlideAlbumsPage::VidSlideAlbumsPage(QWizard* const dialog, const QString& tit
     }
 
     vbox->addWidget(d->albumSelector, 10);
-
-    connect(selectSubBtn, SIGNAL(clicked()),
-            this, SLOT(slotSelectSubAlbums()));
-
-    connect(clearSubBtn, SIGNAL(clicked()),
-            this, SLOT(slotClearSubAlbums()));
 
     setPageWidget(container);
     setLeftBottomPix(QIcon::fromTheme(QLatin1String("folder-pictures")));
@@ -181,77 +161,17 @@ void setCheckStateRecursive(QAbstractItemModel* const model,
 
     for (int r = 0; r < rows; ++r)
     {
-        const QModelIndex child = model->index(r, 0, parent);
-        setCheckStateRecursive(model, child, state);
-    }
-}
-
-void applyCheckStateToSelectedBranch(QWidget* const selector, Qt::CheckState state)
-{
-    if (!selector)
-    {
-        return;
-    }
-
-    const QList<QTreeView*> views = selector->findChildren<QTreeView*>();
-
-    for (QTreeView* const view : views)
-    {
-        if (!view || !view->isVisible() || !view->model())
-        {
-            continue;
-        }
-
-        const QModelIndexList selected = view->selectionModel()
-                                         ? view->selectionModel()->selectedIndexes()
-                                         : QModelIndexList();
-
-        if (!selected.isEmpty())
-        {
-            for (const QModelIndex& idx : selected)
-            {
-                if (idx.column() == 0)
-                {
-                    setCheckStateRecursive(view->model(), idx, state);
-                }
-            }
-        }
-        else if (view->currentIndex().isValid())
-        {
-            setCheckStateRecursive(view->model(),
-                                   view->currentIndex().siblingAtColumn(0),
-                                   state);
-        }
-        else
-        {
-            setCheckStateRecursive(view->model(), QModelIndex(), state);
-        }
+        setCheckStateRecursive(model, model->index(r, 0, parent), state);
     }
 }
 
 } // anonymous namespace
 
-void VidSlideAlbumsPage::slotSelectSubAlbums()
-{
-    d->propagatingChecks = true;
-    applyCheckStateToSelectedBranch(d->albumSelector, Qt::Checked);
-    d->propagatingChecks = false;
-    Q_EMIT completeChanged();
-}
-
-void VidSlideAlbumsPage::slotClearSubAlbums()
-{
-    d->propagatingChecks = true;
-    applyCheckStateToSelectedBranch(d->albumSelector, Qt::Unchecked);
-    d->propagatingChecks = false;
-    Q_EMIT completeChanged();
-}
-
 void VidSlideAlbumsPage::slotModelDataChanged(const QModelIndex& topLeft,
                                               const QModelIndex& bottomRight,
                                               const QList<int>& roles)
 {
-    if (d->propagatingChecks || !d->autoSubAlbumsCheck || !d->autoSubAlbumsCheck->isChecked())
+    if (d->propagatingChecks)
     {
         return;
     }

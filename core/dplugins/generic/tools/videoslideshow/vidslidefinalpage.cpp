@@ -84,6 +84,11 @@ VidSlideFinalPage::VidSlideFinalPage(QWizard* const dialog, const QString& title
     DVBox* const vbox = new DVBox(this);
     d->progressView   = new DHistoryView(vbox);
     d->detailsText    = new QTextBrowser(vbox);
+    d->detailsText->setAutoFillBackground(true);
+    QPalette detPal   = d->detailsText->palette();
+    detPal.setColor(QPalette::Base, d->progressView->palette().color(QPalette::Base));
+    detPal.setColor(QPalette::Text, d->progressView->palette().color(QPalette::Text));
+    d->detailsText->setPalette(detPal);
     d->detailsText->hide();
     d->progressBar    = new DProgressWdg(vbox);
 

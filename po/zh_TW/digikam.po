@@ -408,36 +408,30 @@ msgid ""
 msgstr "定義用哪種方式合併選擇的標籤和過濾的影像。這也包含此「%1」勾選框。"
 
 #: core/app/filters/filtersidebarwidget_faces.cpp:65
-#, fuzzy, kde-format
-#| msgctxt "Browse images sorted by depicted people"
-#| msgid "People"
+#, kde-format
 msgctxt "@title"
 msgid "People"
 msgstr "人物"
 
 #: core/app/filters/filtersidebarwidget_properties.cpp:36
-#, fuzzy, kde-format
-#| msgid "Text Filter"
+#, kde-format
 msgid "Text Filter:"
-msgstr "文字過濾器"
+msgstr "文字過濾器："
 
 #: core/app/filters/filtersidebarwidget_properties.cpp:41
-#, fuzzy, kde-format
-#| msgid "MIME Type Filter"
+#, kde-format
 msgid "MIME Type Filter:"
-msgstr "MIME 型態過濾器"
+msgstr "MIME 型態過濾器："
 
 #: core/app/filters/filtersidebarwidget_properties.cpp:46
-#, fuzzy, kde-format
-#| msgid "Geolocation Filter"
+#, kde-format
 msgid "Geolocation Filter:"
-msgstr "地理位置濾鏡"
+msgstr "地理位置濾鏡："
 
 #: core/app/filters/filtersidebarwidget_properties.cpp:51
-#, fuzzy, kde-format
-#| msgid "Labels Filter"
+#, kde-format
 msgid "Labels Filter:"
-msgstr "旗標過濾器"
+msgstr "旗標過濾器："
 
 #: core/app/filters/filtersidebarwidget_properties.cpp:72
 #: core/libs/dplugins/setup/dpluginaboutdlg.cpp:150
@@ -6400,8 +6394,7 @@ msgstr "這張影像不能套用色彩管理。"
 
 #: core/dplugins/bqm/filters/filmgrain/filmgrainplugin.cpp:42
 #: core/dplugins/editor/filters/filmgrain/filmgraintoolplugin.cpp:40
-#, fuzzy, kde-format
-#| msgid "Film Grain"
+#, kde-format
 msgctxt "@title"
 msgid "Film Grain"
 msgstr "膠片顆粒"
@@ -8105,8 +8098,7 @@ msgid "Adjust Levels"
 msgstr "調整色階"
 
 #: core/dplugins/editor/colors/adjustlevels/adjustlevelstool.cpp:901
-#, fuzzy, kde-format
-#| msgid "Select Gimp Levels File to Load"
+#, kde-format
 msgctxt "@title:window"
 msgid "Select Gimp Levels File to Load"
 msgstr "選擇要載入的 Gimp 色階檔案"
@@ -8117,8 +8109,7 @@ msgid "Cannot load from the Gimp levels text file."
 msgstr "無法從此 Gimp 色階純文字檔載入。"
 
 #: core/dplugins/editor/colors/adjustlevels/adjustlevelstool.cpp:928
-#, fuzzy, kde-format
-#| msgid "Gimp Levels File to Save"
+#, kde-format
 msgctxt "@title:window"
 msgid "Gimp Levels File to Save"
 msgstr "要儲存的 Gimp 色階檔案"
@@ -8129,8 +8120,7 @@ msgid "Cannot save to the Gimp levels text file."
 msgstr "無法儲存至此 Gimp 色階純文字檔。"
 
 #: core/dplugins/editor/colors/adjustlevels/adjustlevelstoolplugin.cpp:40
-#, fuzzy, kde-format
-#| msgid "Adjust Levels"
+#, kde-format
 msgctxt "@title"
 msgid "Adjust Levels"
 msgstr "調整色階"
@@ -8221,8 +8211,7 @@ msgid "This Image Editor tool can adjust colors automatically from image."
 msgstr "這個選項可用於自動裁剪影像。"
 
 #: core/dplugins/editor/colors/autocorrection/autocorrectiontoolplugin.cpp:91
-#, fuzzy, kde-format
-#| msgid "Color Auto-correction"
+#, kde-format
 msgctxt "@action"
 msgid "Color Auto-Correction..."
 msgstr "顏色自動校正"
@@ -8448,8 +8437,7 @@ msgid "Film"
 msgstr "底片"
 
 #: core/dplugins/editor/colors/film/filmtoolplugin.cpp:40
-#, fuzzy, kde-format
-#| msgid "Color Negative Film"
+#, kde-format
 msgctxt "@title"
 msgid "Color Negative Film"
 msgstr "負片轉換"
@@ -8507,8 +8495,7 @@ msgid "Invert"
 msgstr "反相"
 
 #: core/dplugins/editor/colors/invert/inverttoolplugin.cpp:112
-#, fuzzy, kde-format
-#| msgid "Invert"
+#, kde-format
 msgctxt "@title"
 msgid "Invert"
 msgstr "反相"
@@ -8746,8 +8733,7 @@ msgid "Insert Text"
 msgstr "插入文字"
 
 #: core/dplugins/editor/decorate/inserttext/inserttexttoolplugin.cpp:40
-#, fuzzy, kde-format
-#| msgid "Insert Text"
+#, kde-format
 msgctxt "@title"
 msgid "Insert Text"
 msgstr "插入文字"
@@ -8965,8 +8951,7 @@ msgid "Gaussian Blur"
 msgstr "高斯模糊"
 
 #: core/dplugins/editor/enhance/blur/blurtoolplugin.cpp:40
-#, fuzzy, kde-format
-#| msgid "Blur"
+#, kde-format
 msgctxt "@title"
 msgid "Blur"
 msgstr "模糊"
@@ -9380,8 +9365,7 @@ msgid "Restoration"
 msgstr "修復"
 
 #: core/dplugins/editor/enhance/restoration/restorationtool.cpp:326
-#, fuzzy, kde-format
-#| msgid "Photograph Restoration Settings File to Load"
+#, kde-format
 msgctxt "@title:window"
 msgid "Photograph Restoration Settings File to Load"
 msgstr "要載入的相片修復設定檔"
@@ -9397,8 +9381,7 @@ msgid "Cannot load settings from the Photograph Restoration text file."
 msgstr "無法從相片修復設定值純文字檔載入設定值。"
 
 #: core/dplugins/editor/enhance/restoration/restorationtool.cpp:365
-#, fuzzy, kde-format
-#| msgid "Photograph Restoration Settings File to Save"
+#, kde-format
 msgctxt "@title:window"
 msgid "Photograph Restoration Settings File to Save"
 msgstr "要儲存的相片修復設定檔"
@@ -9753,8 +9736,7 @@ msgid "Blur Effects"
 msgstr "模糊效果"
 
 #: core/dplugins/editor/filters/blurfx/blurfxtoolplugin.cpp:40
-#, fuzzy, kde-format
-#| msgid "Blur Effects"
+#, kde-format
 msgctxt "@title"
 msgid "Blur Effects"
 msgstr "模糊效果"
@@ -9807,8 +9789,7 @@ msgid ""
 msgstr "這個數值可控制畫布上炭筆的平滑效果。"
 
 #: core/dplugins/editor/filters/charcoal/charcoaltoolplugin.cpp:40
-#, fuzzy, kde-format
-#| msgid "Charcoal Drawing..."
+#, kde-format
 msgctxt "@title"
 msgid "Charcoal Drawing"
 msgstr "炭筆繪畫..."
@@ -9834,36 +9815,31 @@ msgid "Charcoal Drawing..."
 msgstr "炭筆繪畫..."
 
 #: core/dplugins/editor/filters/colorfx/colorfxtool.cpp:80
-#, fuzzy, kde-format
-#| msgid "This is the color effects preview"
+#, kde-format
 msgctxt "@info"
 msgid "This is the color effects preview"
 msgstr "這是顏色效果預覽"
 
 #: core/dplugins/editor/filters/colorfx/colorfxtool.cpp:198
-#, fuzzy, kde-format
-#| msgid "Solarize"
+#, kde-format
 msgctxt "@title: filter"
 msgid "Solarize"
 msgstr "曝光過度："
 
 #: core/dplugins/editor/filters/colorfx/colorfxtool.cpp:204
-#, fuzzy, kde-format
-#| msgid "Vivid"
+#, kde-format
 msgctxt "@title: filter"
 msgid "Vivid"
 msgstr "鮮豔"
 
 #: core/dplugins/editor/filters/colorfx/colorfxtool.cpp:210
-#, fuzzy, kde-format
-#| msgid "Neon"
+#, kde-format
 msgctxt "@title: filter"
 msgid "Neon"
 msgstr "霓虹"
 
 #: core/dplugins/editor/filters/colorfx/colorfxtool.cpp:216
-#, fuzzy, kde-format
-#| msgid "Find Edges"
+#, kde-format
 msgctxt "@title: filter"
 msgid "Find Edges"
 msgstr "尋找邊緣"
@@ -11407,8 +11383,7 @@ msgid "Resize"
 msgstr "調整大小"
 
 #: core/dplugins/editor/transform/resize/resizetool.cpp:951
-#, fuzzy, kde-format
-#| msgid "Photograph Resizing Settings File to Load"
+#, kde-format
 msgctxt "@title:window"
 msgid "Photograph Resizing Settings File to Load"
 msgstr "要載入的相片調整尺寸設定檔"
@@ -11424,8 +11399,7 @@ msgid "Cannot load settings from the Photograph Resizing text file."
 msgstr "無法從相片尺寸調整設定值純文字檔載入設定值。"
 
 #: core/dplugins/editor/transform/resize/resizetool.cpp:984
-#, fuzzy, kde-format
-#| msgid "Photograph Resizing Settings File to Save"
+#, kde-format
 msgctxt "@title:window"
 msgid "Photograph Resizing Settings File to Save"
 msgstr "要儲存的相片調整尺寸設定檔"
@@ -13433,36 +13407,31 @@ msgid ""
 msgstr "在這裡選擇圖片拍攝時相機使用的影像感測器。"
 
 #: core/dplugins/generic/metadata/metadataedit/exif/exifdevice.cpp:268
-#, fuzzy, kde-format
-#| msgid "Scene capture type:"
+#, kde-format
 msgctxt "@option"
 msgid "Scene capture type:"
 msgstr "場景拍攝模式："
 
 #: core/dplugins/generic/metadata/metadataedit/exif/exifdevice.cpp:270
-#, fuzzy, kde-format
-#| msgid "Standard"
+#, kde-format
 msgctxt "@item: scene type"
 msgid "Standard"
 msgstr "標準"
 
 #: core/dplugins/generic/metadata/metadataedit/exif/exifdevice.cpp:271
-#, fuzzy, kde-format
-#| msgid "Landscape"
+#, kde-format
 msgctxt "@item: scene type"
 msgid "Landscape"
 msgstr "橫向"
 
 #: core/dplugins/generic/metadata/metadataedit/exif/exifdevice.cpp:272
-#, fuzzy, kde-format
-#| msgid "Portrait"
+#, kde-format
 msgctxt "@item: scene type"
 msgid "Portrait"
 msgstr "縱向"
 
 #: core/dplugins/generic/metadata/metadataedit/exif/exifdevice.cpp:273
-#, fuzzy, kde-format
-#| msgid "Night scene"
+#, kde-format
 msgctxt "@item: scene type"
 msgid "Night scene"
 msgstr "夜景"
@@ -13476,8 +13445,7 @@ msgid "Select here the type of scene used by the camera to take the picture."
 msgstr "在這裡選擇圖片拍攝時相機使用的場景類型。"
 
 #: core/dplugins/generic/metadata/metadataedit/exif/exifdevice.cpp:279
-#, fuzzy, kde-format
-#| msgid "Subject distance type:"
+#, kde-format
 msgctxt "@option"
 msgid "Subject distance type:"
 msgstr "拍攝主體距離類型："
@@ -13489,22 +13457,19 @@ msgid "Unknown"
 msgstr "不明"
 
 #: core/dplugins/generic/metadata/metadataedit/exif/exifdevice.cpp:282
-#, fuzzy, kde-format
-#| msgid "Macro"
+#, kde-format
 msgctxt "@item: subject distance"
 msgid "Macro"
 msgstr "微距攝影"
 
 #: core/dplugins/generic/metadata/metadataedit/exif/exifdevice.cpp:283
-#, fuzzy, kde-format
-#| msgid "Close view"
+#, kde-format
 msgctxt "@item: subject distance"
 msgid "Close view"
 msgstr "特寫攝影"
 
 #: core/dplugins/generic/metadata/metadataedit/exif/exifdevice.cpp:284
-#, fuzzy, kde-format
-#| msgid "Distant view"
+#, kde-format
 msgctxt "@item: subject distance"
 msgid "Distant view"
 msgstr "遠景攝影"
@@ -13539,23 +13504,19 @@ msgid "Lens"
 msgstr "鏡頭"
 
 #: core/dplugins/generic/metadata/metadataedit/exif/exifeditwidget.cpp:96
-#, fuzzy, kde-format
-#| msgid "Device"
+#, kde-format
 msgctxt "@item: device properties"
 msgid "Device"
 msgstr "裝置"
 
 #: core/dplugins/generic/metadata/metadataedit/exif/exifeditwidget.cpp:100
-#, fuzzy, kde-format
-#| msgid "Light"
+#, kde-format
 msgctxt "@item; light properties"
 msgid "Light"
 msgstr "燈光"
 
 #: core/dplugins/generic/metadata/metadataedit/exif/exifeditwidget.cpp:104
-#, fuzzy, kde-format
-#| msgctxt "Picture adjustments"
-#| msgid "Adjustments"
+#, kde-format
 msgctxt "@item: picture adjustments"
 msgid "Adjustments"
 msgstr "調整"
@@ -13614,8 +13575,7 @@ msgid "Record shot conditions used by camera"
 msgstr "<qt>影像編輯器視窗設定值<br/><i>自訂影像編輯器視窗</i></qt>"
 
 #: core/dplugins/generic/metadata/metadataedit/exif/exifeditwidget.cpp:187
-#, fuzzy, kde-format
-#| msgid "Light Source Information"
+#, kde-format
 msgctxt "@title"
 msgid "Light Source Information"
 msgstr "光源資訊"
@@ -13630,8 +13590,7 @@ msgid "Record ambient condition captured by camera"
 msgstr "<qt>主題資訊<br/><i>使用這個面板來記錄此影像的主題資訊</i></qt>"
 
 #: core/dplugins/generic/metadata/metadataedit/exif/exifeditwidget.cpp:192
-#, fuzzy, kde-format
-#| msgid "Pictures Adjustments"
+#, kde-format
 msgctxt "@title"
 msgid "Pictures Adjustments"
 msgstr "圖片調整"
@@ -13979,15 +13938,13 @@ msgid "White balance:"
 msgstr "白平衡："
 
 #: core/dplugins/generic/metadata/metadataedit/exif/exiflight.cpp:186
-#, fuzzy, kde-format
-#| msgid "Auto"
+#, kde-format
 msgctxt "@item: white balance"
 msgid "Auto"
 msgstr "自動"
 
 #: core/dplugins/generic/metadata/metadataedit/exif/exiflight.cpp:187
-#, fuzzy, kde-format
-#| msgid "Manual"
+#, kde-format
 msgctxt "@item: white balance"
 msgid "Manual"
 msgstr "手動"
@@ -14127,8 +14084,7 @@ msgstr "簡短說明："
 
 #: core/dplugins/generic/metadata/metadataedit/iptc/iptccontent.cpp:86
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpcontent.cpp:83
-#, fuzzy, kde-format
-#| msgid "Sync EXIF Comment"
+#, kde-format
 msgid "Sync Exif Comment"
 msgstr "同步 EXIF 註解"
 
@@ -14261,50 +14217,43 @@ msgid "Set here the person or organization to contact."
 msgstr "在這裡設定個人或機構的連絡資料。"
 
 #: core/dplugins/generic/metadata/metadataedit/iptc/iptceditwidget.cpp:93
-#, fuzzy, kde-format
-#| msgid "Content"
+#, kde-format
 msgctxt "@item: iptc"
 msgid "Content"
 msgstr "連絡資料"
 
 #: core/dplugins/generic/metadata/metadataedit/iptc/iptceditwidget.cpp:97
-#, fuzzy, kde-format
-#| msgid "Origin"
+#, kde-format
 msgctxt "@item: iptc"
 msgid "Origin"
 msgstr "來源"
 
 #: core/dplugins/generic/metadata/metadataedit/iptc/iptceditwidget.cpp:101
-#, fuzzy, kde-format
-#| msgid "Credits"
+#, kde-format
 msgctxt "@item: iptc"
 msgid "Credits"
 msgstr "授權"
 
 #: core/dplugins/generic/metadata/metadataedit/iptc/iptceditwidget.cpp:105
-#, fuzzy, kde-format
-#| msgid "Subjects"
+#, kde-format
 msgctxt "@item: iptc"
 msgid "Subjects"
 msgstr "主題"
 
 #: core/dplugins/generic/metadata/metadataedit/iptc/iptceditwidget.cpp:109
-#, fuzzy, kde-format
-#| msgid "Keywords"
+#, kde-format
 msgctxt "@item: iptc"
 msgid "Keywords"
 msgstr "關鍵字"
 
 #: core/dplugins/generic/metadata/metadataedit/iptc/iptceditwidget.cpp:113
-#, fuzzy, kde-format
-#| msgid "Categories"
+#, kde-format
 msgctxt "@item: iptc"
 msgid "Categories"
 msgstr "類別"
 
 #: core/dplugins/generic/metadata/metadataedit/iptc/iptceditwidget.cpp:117
-#, fuzzy, kde-format
-#| msgid "Status"
+#, kde-format
 msgctxt "@item: iptc"
 msgid "Status"
 msgstr "狀態"
@@ -14316,8 +14265,7 @@ msgid "Properties"
 msgstr "屬性"
 
 #: core/dplugins/generic/metadata/metadataedit/iptc/iptceditwidget.cpp:125
-#, fuzzy, kde-format
-#| msgid "Envelope"
+#, kde-format
 msgctxt "@item: iptc"
 msgid "Envelope"
 msgstr "封裝"
@@ -14904,8 +14852,7 @@ msgstr "建立時間"
 
 #: core/dplugins/generic/metadata/metadataedit/iptc/iptcorigin.cpp:133
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmporigin.cpp:119
-#, fuzzy, kde-format
-#| msgid "Sync EXIF creation date"
+#, kde-format
 msgid "Sync Exif creation date"
 msgstr "同步 EXIF 建立日期"
 
@@ -15149,8 +15096,7 @@ msgid "Evening"
 msgstr "晚上"
 
 #: core/dplugins/generic/metadata/metadataedit/iptc/iptcproperties.cpp:184
-#, fuzzy, kde-format
-#| msgid "Select here the editorial cycle of content."
+#, kde-format
 msgctxt "@info"
 msgid "Select here the editorial cycle of content."
 msgstr "在這裡設定內容的編輯週期。"
@@ -15658,22 +15604,19 @@ msgid "Set here the content's Province or State of origin."
 msgstr "在這裡設定內容的省份或州來源。"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:52
-#, fuzzy, kde-format
-#| msgid "Headshot"
+#, kde-format
 msgctxt "@item: scene code"
 msgid "Headshot"
 msgstr "頭像"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:53
-#, fuzzy, kde-format
-#| msgid "Half-length"
+#, kde-format
 msgctxt "@item: scene code"
 msgid "Half-length"
 msgstr "半身"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:54
-#, fuzzy, kde-format
-#| msgid "Full-length"
+#, kde-format
 msgctxt "@item: scene code"
 msgid "Full-length"
 msgstr "全身"
@@ -15685,134 +15628,115 @@ msgid "Profile"
 msgstr "設定檔"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:56
-#, fuzzy, kde-format
-#| msgid "Rear view"
+#, kde-format
 msgctxt "@item: scene code"
 msgid "Rear view"
 msgstr "後視圖"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:57
-#, fuzzy, kde-format
-#| msgid "Single"
+#, kde-format
 msgctxt "@item: scene code"
 msgid "Single"
 msgstr "單視角"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:58
-#, fuzzy, kde-format
-#| msgid "Couple"
+#, kde-format
 msgctxt "@item: scene code"
 msgid "Couple"
 msgstr "情侶"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:59
-#, fuzzy, kde-format
-#| msgid "Two"
+#, kde-format
 msgctxt "@item: scene code"
 msgid "Two"
 msgstr "雙視角"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:60
-#, fuzzy, kde-format
-#| msgid "Group"
+#, kde-format
 msgctxt "@item: group of people"
 msgid "Group"
 msgstr "群組"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:61
-#, fuzzy, kde-format
-#| msgid "General view"
+#, kde-format
 msgctxt "@item: scene code"
 msgid "General view"
 msgstr "普通視角"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:62
-#, fuzzy, kde-format
-#| msgid "Panoramic view"
+#, kde-format
 msgctxt "@item: scene code"
 msgid "Panoramic view"
 msgstr "全景"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:63
-#, fuzzy, kde-format
-#| msgid "Aerial view"
+#, kde-format
 msgctxt "@item: scene code"
 msgid "Aerial view"
 msgstr "鳥瞰圖"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:64
-#, fuzzy, kde-format
-#| msgid "Under-water"
+#, kde-format
 msgctxt "@item: scene code"
 msgid "Under-water"
 msgstr "水底"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:65
-#, fuzzy, kde-format
-#| msgid "Night scene"
+#, kde-format
 msgctxt "@item: scene code"
 msgid "Night scene"
 msgstr "夜景"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:66
-#, fuzzy, kde-format
-#| msgid "Satellite"
+#, kde-format
 msgctxt "@item: scene code"
 msgid "Satellite"
 msgstr "衛星"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:67
-#, fuzzy, kde-format
-#| msgid "Exterior view"
+#, kde-format
 msgctxt "@item: scene code"
 msgid "Exterior view"
 msgstr "室外"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:68
-#, fuzzy, kde-format
-#| msgid "Interior view"
+#, kde-format
 msgctxt "@item: scene code"
 msgid "Interior view"
 msgstr "室內"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:69
-#, fuzzy, kde-format
-#| msgid "Close-up"
+#, kde-format
 msgctxt "@item: scene code"
 msgid "Close-up"
 msgstr "特寫"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:70
-#, fuzzy, kde-format
-#| msgid "Action"
+#, kde-format
 msgctxt "@item: scene code"
 msgid "Action"
 msgstr "動作"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:71
-#, fuzzy, kde-format
-#| msgid "Performing"
+#, kde-format
 msgctxt "@item: scene code"
 msgid "Performing"
 msgstr "表演"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:72
-#, fuzzy, kde-format
-#| msgid "Posing"
+#, kde-format
 msgctxt "@item: scene code"
 msgid "Posing"
 msgstr "姿勢"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:73
-#, fuzzy, kde-format
-#| msgid "Symbolic"
+#, kde-format
 msgctxt "@item: scene code"
 msgid "Symbolic"
 msgstr "象徵"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:74
-#, fuzzy, kde-format
-#| msgid "Off-beat"
+#, kde-format
 msgctxt "@item: scene code"
 msgid "Off-beat"
 msgstr "離奇"
@@ -15878,8 +15802,7 @@ msgid "News Management Mode"
 msgstr "新聞管理模式"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:86
-#, fuzzy, kde-format
-#| msgid "Package"
+#, kde-format
 msgctxt "@item: type code"
 msgid "Package"
 msgstr "包裝"
@@ -15903,22 +15826,19 @@ msgid "Topic Set"
 msgstr "主題集"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:135
-#, fuzzy, kde-format
-#| msgid "Language:"
+#, kde-format
 msgctxt "@option"
 msgid "Language:"
 msgstr "語言："
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:136
-#, fuzzy, kde-format
-#| msgid "Select here the language of content."
+#, kde-format
 msgctxt "@info"
 msgid "Select here the language of content."
 msgstr "在這裡選擇內容的語言。"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:150
-#, fuzzy, kde-format
-#| msgid "Priority:"
+#, kde-format
 msgctxt "@option"
 msgid "Priority:"
 msgstr "優先順序："
@@ -15930,33 +15850,25 @@ msgid "0: None"
 msgstr "0：無"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:153
-#, fuzzy, kde-format
-#| msgctxt "priority for the envelope"
-#| msgid "1: High"
+#, kde-format
 msgctxt "@item: editorial urgency of content"
 msgid "1: High"
 msgstr "1：高"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:157
-#, fuzzy, kde-format
-#| msgctxt "priority for the envelope"
-#| msgid "5: Normal"
+#, kde-format
 msgctxt "@item: editorial urgency of content"
 msgid "5: Normal"
 msgstr "5：普通"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:160
-#, fuzzy, kde-format
-#| msgctxt "priority for the envelope"
-#| msgid "8: Low"
+#, kde-format
 msgctxt "@item: editorial urgency of content"
 msgid "8: Low"
 msgstr "8：低"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:161
-#, fuzzy, kde-format
-#| msgctxt "editorial urgency of content"
-#| msgid "9: User-defined"
+#, kde-format
 msgctxt "@item: editorial urgency of content"
 msgid "9: User-defined"
 msgstr "9: 使用者定義"
@@ -15969,36 +15881,31 @@ msgid "@info: Select here the editorial urgency of content."
 msgstr "在這裡選擇內容的編輯緊迫性。"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:166
-#, fuzzy, kde-format
-#| msgid "Scene:"
+#, kde-format
 msgctxt "@option"
 msgid "Scene:"
 msgstr "場景："
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:167
-#, fuzzy, kde-format
-#| msgid "Select here the scene type of the content."
+#, kde-format
 msgctxt "@info"
 msgid "Select here the scene type of the content."
 msgstr "在這裡選擇內容的場景種類。"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:181
-#, fuzzy, kde-format
-#| msgid "Type:"
+#, kde-format
 msgctxt "@option"
 msgid "Type:"
 msgstr "類型："
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:182
-#, fuzzy, kde-format
-#| msgid "Select here the editorial type of the content."
+#, kde-format
 msgctxt "@info"
 msgid "Select here the editorial type of the content."
 msgstr "在這裡選擇內容的編輯類型。"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:197
-#, fuzzy, kde-format
-#| msgid "Attribute:"
+#, kde-format
 msgctxt "@option"
 msgid "Attribute:"
 msgstr "屬性："
@@ -16011,94 +15918,73 @@ msgid "Set here the editorial attribute description"
 msgstr "在這裡設定內容的編輯屬性描述。"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:203
-#, fuzzy, kde-format
-#| msgid "Set here the editorial attribute description of the content."
+#, kde-format
 msgctxt "@info"
 msgid "Set here the editorial attribute description of the content."
 msgstr "在這裡設定內容的編輯屬性描述。"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:205
-#, fuzzy, kde-format
-#| msgid "Select here the editorial attribute of the content."
+#, kde-format
 msgctxt "@info"
 msgid "Select here the editorial attribute of the content."
 msgstr "在這裡選擇內容的編輯屬性。"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:206
-#, fuzzy, kde-format
-#| msgctxt "Content type"
-#| msgid "Current"
+#, kde-format
 msgctxt "@item: editorial content attribute"
 msgid "Current"
 msgstr "目前"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:207
-#, fuzzy, kde-format
-#| msgctxt "Content type"
-#| msgid "Analysis"
+#, kde-format
 msgctxt "@item: editorial content attribute"
 msgid "Analysis"
 msgstr "分析"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:208
-#, fuzzy, kde-format
-#| msgctxt "Content type"
-#| msgid "Archive material"
+#, kde-format
 msgctxt "@item: editorial content attribute"
 msgid "Archive material"
 msgstr "檔案材料"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:209
-#, fuzzy, kde-format
-#| msgctxt "Content type"
-#| msgid "Background"
+#, kde-format
 msgctxt "@item: editorial content attribute"
 msgid "Background"
 msgstr "背景"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:210
-#, fuzzy, kde-format
-#| msgctxt "Content type"
-#| msgid "Feature"
+#, kde-format
 msgctxt "@item: editorial content attribute"
 msgid "Feature"
 msgstr "專題"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:211
-#, fuzzy, kde-format
-#| msgctxt "Content type"
-#| msgid "Forecast"
+#, kde-format
 msgctxt "@item: editorial content attribute"
 msgid "Forecast"
 msgstr "預報"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:212
-#, fuzzy, kde-format
-#| msgid "History"
+#, kde-format
 msgctxt "@item: editorial content attribute"
 msgid "History"
 msgstr "歷史"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:213
-#, fuzzy, kde-format
-#| msgctxt "Content type"
-#| msgid "Obituary"
+#, kde-format
 msgctxt "@item: editorial content attribute"
 msgid "Obituary"
 msgstr "訃聞"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:214
-#, fuzzy, kde-format
-#| msgctxt "Content type"
-#| msgid "Opinion"
+#, kde-format
 msgctxt "@item: editorial content attribute"
 msgid "Opinion"
 msgstr "意見"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:215
-#, fuzzy, kde-format
-#| msgctxt "Content type"
-#| msgid "Polls & Surveys"
+#, kde-format
 msgctxt "@item: editorial content attribute"
 msgid "Polls & Surveys"
 msgstr "投票和調查"
@@ -16116,49 +16002,37 @@ msgid "Results Listings & Table"
 msgstr "結果表格"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:218
-#, fuzzy, kde-format
-#| msgctxt "Content type"
-#| msgid "Side bar & Supporting information"
+#, kde-format
 msgctxt "@item: editorial content attribute"
 msgid "Side bar & Supporting information"
 msgstr "側邊欄和支援資訊"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:219
-#, fuzzy, kde-format
-#| msgctxt "Content type"
-#| msgid "Summary"
+#, kde-format
 msgctxt "@item: editorial content attribute"
 msgid "Summary"
 msgstr "摘要"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:220
-#, fuzzy, kde-format
-#| msgctxt "Content type"
-#| msgid "Transcript & Verbatim"
+#, kde-format
 msgctxt "@item: editorial content attribute"
 msgid "Transcript & Verbatim"
 msgstr "謄本和逐字稿"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:221
-#, fuzzy, kde-format
-#| msgctxt "Content type"
-#| msgid "Interview"
+#, kde-format
 msgctxt "@item: editorial content attribute"
 msgid "Interview"
 msgstr "訪談"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:222
-#, fuzzy, kde-format
-#| msgctxt "Content type"
-#| msgid "From the Scene"
+#, kde-format
 msgctxt "@item: editorial content attribute"
 msgid "From the Scene"
 msgstr "現場"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:223
-#, fuzzy, kde-format
-#| msgctxt "Content type"
-#| msgid "Retrospective"
+#, kde-format
 msgctxt "@item: editorial content attribute"
 msgid "Retrospective"
 msgstr "回顧"
@@ -16176,24 +16050,19 @@ msgid "Update"
 msgstr "更新"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:226
-#, fuzzy, kde-format
-#| msgctxt "Content type"
-#| msgid "Wrap-up"
+#, kde-format
 msgctxt "@item: editorial content attribute"
 msgid "Wrap-up"
 msgstr "特寫鏡頭"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:227
-#, fuzzy, kde-format
-#| msgctxt "Content type"
-#| msgid "Press Release"
+#, kde-format
 msgctxt "@item: editorial content attribute"
 msgid "Press Release"
 msgstr "新聞稿"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:231
-#, fuzzy, kde-format
-#| msgid "Reference:"
+#, kde-format
 msgctxt "@option"
 msgid "Reference:"
 msgstr "參考："
@@ -16206,8 +16075,7 @@ msgid "Set here the content reference"
 msgstr "在這裡設定內容提供者。"
 
 #: core/dplugins/generic/metadata/metadataedit/xmp/xmpproperties.cpp:235
-#, fuzzy, kde-format
-#| msgid "Set here the original content transmission reference."
+#, kde-format
 msgctxt "@info"
 msgid "Set here the original content transmission reference."
 msgstr "在這裡設定原始內容辦理項目偏好設定。"
@@ -17221,9 +17089,7 @@ msgid "&Preview"
 msgstr "預覽(&P)"
 
 #: core/dplugins/generic/tools/expoblending/blendingdlg/expoblendingdlg.cpp:132
-#, fuzzy, kde-format
-#| msgctxt "@info:tooltip"
-#| msgid "Process a preview of bracketed images stack with current settings."
+#, kde-format
 msgctxt "@info:tooltip, button"
 msgid "Process a preview of bracketed images stack with current settings."
 msgstr "以目前的設定處理影像堆疊預覽。"
@@ -17244,8 +17110,7 @@ msgstr "將目前設定重設為預設值。"
 
 #: core/dplugins/generic/tools/expoblending/blendingdlg/expoblendingdlg.cpp:144
 #: core/dplugins/generic/tools/panorama/wizard/panopreviewpage.cpp:91
-#, fuzzy, kde-format
-#| msgid "Details"
+#, kde-format
 msgctxt "@action:button"
 msgid "Details..."
 msgstr "詳細資料"
@@ -17283,8 +17148,7 @@ msgid "Failed to save image to %1."
 msgstr "儲存標籤到檔案中失敗。"
 
 #: core/dplugins/generic/tools/expoblending/blendingdlg/expoblendingdlg.cpp:536
-#, fuzzy, kde-format
-#| msgid "Processing preview of bracketed images..."
+#, kde-format
 msgctxt "@info"
 msgid "Processing preview of bracketed images..."
 msgstr "處理括弧內的影像預覽中..."
@@ -17475,8 +17339,7 @@ msgid "All images must have the same dimensions."
 msgstr ""
 
 #: core/dplugins/generic/tools/expoblending/wizard/expoblendingitemspage.cpp:75
-#, fuzzy, kde-format
-#| msgid "Exposure (E.V):"
+#, kde-format
 msgctxt "@title: column"
 msgid "Exposure (EV)"
 msgstr "曝光 (E.V)："
@@ -17764,23 +17627,19 @@ msgid "Go Up"
 msgstr "往上"
 
 #: core/dplugins/generic/tools/htmlgallery/generator/gallerygenerator.cpp:475
-#, fuzzy, kde-format
-#| msgctxt "camera make"
-#| msgid "Make:"
+#, kde-format
 msgctxt "@info: xslt param"
 msgid "Make"
 msgstr "製造商："
 
 #: core/dplugins/generic/tools/htmlgallery/generator/gallerygenerator.cpp:476
-#, fuzzy, kde-format
-#| msgid "Model"
+#, kde-format
 msgctxt "@info: Camera Model"
 msgid "Model"
 msgstr "型號"
 
 #: core/dplugins/generic/tools/htmlgallery/generator/gallerygenerator.cpp:477
-#, fuzzy, kde-format
-#| msgid "Image orientation"
+#, kde-format
 msgctxt "@info: xslt param"
 msgid "Image Orientation"
 msgstr "影像方向"
@@ -19284,8 +19143,7 @@ msgid "Unknown input file in the project file: <filename>%1</filename>"
 msgstr "專案檔中有未知的輸入檔：<filename>%1</filename>"
 
 #: core/dplugins/generic/tools/panorama/tasks/preprocesstask.cpp:172
-#, fuzzy, kde-format
-#| msgid "Input image cannot be loaded for preview generation"
+#, kde-format
 msgid "Input image cannot be loaded for preview generation."
 msgstr "輸入的影像無法載入以產生預覽"
 
@@ -19353,16 +19211,13 @@ msgid "Panorama Binaries"
 msgstr "全景"
 
 #: core/dplugins/generic/tools/panorama/wizard/panointropage.cpp:152
-#, fuzzy, kde-format
-#| msgid "File Format"
+#, kde-format
 msgctxt "@title: group"
 msgid "File Format"
 msgstr "檔案格式"
 
 #: core/dplugins/generic/tools/panorama/wizard/panointropage.cpp:156
-#, fuzzy, kde-format
-#| msgctxt "@option:radio"
-#| msgid "JPEG output"
+#, kde-format
 msgctxt "@option: radio"
 msgid "JPEG output"
 msgstr "JPEG 輸出"
@@ -19640,9 +19495,7 @@ msgid "Level horizon"
 msgstr "水平翻轉"
 
 #: core/dplugins/generic/tools/panorama/wizard/panooptimizepage.cpp:99
-#, fuzzy, kde-format
-#| msgctxt "@info:tooltip"
-#| msgid "Detect the horizon and adapt the project to make it horizontal."
+#, kde-format
 msgctxt "@info: tooltip"
 msgid "Detect the horizon and adapt the project to make it horizontal."
 msgstr "偵測水平並調整全景圖投射，以便讓它保持水平。"
@@ -21547,8 +21400,7 @@ msgid ""
 msgstr ""
 
 #: core/dplugins/generic/view/glviewer/glviewerplugin.cpp:138
-#, fuzzy, kde-format
-#| msgid "OpenGL Viewer"
+#, kde-format
 msgctxt "@action"
 msgid "OpenGL Viewer"
 msgstr "OpenGL 檢視器"
@@ -21654,8 +21506,7 @@ msgid "You can only move files down one at a time."
 msgstr "您一次只能向下移動一個檔案。"
 
 #: core/dplugins/generic/view/presentation/audio/presentation_audiopage.cpp:478
-#, fuzzy, kde-format
-#| msgid "Load playlist"
+#, kde-format
 msgctxt "@title:window"
 msgid "Load Playlist"
 msgstr "載入播放清單"
@@ -21728,8 +21579,7 @@ msgstr "從清單中移除目前選擇的數值"
 
 #. i18n: ectx: property (text), widget (QPushButton, m_previewButton)
 #: core/dplugins/generic/view/presentation/audio/presentation_audiopage.ui:302
-#, fuzzy, kde-format
-#| msgid "Preview"
+#, kde-format
 msgid "Preview..."
 msgstr "預覽"
 
@@ -22756,9 +22606,7 @@ msgstr ""
 #: core/dplugins/generic/webservices/onedrive/odwindow.cpp:246
 #: core/dplugins/generic/webservices/pinterest/pwindow.cpp:250
 #: core/dplugins/generic/webservices/twitter/twitterwindow.cpp:250
-#, fuzzy, kde-format
-#| msgctxt "@title: dialog"
-#| msgid "Warning"
+#, kde-format
 msgctxt "@title: window start transfer"
 msgid "Warning"
 msgstr "警告"
@@ -22778,8 +22626,7 @@ msgstr ""
 #: core/dplugins/generic/webservices/onedrive/odwindow.cpp:250
 #: core/dplugins/generic/webservices/pinterest/pwindow.cpp:254
 #: core/dplugins/generic/webservices/twitter/twitterwindow.cpp:254
-#, fuzzy, kde-format
-#| msgid "Continue"
+#, kde-format
 msgctxt "@action: button start transfer"
 msgid "Continue"
 msgstr "繼續"
@@ -22790,8 +22637,7 @@ msgstr "繼續"
 #: core/dplugins/generic/webservices/onedrive/odwindow.cpp:251
 #: core/dplugins/generic/webservices/pinterest/pwindow.cpp:255
 #: core/dplugins/generic/webservices/twitter/twitterwindow.cpp:255
-#, fuzzy, kde-format
-#| msgid "Cancel"
+#, kde-format
 msgctxt "@action: button start transfer"
 msgid "Cancel"
 msgstr "取消"
@@ -23025,8 +22871,7 @@ msgid "Use the album path of the items in the target"
 msgstr "前往此影像所屬的相簿"
 
 #: core/dplugins/generic/webservices/filecopy/fcexportwidget.cpp:123
-#, fuzzy, kde-format
-#| msgid "Adjust image properties"
+#, kde-format
 msgid "Adjust Image Properties"
 msgstr "調整影像屬性"
 
@@ -23133,8 +22978,7 @@ msgid "Export to local storage..."
 msgstr "匯出到本機儲存..."
 
 #: core/dplugins/generic/webservices/filetransfer/ftexportwidget.cpp:75
-#, fuzzy, kde-format
-#| msgid "Target location: "
+#, kde-format
 msgid "Target Location: "
 msgstr "目的地："
 
@@ -23293,17 +23137,13 @@ msgid ""
 msgstr "依地理位置過濾"
 
 #: core/dplugins/generic/webservices/filetransfer/ftplugin.cpp:99
-#, fuzzy, kde-format
-#| msgctxt "@title:window"
-#| msgid "Export to Remote Storage"
+#, kde-format
 msgctxt "@action"
 msgid "Export to Remote Storage..."
 msgstr "匯出到遠端儲存"
 
 #: core/dplugins/generic/webservices/filetransfer/ftplugin.cpp:111
-#, fuzzy, kde-format
-#| msgctxt "@title:window"
-#| msgid "Import from Remote Storage"
+#, kde-format
 msgctxt "@action"
 msgid "Import from Remote Storage..."
 msgstr "從遠端儲存匯入"
@@ -23761,9 +23601,7 @@ msgid "Failed to Fetch Photoset information from %1. %2\n"
 msgstr "儲存某些資訊時失敗："
 
 #: core/dplugins/generic/webservices/flickr/flickrwindow.cpp:820
-#, fuzzy, kde-format
-#| msgctxt "@title: dialog"
-#| msgid "Warning"
+#, kde-format
 msgctxt "@title: window failed add photo"
 msgid "Warning"
 msgstr "警告"
@@ -23778,15 +23616,13 @@ msgstr ""
 "您要繼續嗎？"
 
 #: core/dplugins/generic/webservices/flickr/flickrwindow.cpp:825
-#, fuzzy, kde-format
-#| msgid "Continue"
+#, kde-format
 msgctxt "@action: button failed add photo"
 msgid "Continue"
 msgstr "繼續"
 
 #: core/dplugins/generic/webservices/flickr/flickrwindow.cpp:826
-#, fuzzy, kde-format
-#| msgid "Cancel"
+#, kde-format
 msgctxt "@action: button failed add photo"
 msgid "Cancel"
 msgstr "取消"
@@ -23950,8 +23786,7 @@ msgid ""
 msgstr ""
 
 #: core/dplugins/generic/webservices/google/gsreplacedlg.cpp:105
-#, fuzzy, kde-format
-#| msgid "&Replace"
+#, kde-format
 msgid "Replace"
 msgstr "取代 (&R)"
 
@@ -23982,14 +23817,12 @@ msgstr "檔案已存在"
 #: core/dplugins/generic/webservices/google/gsreplacedlg.cpp:156
 #: core/dplugins/generic/webservices/smugmug/smugwidget.cpp:150
 #: core/libs/dplugins/webservices/wssettingswidget.cpp:123
-#, fuzzy, kde-format
-#| msgid "Destination:"
+#, kde-format
 msgid "Destination"
 msgstr "目的地："
 
 #: core/dplugins/generic/webservices/google/gsreplacedlg.cpp:161
-#, fuzzy, kde-format
-#| msgid "Source:"
+#, kde-format
 msgctxt "@label: source file"
 msgid "Source"
 msgstr "來源："
@@ -24102,23 +23935,19 @@ msgstr ""
 #: core/dplugins/generic/webservices/onedrive/odwindow.cpp:238
 #: core/dplugins/generic/webservices/pinterest/pwindow.cpp:242
 #: core/dplugins/generic/webservices/twitter/twitterwindow.cpp:242
-#, fuzzy, kde-format
-#| msgid "Error"
+#, kde-format
 msgctxt "@title: window start transfer"
 msgid "Error"
 msgstr "錯誤"
 
 #: core/dplugins/generic/webservices/google/gswindow.cpp:634
-#, fuzzy, kde-format
-#| msgid "%v / %m"
+#, kde-format
 msgctxt "@info: progress bar start transfer"
 msgid "%v / %m"
 msgstr "%v / %m"
 
 #: core/dplugins/generic/webservices/google/gswindow.cpp:643
-#, fuzzy, kde-format
-#| msgctxt "@info"
-#| msgid "Google Drive export"
+#, kde-format
 msgctxt "@info: start transfer"
 msgid "Google Drive export"
 msgstr "Google 雲端硬碟匯出"
@@ -24133,9 +23962,7 @@ msgstr "Google 相簿匯出"
 
 #: core/dplugins/generic/webservices/google/gswindow.cpp:986
 #: core/dplugins/generic/webservices/google/gswindow.cpp:1007
-#, fuzzy, kde-format
-#| msgctxt "@title: dialog"
-#| msgid "Warning"
+#, kde-format
 msgctxt "@title: window get photo done"
 msgid "Warning"
 msgstr "警告"
@@ -24152,16 +23979,14 @@ msgstr ""
 
 #: core/dplugins/generic/webservices/google/gswindow.cpp:991
 #: core/dplugins/generic/webservices/google/gswindow.cpp:1012
-#, fuzzy, kde-format
-#| msgid "Continue"
+#, kde-format
 msgctxt "@action: button get photo done"
 msgid "Continue"
 msgstr "繼續"
 
 #: core/dplugins/generic/webservices/google/gswindow.cpp:992
 #: core/dplugins/generic/webservices/google/gswindow.cpp:1013
-#, fuzzy, kde-format
-#| msgid "Cancel"
+#, kde-format
 msgctxt "@action: button get photo done"
 msgid "Cancel"
 msgstr "取消"
@@ -24177,8 +24002,7 @@ msgstr ""
 "您要繼續嗎？"
 
 #: core/dplugins/generic/webservices/google/gswindow.cpp:1034
-#, fuzzy, kde-format
-#| msgid "Error"
+#, kde-format
 msgctxt "@title: window get photo done"
 msgid "Error"
 msgstr "錯誤"
@@ -24191,9 +24015,7 @@ msgid "Failed to save image to %1"
 msgstr "儲存標籤到檔案中失敗。"
 
 #: core/dplugins/generic/webservices/google/gswindow.cpp:1056
-#, fuzzy, kde-format
-#| msgctxt "@title: dialog"
-#| msgid "Warning"
+#, kde-format
 msgctxt "@title: window add photo done"
 msgid "Warning"
 msgstr "警告"
@@ -24211,23 +24033,19 @@ msgstr ""
 "您要繼續嗎？"
 
 #: core/dplugins/generic/webservices/google/gswindow.cpp:1062
-#, fuzzy, kde-format
-#| msgid "Continue"
+#, kde-format
 msgctxt "@action: button add photo done"
 msgid "Continue"
 msgstr "繼續"
 
 #: core/dplugins/generic/webservices/google/gswindow.cpp:1063
-#, fuzzy, kde-format
-#| msgid "Cancel"
+#, kde-format
 msgctxt "@action: button add photo done"
 msgid "Cancel"
 msgstr "取消"
 
 #: core/dplugins/generic/webservices/google/gswindow.cpp:1106
-#, fuzzy, kde-format
-#| msgctxt "@title: dialog"
-#| msgid "Warning"
+#, kde-format
 msgctxt "@title: window upload photo done"
 msgid "Warning"
 msgstr "警告"
@@ -24242,16 +24060,14 @@ msgid ""
 msgstr "上傳檔案 <filename>%1</filename> 失敗。您要繼續嗎？"
 
 #: core/dplugins/generic/webservices/google/gswindow.cpp:1112
-#, fuzzy, kde-format
-#| msgid "OK"
+#, kde-format
 msgctxt "@action: button upload photo done"
 msgid "OK"
 msgstr "確定"
 
 #: core/dplugins/generic/webservices/google/gswindow.cpp:1265
 #: core/dplugins/generic/webservices/google/gswindow.cpp:1282
-#, fuzzy, kde-format
-#| msgid "Error"
+#, kde-format
 msgctxt "@title: window create folder"
 msgid "Error"
 msgstr "錯誤"
@@ -24284,9 +24100,7 @@ msgstr ""
 
 #: core/dplugins/generic/webservices/google/gswindow.cpp:1324
 #: core/dplugins/generic/webservices/smugmug/smugwindow.cpp:665
-#, fuzzy, kde-format
-#| msgctxt "@title: dialog"
-#| msgid "Warning"
+#, kde-format
 msgctxt "@title: window change user"
 msgid "Warning"
 msgstr "警告"
@@ -24301,16 +24115,14 @@ msgstr ""
 
 #: core/dplugins/generic/webservices/google/gswindow.cpp:1329
 #: core/dplugins/generic/webservices/smugmug/smugwindow.cpp:670
-#, fuzzy, kde-format
-#| msgid "Continue"
+#, kde-format
 msgctxt "@action: button change user"
 msgid "Continue"
 msgstr "繼續"
 
 #: core/dplugins/generic/webservices/google/gswindow.cpp:1330
 #: core/dplugins/generic/webservices/smugmug/smugwindow.cpp:671
-#, fuzzy, kde-format
-#| msgid "Cancel"
+#, kde-format
 msgctxt "@action: button change user"
 msgid "Cancel"
 msgstr "取消"
@@ -24402,9 +24214,7 @@ msgstr "匯出到 ImageShack"
 
 #: core/dplugins/generic/webservices/imageshack/imageshackwindow.cpp:105
 #: core/dplugins/generic/webservices/imgur/imgurwindow.cpp:150
-#, fuzzy, kde-format
-#| msgctxt "@action"
-#| msgid "Upload..."
+#, kde-format
 msgctxt "@action:button"
 msgid "Upload"
 msgstr "上傳..."
@@ -24643,8 +24453,7 @@ msgid "Server URL:"
 msgstr "MySQL 介面"
 
 #: core/dplugins/generic/webservices/immich/immichwindow.cpp:205
-#, fuzzy, kde-format
-#| msgid "API Key:"
+#, kde-format
 msgid "API key:"
 msgstr "API 金鑰："
 
@@ -24671,8 +24480,7 @@ msgid "Connect"
 msgstr "連線選項"
 
 #: core/dplugins/generic/webservices/immich/immichwindow.cpp:226
-#, fuzzy, kde-format
-#| msgid "New Album"
+#, kde-format
 msgid "New album..."
 msgstr "新增相簿"
 
@@ -24683,8 +24491,7 @@ msgid "Cancel transfer"
 msgstr "洞穴入口"
 
 #: core/dplugins/generic/webservices/immich/immichwindow.cpp:278
-#, fuzzy, kde-format
-#| msgid "Filter"
+#, kde-format
 msgid "Filter..."
 msgstr "過濾器"
 
@@ -24897,16 +24704,14 @@ msgid "%1 tags"
 msgstr "%1 項作業"
 
 #: core/dplugins/generic/webservices/immich/immichwindow_albums.cpp:405
-#, fuzzy, kde-format
-#| msgid "New Album"
+#, kde-format
 msgid "New album"
 msgstr "新增相簿"
 
 #: core/dplugins/generic/webservices/immich/immichwindow_albums.cpp:406
-#, fuzzy, kde-format
-#| msgid "Album name"
+#, kde-format
 msgid "Album name:"
-msgstr "相簿名稱"
+msgstr "相簿名稱："
 
 #: core/dplugins/generic/webservices/immich/immichwindow_albums.cpp:414
 #, fuzzy, kde-format
@@ -25395,8 +25200,7 @@ msgid "species"
 msgstr "未指定"
 
 #: core/dplugins/generic/webservices/inaturalist/inatutils.cpp:219
-#, fuzzy, kde-format
-#| msgid "Hybrid"
+#, kde-format
 msgctxt "taxonomic rank"
 msgid "hybrid"
 msgstr "混合"
@@ -25636,8 +25440,7 @@ msgstr "色像差"
 #: core/dplugins/generic/webservices/inaturalist/inatwindow.cpp:1114
 #: core/utilities/geolocation/engine/core/MarbleInputHandler.cpp:735
 #: core/utilities/geolocation/engine/core/MarbleWidget.cpp:703
-#, fuzzy, kde-format
-#| msgid "Not available"
+#, kde-format
 msgid "not available"
 msgstr "無法使用"
 
@@ -25900,11 +25703,10 @@ msgid "Login:"
 msgstr ""
 
 #: core/dplugins/generic/webservices/mediawiki/mediawikiwidget.cpp:299
-#, fuzzy, kde-format
-#| msgid "Password"
+#, kde-format
 msgctxt "@label"
 msgid "Password:"
-msgstr "密碼"
+msgstr "密碼："
 
 #: core/dplugins/generic/webservices/mediawiki/mediawikiwidget.cpp:304
 #, kde-format
@@ -25955,8 +25757,7 @@ msgid "Author:"
 msgstr "作者："
 
 #: core/dplugins/generic/webservices/mediawiki/mediawikiwidget.cpp:356
-#, fuzzy, kde-format
-#| msgid "Source:"
+#, kde-format
 msgctxt "@label: source file"
 msgid "Source:"
 msgstr "來源："
@@ -26209,33 +26010,25 @@ msgid ""
 msgstr "依評等排序"
 
 #: core/dplugins/generic/webservices/onedrive/odplugin.cpp:92
-#, fuzzy, kde-format
-#| msgctxt "@action"
-#| msgid "Export to &Onedrive..."
+#, kde-format
 msgctxt "@action"
 msgid "Export to &OneDrive..."
 msgstr "匯出到 &Onedrive..."
 
 #: core/dplugins/generic/webservices/onedrive/odwindow.cpp:75
-#, fuzzy, kde-format
-#| msgctxt "@title:window"
-#| msgid "Export to Onedrive"
+#, kde-format
 msgctxt "@title:window"
 msgid "Export to OneDrive"
 msgstr "匯出到 Onedrive"
 
 #: core/dplugins/generic/webservices/onedrive/odwindow.cpp:78
-#, fuzzy, kde-format
-#| msgctxt "@info:tooltip, button"
-#| msgid "Start upload to Onedrive"
+#, kde-format
 msgctxt "@info:tooltip, button"
 msgid "Start upload to OneDrive"
 msgstr "開始上傳到 Onedrive"
 
 #: core/dplugins/generic/webservices/onedrive/odwindow.cpp:283
-#, fuzzy, kde-format
-#| msgctxt "@info"
-#| msgid "Onedrive export"
+#, kde-format
 msgctxt "@info"
 msgid "OneDrive export"
 msgstr "Onedrive 匯出"
@@ -26638,8 +26431,7 @@ msgid "Description:"
 msgstr "描述："
 
 #: core/dplugins/generic/webservices/smugmug/smugnewalbumdlg.cpp:112
-#, fuzzy, kde-format
-#| msgid "Template: "
+#, kde-format
 msgctxt "new smug album dialog"
 msgid "Template:"
 msgstr "範本："
@@ -28377,8 +28169,7 @@ msgid "Ca&tegory:"
 msgstr "分類(&T)："
 
 #: core/libs/album/widgets/albumpropsedit.cpp:153
-#, fuzzy, kde-format
-#| msgid "Ch&ild Of:"
+#, kde-format
 msgctxt "@label: album properties"
 msgid "Ch&ild Of:"
 msgstr "父類別(&I)："
@@ -28478,8 +28269,7 @@ msgstr ""
 "\"%1\""
 
 #: core/libs/album/widgets/albumpropsedit.cpp:477
-#, fuzzy, kde-format
-#| msgid "Could Not Calculate Average"
+#, kde-format
 msgctxt "@title:window, album properties"
 msgid "Could not Calculate Average"
 msgstr "無法計算平均值"
@@ -29623,16 +29413,14 @@ msgid "%p%"
 msgstr ""
 
 #: core/libs/database/utils/widgets/dbmigrationdlg.cpp:143
-#, fuzzy, kde-format
-#| msgid "Step Progress"
+#, kde-format
 msgid "Step progress:"
-msgstr "階段進度"
+msgstr "階段進度："
 
 #: core/libs/database/utils/widgets/dbmigrationdlg.cpp:144
-#, fuzzy, kde-format
-#| msgid "Overall Progress"
+#, kde-format
 msgid "Overall progress:"
-msgstr "整體進度"
+msgstr "整體進度："
 
 #: core/libs/database/utils/widgets/dbmigrationdlg.cpp:218
 #, kde-format
@@ -29660,10 +29448,9 @@ msgid "Database conversion canceled."
 msgstr "資料庫轉換已取消。"
 
 #: core/libs/database/utils/widgets/dbmigrationdlg.cpp:299
-#, fuzzy, kde-format
-#| msgid "Step Progress (%1)"
+#, kde-format
 msgid "Step progress (%1):"
-msgstr "階段進度 (%1)"
+msgstr "階段進度 (%1)："
 
 #: core/libs/database/utils/widgets/dbsettingswidget.cpp:28
 #, kde-format
@@ -29754,9 +29541,7 @@ msgid "Database Configuration"
 msgstr "資料庫設定"
 
 #: core/libs/database/utils/widgets/dbsettingswidget.cpp:129
-#, fuzzy, kde-format
-#| msgctxt "@label: item properties"
-#| msgid "Type: "
+#, kde-format
 msgid "Type: "
 msgstr "類型："
 
@@ -29951,10 +29736,9 @@ msgid "MariaDB Binaries"
 msgstr "全景"
 
 #: core/libs/database/utils/widgets/dbsettingswidget.cpp:315
-#, fuzzy, kde-format
-#| msgid "Host Name"
+#, kde-format
 msgid "Host Name:"
-msgstr "主機名稱"
+msgstr "主機名稱："
 
 #: core/libs/database/utils/widgets/dbsettingswidget.cpp:317
 #, fuzzy, kde-format
@@ -29991,10 +29775,9 @@ msgid ""
 msgstr "調整資料庫連線設定"
 
 #: core/libs/database/utils/widgets/dbsettingswidget.cpp:331
-#, fuzzy, kde-format
-#| msgid "User"
+#, kde-format
 msgid "User:"
-msgstr "使用者"
+msgstr "使用者："
 
 #: core/libs/database/utils/widgets/dbsettingswidget.cpp:333
 #, kde-format
@@ -30266,8 +30049,7 @@ msgstr "縮圖<br/>綱要名稱"
 #: core/libs/database/utils/widgets/dbsettingswidget_mariadb.cpp:57
 #: core/libs/database/utils/widgets/dbsettingswidget_properties.cpp:384
 #: core/libs/database/utils/widgets/dbsettingswidget_properties.cpp:409
-#, fuzzy, kde-format
-#| msgid "Database connection test"
+#, kde-format
 msgctxt "@title:window"
 msgid "Database Connection Test"
 msgstr "資料庫連線測試"
@@ -30376,8 +30158,7 @@ msgid ""
 msgstr "您必須為 digiKam 選擇一個儲存資訊和中繼資料資料庫檔案的資料夾。"
 
 #: core/libs/database/utils/widgets/dbsettingswidget_properties.cpp:438
-#, fuzzy, kde-format
-#| msgid "Create Database Folder?"
+#, kde-format
 msgctxt "@title:window"
 msgid "Create Database Folder?"
 msgstr "是否建立資料庫資料夾？"
@@ -30392,8 +30173,7 @@ msgstr ""
 "您建立這個資料夾？"
 
 #: core/libs/database/utils/widgets/dbsettingswidget_properties.cpp:450
-#, fuzzy, kde-format
-#| msgid "Create Database Folder Failed"
+#, kde-format
 msgctxt "@title:window"
 msgid "Create Database Folder Failed"
 msgstr "建立資料庫資料夾失敗"
@@ -30411,8 +30191,7 @@ msgstr ""
 "請選擇其他位置。</p><p><b>%1</b></p>"
 
 #: core/libs/database/utils/widgets/dbsettingswidget_properties.cpp:476
-#, fuzzy, kde-format
-#| msgid "No Database Write Access"
+#, kde-format
 msgctxt "@title:window"
 msgid "No Database Write Access"
 msgstr "沒有資料庫寫入權限"
@@ -30430,8 +30209,7 @@ msgstr ""
 "%1</b></p>"
 
 #: core/libs/database/utils/widgets/dbstatdlg.cpp:46
-#, fuzzy, kde-format
-#| msgid "Database Statistics"
+#, kde-format
 msgctxt "@title:window"
 msgid "Database Statistics"
 msgstr "資料庫統計"
@@ -30820,8 +30598,7 @@ msgid "<i>VideoCodec:</i>"
 msgstr "<i>影像編解碼器：</i>"
 
 #: core/libs/dialogs/infodlg.cpp:64 core/libs/dialogs/libsinfodlg.cpp:24
-#, fuzzy, kde-format
-#| msgid "Shared Libraries and Components Information"
+#, kde-format
 msgctxt "@title:window"
 msgid "Shared Libraries and Components Information"
 msgstr "共享函式庫和組成元件資訊"
@@ -30854,17 +30631,13 @@ msgid "Build Environment"
 msgstr "描述檔版本"
 
 #: core/libs/dialogs/libsinfodlg_buildtools.cpp:95
-#, fuzzy, kde-format
-#| msgctxt "unknown / invalid image dimension"
-#| msgid "Unknown"
+#, kde-format
 msgctxt "@info: git revision"
 msgid "Unknown"
 msgstr "不明"
 
 #: core/libs/dialogs/libsinfodlg_buildtools.cpp:98
-#, fuzzy, kde-format
-#| msgctxt "unknown / invalid image dimension"
-#| msgid "Unknown"
+#, kde-format
 msgctxt "@info: git branch"
 msgid "Unknown"
 msgstr "不明"
@@ -30891,9 +30664,7 @@ msgid "Libraries"
 msgstr "相簿櫃"
 
 #: core/libs/dialogs/libsinfodlg_libraries.cpp:114
-#, fuzzy, kde-format
-#| msgctxt "unknown / invalid image dimension"
-#| msgid "Unknown"
+#, kde-format
 msgctxt "@info: libx265 version"
 msgid "Unknown"
 msgstr "不明"
@@ -30941,8 +30712,7 @@ msgid "Yes"
 msgstr "是"
 
 #: core/libs/dialogs/rawcameradlg.cpp:52
-#, fuzzy, kde-format
-#| msgid "List of supported RAW cameras"
+#, kde-format
 msgctxt "@title:window"
 msgid "List of Supported RAW Cameras"
 msgstr "支援的 RAW 照相機清單"
@@ -31668,8 +31438,7 @@ msgid "Luminosity"
 msgstr "明度"
 
 #: core/libs/dimg/filters/bw/bwsepiasettings.cpp:524
-#, fuzzy, kde-format
-#| msgid "Black & White Settings File to Load"
+#, kde-format
 msgctxt "@title:window"
 msgid "Black & White Settings File to Load"
 msgstr "要載入的黑白設定檔"
@@ -31685,8 +31454,7 @@ msgid "Cannot load settings from the Black & White text file."
 msgstr "無法從黑白純文字檔載入設定值。"
 
 #: core/libs/dimg/filters/bw/bwsepiasettings.cpp:596
-#, fuzzy, kde-format
-#| msgid "Black & White Settings File to Save"
+#, kde-format
 msgctxt "@title:window"
 msgid "Black & White Settings File to Save"
 msgstr "要儲存的黑白設定檔"
@@ -31735,15 +31503,13 @@ msgid "Red (%):"
 msgstr "紅（%）："
 
 #: core/libs/dimg/filters/bw/mixersettings.cpp:112
-#, fuzzy, kde-format
-#| msgid "Select the red color gain, as a percentage, for the current channel."
+#, kde-format
 msgctxt "@info"
 msgid "Select the red color gain, as a percentage, for the current channel."
 msgstr "選擇目前色版的紅色增益 (百分比)。"
 
 #: core/libs/dimg/filters/bw/mixersettings.cpp:115
-#, fuzzy, kde-format
-#| msgid "Green (%):"
+#, kde-format
 msgctxt "@label: color"
 msgid "Green (%):"
 msgstr "綠（%）："
@@ -31757,8 +31523,7 @@ msgid "Select the green color gain, as a percentage, for the current channel."
 msgstr "選擇目前色版的綠色增益 (百分比)。"
 
 #: core/libs/dimg/filters/bw/mixersettings.cpp:123
-#, fuzzy, kde-format
-#| msgid "Blue (%):"
+#, kde-format
 msgctxt "@label: color"
 msgid "Blue (%):"
 msgstr "藍（%）："
@@ -31787,8 +31552,7 @@ msgid ""
 msgstr "重設目前選擇色版的色版增益設定值。"
 
 #: core/libs/dimg/filters/bw/mixersettings.cpp:143
-#, fuzzy, kde-format
-#| msgid "Preserve luminosity"
+#, kde-format
 msgctxt "@option"
 msgid "Preserve luminosity"
 msgstr "保留明度"
@@ -31801,8 +31565,7 @@ msgid "Enable this option if you want preserve the image luminosity."
 msgstr "如果您想保留影像明度請啟用這個選項。"
 
 #: core/libs/dimg/filters/bw/mixersettings.cpp:149
-#, fuzzy, kde-format
-#| msgid "Monochrome"
+#, kde-format
 msgctxt "@option: color"
 msgid "Monochrome"
 msgstr "單色"
@@ -31832,36 +31595,31 @@ msgstr ""
 "請注意：這種模式下，直方圖只會顯示亮度值。"
 
 #: core/libs/dimg/filters/bw/mixersettings.cpp:311
-#, fuzzy, kde-format
-#| msgid "Total: %1 (%)"
+#, kde-format
 msgctxt "@info: progress"
 msgid "Total: %1 (%)"
 msgstr "總計：%1（%）"
 
 #: core/libs/dimg/filters/bw/mixersettings.cpp:518
-#, fuzzy, kde-format
-#| msgid "Select Gimp Gains Mixer File to Load"
+#, kde-format
 msgctxt "@title:window"
 msgid "Select Gimp Gains Mixer File to Load"
 msgstr "選擇要載入的 Gimp 增益混合檔"
 
 #: core/libs/dimg/filters/bw/mixersettings.cpp:598
-#, fuzzy, kde-format
-#| msgid "Cannot load settings from the Gains Mixer text file."
+#, kde-format
 msgctxt "@info"
 msgid "Cannot load settings from the Gains Mixer text file."
 msgstr "無法從增益混合純文字檔載入設定值。"
 
 #: core/libs/dimg/filters/bw/mixersettings.cpp:608
-#, fuzzy, kde-format
-#| msgid "Gimp Gains Mixer File to Save"
+#, kde-format
 msgctxt "@title:window"
 msgid "Gimp Gains Mixer File to Save"
 msgstr "要儲存的 Gimp 增益混合檔"
 
 #: core/libs/dimg/filters/bw/mixersettings.cpp:687
-#, fuzzy, kde-format
-#| msgid "Cannot save settings to the Gains Mixer text file."
+#, kde-format
 msgctxt "@info"
 msgid "Cannot save settings to the Gains Mixer text file."
 msgstr "無法將設定值儲存到增益混合純文字檔。"
@@ -31875,15 +31633,13 @@ msgid "Color Balance Tool"
 msgstr "色彩平衡工具"
 
 #: core/libs/dimg/filters/cb/cbsettings.cpp:67
-#, fuzzy, kde-format
-#| msgid "Cyan"
+#, kde-format
 msgctxt "@label: color"
 msgid "Cyan"
 msgstr "青色"
 
 #: core/libs/dimg/filters/cb/cbsettings.cpp:73
-#, fuzzy, kde-format
-#| msgid "Set here the cyan/red color adjustment of the image."
+#, kde-format
 msgctxt "@info"
 msgid "Set here the cyan/red color adjustment of the image."
 msgstr "在這裡設定影像的青色/紅色顏色調整。"
@@ -31901,8 +31657,7 @@ msgid "Magenta"
 msgstr "紫紅色"
 
 #: core/libs/dimg/filters/cb/cbsettings.cpp:86
-#, fuzzy, kde-format
-#| msgid "Set here the magenta/green color adjustment of the image."
+#, kde-format
 msgctxt "@info"
 msgid "Set here the magenta/green color adjustment of the image."
 msgstr "在這裡設定影像的洋紅色/綠色顏色調整。"
@@ -31926,8 +31681,7 @@ msgid "Blue"
 msgstr "藍色"
 
 #: core/libs/dimg/filters/cb/cbsettings.cpp:102
-#, fuzzy, kde-format
-#| msgid "Set here the yellow/blue color adjustment of the image."
+#, kde-format
 msgctxt "@info"
 msgid "Set here the yellow/blue color adjustment of the image."
 msgstr "在這裡設定影像的黃色/藍色顏色調整。"
@@ -32011,8 +31765,7 @@ msgid "Adjust Curves"
 msgstr "調整曲線"
 
 #: core/libs/dimg/filters/curves/curvessettings.cpp:243
-#, fuzzy, kde-format
-#| msgid "Select Gimp Curves File to Load"
+#, kde-format
 msgctxt "@title:window"
 msgid "Select Gimp Curves File to Load"
 msgstr "選擇要載入的 Gimp 曲線檔案"
@@ -32023,8 +31776,7 @@ msgid "Cannot load from the Gimp curves text file."
 msgstr "無法從此 Gimp 曲線純文字檔載入。"
 
 #: core/libs/dimg/filters/curves/curvessettings.cpp:264
-#, fuzzy, kde-format
-#| msgid "Gimp Curves File to Save"
+#, kde-format
 msgctxt "@title:window"
 msgid "Gimp Curves File to Save"
 msgstr "要儲存的 Gimp 曲線檔案"
@@ -32255,134 +32007,115 @@ msgid "Texture Filter"
 msgstr "紋理濾鏡"
 
 #: core/libs/dimg/filters/decorate/texturesettings.cpp:75
-#, fuzzy, kde-format
-#| msgid "Paper"
+#, kde-format
 msgctxt "@item: texture type"
 msgid "Paper"
 msgstr "紙張"
 
 #: core/libs/dimg/filters/decorate/texturesettings.cpp:76
-#, fuzzy, kde-format
-#| msgid "Paper 2"
+#, kde-format
 msgctxt "@item: texture type"
 msgid "Paper 2"
 msgstr "紙張 2"
 
 #: core/libs/dimg/filters/decorate/texturesettings.cpp:77
-#, fuzzy, kde-format
-#| msgid "Fabric"
+#, kde-format
 msgctxt "@item: texture type"
 msgid "Fabric"
 msgstr "布料"
 
 #: core/libs/dimg/filters/decorate/texturesettings.cpp:78
-#, fuzzy, kde-format
-#| msgid "Burlap"
+#, kde-format
 msgctxt "@item: texture type"
 msgid "Burlap"
 msgstr "麻布"
 
 #: core/libs/dimg/filters/decorate/texturesettings.cpp:79
-#, fuzzy, kde-format
-#| msgid "Bricks"
+#, kde-format
 msgctxt "@item: texture type"
 msgid "Bricks"
 msgstr "磚塊"
 
 #: core/libs/dimg/filters/decorate/texturesettings.cpp:80
-#, fuzzy, kde-format
-#| msgid "Bricks 2"
+#, kde-format
 msgctxt "@item: texture type"
 msgid "Bricks 2"
 msgstr "磚塊 2"
 
 #: core/libs/dimg/filters/decorate/texturesettings.cpp:81
-#, fuzzy, kde-format
-#| msgid "Canvas"
+#, kde-format
 msgctxt "@item: texture type"
 msgid "Canvas"
 msgstr "畫布"
 
 #: core/libs/dimg/filters/decorate/texturesettings.cpp:82
-#, fuzzy, kde-format
-#| msgid "Marble"
+#, kde-format
 msgctxt "@item: texture type"
 msgid "Marble"
 msgstr "大理石"
 
 #: core/libs/dimg/filters/decorate/texturesettings.cpp:83
-#, fuzzy, kde-format
-#| msgid "Marble 2"
+#, kde-format
 msgctxt "@item: texture type"
 msgid "Marble 2"
 msgstr "大理石 2"
 
 #: core/libs/dimg/filters/decorate/texturesettings.cpp:84
-#, fuzzy, kde-format
-#| msgid "Blue Jean"
+#, kde-format
 msgctxt "@item: texture type"
 msgid "Blue Jean"
 msgstr "藍色牛仔褲"
 
 #: core/libs/dimg/filters/decorate/texturesettings.cpp:85
-#, fuzzy, kde-format
-#| msgid "Cell Wood"
+#, kde-format
 msgctxt "@item: texture type"
 msgid "Cell Wood"
 msgstr "微晶木"
 
 #: core/libs/dimg/filters/decorate/texturesettings.cpp:86
-#, fuzzy, kde-format
-#| msgid "Metal Wire"
+#, kde-format
 msgctxt "@item: texture type"
 msgid "Metal Wire"
 msgstr "金屬線"
 
 #: core/libs/dimg/filters/decorate/texturesettings.cpp:87
-#, fuzzy, kde-format
-#| msgid "Modern"
+#, kde-format
 msgctxt "@item: texture type"
 msgid "Modern"
 msgstr "現代"
 
 #: core/libs/dimg/filters/decorate/texturesettings.cpp:88
-#, fuzzy, kde-format
-#| msgid "Wall"
+#, kde-format
 msgctxt "@item: texture type"
 msgid "Wall"
 msgstr "牆壁"
 
 #: core/libs/dimg/filters/decorate/texturesettings.cpp:89
-#, fuzzy, kde-format
-#| msgid "Moss"
+#, kde-format
 msgctxt "@item: texture type"
 msgid "Moss"
 msgstr "苔蘚"
 
 #: core/libs/dimg/filters/decorate/texturesettings.cpp:90
-#, fuzzy, kde-format
-#| msgid "Stone"
+#, kde-format
 msgctxt "@item: texture type"
 msgid "Stone"
 msgstr "石頭"
 
 #: core/libs/dimg/filters/decorate/texturesettings.cpp:92
-#, fuzzy, kde-format
-#| msgid "Set here the texture type to apply to image."
+#, kde-format
 msgctxt "@info"
 msgid "Set here the texture type to apply to image."
 msgstr "在這裡選擇要套用到影像的紋理類型。"
 
 #: core/libs/dimg/filters/decorate/texturesettings.cpp:96
-#, fuzzy, kde-format
-#| msgid "Relief:"
+#, kde-format
 msgctxt "@label"
 msgid "Relief:"
 msgstr "浮雕："
 
 #: core/libs/dimg/filters/decorate/texturesettings.cpp:100
-#, fuzzy, kde-format
-#| msgid "Set here the relief gain used to merge texture and image."
+#, kde-format
 msgctxt "@info"
 msgid "Set here the relief gain used to merge texture and image."
 msgstr "在這裡設定用於合併紋理和影像的浮雕增益。"
@@ -33300,8 +33033,7 @@ msgid "Stage 4"
 msgstr "階段 4"
 
 #: core/libs/dimg/filters/lc/localcontrastsettings.cpp:595
-#, fuzzy, kde-format
-#| msgid "Photograph Local Contrast Settings File to Load"
+#, kde-format
 msgctxt "@title:window"
 msgid "Photograph Local Contrast Settings File to Load"
 msgstr "要載入的相片局部對比設定檔"
@@ -33317,8 +33049,7 @@ msgid "Cannot load settings from the Photograph Local Contrast text file."
 msgstr "無法從相片局部對比純文字檔載入設定值。"
 
 #: core/libs/dimg/filters/lc/localcontrastsettings.cpp:649
-#, fuzzy, kde-format
-#| msgid "Photograph Local Contrast Settings File to Save"
+#, kde-format
 msgctxt "@title:window"
 msgid "Photograph Local Contrast Settings File to Save"
 msgstr "要儲存的相片局部對比設定檔"
@@ -33789,22 +33520,19 @@ msgstr ""
 "援，如 PNG 或 TIF。"
 
 #: core/libs/dimg/filters/levels/histogrampainter.cpp:485
-#, fuzzy, kde-format
-#| msgid "x:%1"
+#, kde-format
 msgctxt "@info: guide position on histogram"
 msgid "x:%1"
 msgstr "x:%1"
 
 #: core/libs/dimg/filters/levels/histogramwidget.cpp:475
-#, fuzzy, kde-format
-#| msgid "Loading image..."
+#, kde-format
 msgctxt "@info: histogram"
 msgid "Loading image..."
 msgstr "正在載入影像..."
 
 #: core/libs/dimg/filters/levels/histogramwidget.cpp:480
-#, fuzzy, kde-format
-#| msgid "Histogram calculation..."
+#, kde-format
 msgctxt "@info: histogram"
 msgid "Histogram calculation..."
 msgstr "分佈圖計算..."
@@ -33821,8 +33549,7 @@ msgstr ""
 "失敗。"
 
 #: core/libs/dimg/filters/levels/histogramwidget.cpp:558
-#, fuzzy, kde-format
-#| msgid "Mean:"
+#, kde-format
 msgctxt "@info: histogram properties"
 msgid "Mean:"
 msgstr "平均值："
@@ -33834,15 +33561,13 @@ msgid "Pixels:"
 msgstr "像素："
 
 #: core/libs/dimg/filters/levels/histogramwidget.cpp:566
-#, fuzzy, kde-format
-#| msgid "Std dev.:"
+#, kde-format
 msgctxt "@info: histogram properties"
 msgid "Std dev.:"
 msgstr "標準差："
 
 #: core/libs/dimg/filters/levels/histogramwidget.cpp:570
-#, fuzzy, kde-format
-#| msgid "Count:"
+#, kde-format
 msgctxt "@info: histogram properties"
 msgid "Count:"
 msgstr "總數："
@@ -33854,8 +33579,7 @@ msgid "Median:"
 msgstr "中位數："
 
 #: core/libs/dimg/filters/levels/histogramwidget.cpp:578
-#, fuzzy, kde-format
-#| msgid "Percent:"
+#, kde-format
 msgctxt "@info: histogram properties"
 msgid "Percent:"
 msgstr "百分比："
@@ -33931,8 +33655,7 @@ msgid "Chrominance Red"
 msgstr "紅色度"
 
 #: core/libs/dimg/filters/nr/nrsettings.cpp:349
-#, fuzzy, kde-format
-#| msgid "Photograph Noise Reduction Settings File to Load"
+#, kde-format
 msgctxt "@title:window"
 msgid "Photograph Noise Reduction Settings File to Load"
 msgstr "要載入的相片雜訊減少設定檔"
@@ -33948,8 +33671,7 @@ msgid "Cannot load settings from the Photograph Noise Reduction text file."
 msgstr "無法從相片雜訊減少純文字檔載入設定值。"
 
 #: core/libs/dimg/filters/nr/nrsettings.cpp:395
-#, fuzzy, kde-format
-#| msgid "Photograph Noise Reduction Settings File to Save"
+#, kde-format
 msgctxt "@title:window"
 msgid "Photograph Noise Reduction Settings File to Save"
 msgstr "要儲存的相片雜訊減少設定檔"
@@ -34133,8 +33855,7 @@ msgstr ""
 "選擇了較大的環形或高斯銳利度值的時候。"
 
 #: core/libs/dimg/filters/sharp/sharpsettings.cpp:488
-#, fuzzy, kde-format
-#| msgid "Photograph Refocus Settings File to Load"
+#, kde-format
 msgctxt "@title:window"
 msgid "Photograph Refocus Settings File to Load"
 msgstr "要載入的相片對焦設定檔"
@@ -34150,8 +33871,7 @@ msgid "Cannot load settings from the Photograph Refocus text file."
 msgstr "無法從相片對焦純文字檔載入設定值。"
 
 #: core/libs/dimg/filters/sharp/sharpsettings.cpp:537
-#, fuzzy, kde-format
-#| msgid "Photograph Refocus Settings File to Save"
+#, kde-format
 msgctxt "@title:window"
 msgid "Photograph Refocus Settings File to Save"
 msgstr "要儲存的相片設定檔"
@@ -34244,99 +33964,85 @@ msgid "Color Temperature"
 msgstr "中性色溫"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:151
-#, fuzzy, kde-format
-#| msgid "Adjustment:"
+#, kde-format
 msgctxt "@label: WB settings"
 msgid "Adjustment:"
 msgstr "調整："
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:156
-#, fuzzy, kde-format
-#| msgid "Set here the white balance color temperature in Kelvin."
+#, kde-format
 msgctxt "@info: WB settings"
 msgid "Set here the white balance color temperature in Kelvin."
 msgstr "在這裡設定白平衡色溫，單位為絕對溫度。"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:158
-#, fuzzy, kde-format
-#| msgid "Preset:"
+#, kde-format
 msgctxt "@label: WB settings"
 msgid "Preset:"
 msgstr "預設："
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:160
-#, fuzzy, kde-format
-#| msgid "Candle"
+#, kde-format
 msgctxt "@item: WB temperature preset"
 msgid "Candle"
 msgstr "蠟燭"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:161
-#, fuzzy, kde-format
-#| msgid "40W Lamp"
+#, kde-format
 msgctxt "@item: WB temperature preset"
 msgid "40W Lamp"
 msgstr "40W 照明燈"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:162
-#, fuzzy, kde-format
-#| msgid "100W Lamp"
+#, kde-format
 msgctxt "@item: WB temperature preset"
 msgid "100W Lamp"
 msgstr "100W 照明燈"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:163
-#, fuzzy, kde-format
-#| msgid "200W Lamp"
+#, kde-format
 msgctxt "@item: WB temperature preset"
 msgid "200W Lamp"
 msgstr "200W 照明燈"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:164
-#, fuzzy, kde-format
-#| msgid "Sunrise"
+#, kde-format
 msgctxt "@item: WB temperature preset"
 msgid "Sunrise"
 msgstr "日出"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:165
-#, fuzzy, kde-format
-#| msgid "Studio Lamp"
+#, kde-format
 msgctxt "@item: WB temperature preset"
 msgid "Studio Lamp"
 msgstr "攝影棚燈"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:166
-#, fuzzy, kde-format
-#| msgid "Moonlight"
+#, kde-format
 msgctxt "@item: WB temperature preset"
 msgid "Moonlight"
 msgstr "月光"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:167
-#, fuzzy, kde-format
-#| msgid "Neutral"
+#, kde-format
 msgctxt "@item: WB temperature preset"
 msgid "Neutral"
 msgstr "中性"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:168
-#, fuzzy, kde-format
-#| msgid "Daylight D50"
+#, kde-format
 msgctxt "@item: WB temperature preset"
 msgid "Daylight D50"
 msgstr "晝光 D50"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:169
-#, fuzzy, kde-format
-#| msgid "Photo Flash"
+#, kde-format
 msgctxt "@item: WB temperature preset"
 msgid "Photo Flash"
 msgstr "閃光燈"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:170
-#, fuzzy, kde-format
-#| msgid "Sun"
+#, kde-format
 msgctxt "@item: WB temperature preset"
 msgid "Sun"
 msgstr "陽光"
@@ -34348,8 +34054,7 @@ msgid "Xenon Lamp"
 msgstr "氙氣燈"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:172
-#, fuzzy, kde-format
-#| msgid "Daylight D65"
+#, kde-format
 msgctxt "@item: WB temperature preset"
 msgid "Daylight D65"
 msgstr "晝光 D65"
@@ -34361,113 +34066,97 @@ msgid "None"
 msgstr "無"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:176
-#, fuzzy, kde-format
-#| msgid "Select the white balance color temperature preset to use."
+#, kde-format
 msgctxt "@info: WB settings"
 msgid "Select the white balance color temperature preset to use."
 msgstr "選擇要使用的白平衡色溫預設值。"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:177
-#, fuzzy, kde-format
-#| msgid "candle light"
+#, kde-format
 msgctxt "@item: WB settings"
 msgid "candle light"
 msgstr "燭光"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:178
-#, fuzzy, kde-format
-#| msgid "40 Watt incandescent lamp"
+#, kde-format
 msgctxt "@item: WB settings"
 msgid "40 Watt incandescent lamp"
 msgstr "40 瓦白熾燈"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:179
-#, fuzzy, kde-format
-#| msgid "100 Watt incandescent lamp"
+#, kde-format
 msgctxt "@item: WB settings"
 msgid "100 Watt incandescent lamp"
 msgstr "100 瓦白熾燈"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:180
-#, fuzzy, kde-format
-#| msgid "200 Watt incandescent lamp"
+#, kde-format
 msgctxt "@item: WB settings"
 msgid "200 Watt incandescent lamp"
 msgstr "200 瓦白熾燈"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:181
-#, fuzzy, kde-format
-#| msgid "sunrise or sunset light"
+#, kde-format
 msgctxt "@item: WB settings"
 msgid "sunrise or sunset light"
 msgstr "日出或落日餘暉"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:182
-#, fuzzy, kde-format
-#| msgid "tungsten lamp used in photo studio or light at 1 hour from dusk/dawn"
+#, kde-format
 msgctxt "@item: WB settings"
 msgid "tungsten lamp used in photo studio or light at 1 hour from dusk/dawn"
 msgstr "鎢絲燈被用在攝影棚或黃昏/黎明 1 小時的光線"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:184
-#, fuzzy, kde-format
-#| msgid "moon light"
+#, kde-format
 msgctxt "@item: WB settings"
 msgid "moon light"
 msgstr "月光"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:185
-#, fuzzy, kde-format
-#| msgid "neutral color temperature"
+#, kde-format
 msgctxt "@item: WB settings"
 msgid "neutral color temperature"
 msgstr "中性色溫"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:186
-#, fuzzy, kde-format
-#| msgid "sunny daylight around noon"
+#, kde-format
 msgctxt "@item: WB settings"
 msgid "sunny daylight around noon"
 msgstr "中午時分陽光"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:187
-#, fuzzy, kde-format
-#| msgid "electronic photo flash"
+#, kde-format
 msgctxt "@item: WB settings"
 msgid "electronic photo flash"
 msgstr "電子閃光燈"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:188
-#, fuzzy, kde-format
-#| msgid "effective sun temperature"
+#, kde-format
 msgctxt "@item: WB settings"
 msgid "effective sun temperature"
 msgstr "有效日溫"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:189
-#, fuzzy, kde-format
-#| msgid "xenon lamp or light arc"
+#, kde-format
 msgctxt "@item: WB settings"
 msgid "xenon lamp or light arc"
 msgstr "氙燈或弧光燈"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:190
-#, fuzzy, kde-format
-#| msgid "overcast sky light"
+#, kde-format
 msgctxt "@item: WB settings"
 msgid "overcast sky light"
 msgstr "陰天光線"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:191
-#, fuzzy, kde-format
-#| msgid "no preset value"
+#, kde-format
 msgctxt "@item: WB settings"
 msgid "no preset value"
 msgstr "無預設值"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:197
-#, fuzzy, kde-format
-#| msgid "Temperature tone color picker."
+#, kde-format
 msgctxt "@info: WB settings"
 msgid "Temperature tone color picker."
 msgstr "溫度色調取色器。"
@@ -34481,64 +34170,55 @@ msgid ""
 msgstr "按這個按鈕，您可以從原始影像中點取用來設定白平衡溫度和綠色元件的顏色。"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:206
-#, fuzzy, kde-format
-#| msgid "Black point:"
+#, kde-format
 msgctxt "@label: WB settings"
 msgid "Black point:"
 msgstr "最暗點："
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:210
-#, fuzzy, kde-format
-#| msgid "Set here the black level value."
+#, kde-format
 msgctxt "@info: WB settings"
 msgid "Set here the black level value."
 msgstr "在這裡設定黑階值。"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:213
-#, fuzzy, kde-format
-#| msgid "Shadows:"
+#, kde-format
 msgctxt "@label: WB settings"
 msgid "Shadows:"
 msgstr "陰影："
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:218
-#, fuzzy, kde-format
-#| msgid "Set here the shadow noise suppression level."
+#, kde-format
 msgctxt "@info: WB settings"
 msgid "Set here the shadow noise suppression level."
 msgstr "在這裡設定暗部雜訊的抑制等級。"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:220
-#, fuzzy, kde-format
-#| msgid "Saturation:"
+#, kde-format
 msgctxt "@label: WB settings"
 msgid "Saturation:"
 msgstr "飽和度："
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:225
-#, fuzzy, kde-format
-#| msgid "Set here the saturation value."
+#, kde-format
 msgctxt "@info: WB settings"
 msgid "Set here the saturation value."
 msgstr "在這裡設定飽和度值。"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:227
-#, fuzzy, kde-format
-#| msgid "Gamma:"
+#, kde-format
 msgctxt "@label: WB settings"
 msgid "Gamma:"
 msgstr "伽瑪："
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:232
-#, fuzzy, kde-format
-#| msgid "Set here the gamma correction value."
+#, kde-format
 msgctxt "@info: WB settings"
 msgid "Set here the gamma correction value."
 msgstr "在這裡設定伽瑪校正值。"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:234
-#, fuzzy, kde-format
-#| msgid "Green:"
+#, kde-format
 msgctxt "@label: WB settings"
 msgid "Green:"
 msgstr "綠："
@@ -34561,16 +34241,13 @@ msgid "Exposure Compensation"
 msgstr "曝光修正。"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:250
-#, fuzzy, kde-format
-#| msgctxt "value for amount of distortion"
-#| msgid "Main:"
+#, kde-format
 msgctxt "@label: WB settings"
 msgid "Main:"
 msgstr "主要："
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:253
-#, fuzzy, kde-format
-#| msgid "Auto exposure adjustments"
+#, kde-format
 msgctxt "@info: WB settings"
 msgid "Auto exposure adjustments"
 msgstr "自動曝光調整"
@@ -34587,16 +34264,13 @@ msgid ""
 msgstr "按這個按鈕，您可以自動調整曝光和最暗點數值。"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:260
-#, fuzzy, kde-format
-#| msgid "Set here the main exposure compensation value in E.V."
+#, kde-format
 msgctxt "@info: WB settings"
 msgid "Set here the main exposure compensation value in E.V."
 msgstr "在這裡設定主要曝光補償值，單位為 E.V。"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:262
-#, fuzzy, kde-format
-#| msgctxt "fine exposure adjustment"
-#| msgid "Fine:"
+#, kde-format
 msgctxt "@label: WB settings"
 msgid "Fine:"
 msgstr "精細："
@@ -34613,36 +34287,31 @@ msgid ""
 msgstr "這項數值 (單位為 E.V) 會被加到主要曝光補償值以設定精細曝光調整。"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:487
-#, fuzzy, kde-format
-#| msgid "White Color Balance Settings File to Load"
+#, kde-format
 msgctxt "@title:window"
 msgid "White Color Balance Settings File to Load"
 msgstr "要載入的白平衡設定檔"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:505
-#, fuzzy, kde-format
-#| msgid "\"%1\" is not a White Color Balance settings text file."
+#, kde-format
 msgctxt "@info"
 msgid "\"%1\" is not a White Color Balance settings text file."
 msgstr "「%1」不是白平衡設定值純文字檔。"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:526
-#, fuzzy, kde-format
-#| msgid "Cannot load settings from the White Color Balance text file."
+#, kde-format
 msgctxt "@info"
 msgid "Cannot load settings from the White Color Balance text file."
 msgstr "無法從白平衡純文字檔載入設定值。"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:534
-#, fuzzy, kde-format
-#| msgid "White Color Balance Settings File to Save"
+#, kde-format
 msgctxt "@title:window"
 msgid "White Color Balance Settings File to Save"
 msgstr "要儲存的白平衡設定檔"
 
 #: core/libs/dimg/filters/wb/wbsettings.cpp:561
-#, fuzzy, kde-format
-#| msgid "Cannot save settings to the White Color Balance text file."
+#, kde-format
 msgctxt "@info"
 msgid "Cannot save settings to the White Color Balance text file."
 msgstr "無法將設定值儲存到白平衡純文字檔。"
@@ -34783,22 +34452,19 @@ msgid "Enhance"
 msgstr "增強"
 
 #: core/libs/dplugins/core/dpluginaction.cpp:136
-#, fuzzy, kde-format
-#| msgid "Transform"
+#, kde-format
 msgctxt "@action: dplugin"
 msgid "Transform"
 msgstr "變形"
 
 #: core/libs/dplugins/core/dpluginaction.cpp:141
-#, fuzzy, kde-format
-#| msgid "Decorate"
+#, kde-format
 msgctxt "@action: dplugin"
 msgid "Decorate"
 msgstr "裝飾"
 
 #: core/libs/dplugins/core/dpluginaction.cpp:146
-#, fuzzy, kde-format
-#| msgid "Effects"
+#, kde-format
 msgctxt "@action: dplugin"
 msgid "Effects"
 msgstr "效果"
@@ -35275,9 +34941,7 @@ msgid "JPEG Quality:"
 msgstr "JPEG 品質："
 
 #: core/libs/dplugins/webservices/wstooldialog.cpp:57
-#, fuzzy, kde-format
-#| msgctxt "Start index for custom range"
-#| msgid "Start:"
+#, kde-format
 msgctxt "@action: button to start processing"
 msgid "&Start"
 msgstr "起始值："
@@ -35601,11 +35265,10 @@ msgid "Search in"
 msgstr "搜尋於："
 
 #: core/libs/facesengine/widgets/facescanwidget.cpp:147
-#, fuzzy, kde-format
-#| msgid "Workflow"
+#, kde-format
 msgctxt "@label short translated text about the Face Workflow."
 msgid "Workflow:"
-msgstr "工作流"
+msgstr "工作流："
 
 #: core/libs/facesengine/widgets/facescanwidget.cpp:151
 #, fuzzy, kde-format
@@ -35644,11 +35307,10 @@ msgid ""
 msgstr ""
 
 #: core/libs/facesengine/widgets/facescanwidget.cpp:173
-#, fuzzy, kde-format
-#| msgid "Accuracy"
+#, kde-format
 msgctxt "@label short translated text about the Face Detection Accuracy"
 msgid "Accuracy:"
-msgstr "精準度"
+msgstr "精準度："
 
 #: core/libs/facesengine/widgets/facescanwidget.cpp:180
 #, fuzzy, kde-format
@@ -35686,9 +35348,7 @@ msgid "Small"
 msgstr "影像標籤"
 
 #: core/libs/facesengine/widgets/facescanwidget.cpp:191
-#, fuzzy, kde-format
-#| msgctxt "embedded preview type in dng file"
-#| msgid "Medium"
+#, kde-format
 msgctxt "@label: listbox face size"
 msgid "Medium"
 msgstr "中"
@@ -35735,11 +35395,10 @@ msgid "Detection"
 msgstr "臉孔偵測"
 
 #: core/libs/facesengine/widgets/facescanwidget.cpp:222
-#, fuzzy, kde-format
-#| msgid "Accuracy"
+#, kde-format
 msgctxt "@label short translated text about the Face Recognition Accuracy"
 msgid "Accuracy:"
-msgstr "精準度"
+msgstr "精準度："
 
 #: core/libs/facesengine/widgets/facescanwidget.cpp:229
 #, fuzzy, kde-format
@@ -35798,8 +35457,7 @@ msgid "Settings"
 msgstr "設定"
 
 #: core/libs/facesengine/widgets/facescanwidget.cpp:308
-#, fuzzy, kde-format
-#| msgid "%1 (%2)"
+#, kde-format
 msgctxt "@item:inlistbox file type and number of items"
 msgid "%1 (%2)"
 msgstr "%1 (%2)"
@@ -35943,8 +35601,7 @@ msgid "Property"
 msgstr "屬性"
 
 #: core/libs/fileactionmanager/itempropertiespastedialog.cpp:95
-#, fuzzy, kde-format
-#| msgid "Amount:"
+#, kde-format
 msgctxt "@title:column"
 msgid "Amount"
 msgstr "數量："
@@ -35957,8 +35614,7 @@ msgid "Values"
 msgstr "數值"
 
 #: core/libs/fileactionmanager/itempropertiespastedialog.cpp:111
-#, fuzzy, kde-format
-#| msgid "Rating"
+#, kde-format
 msgctxt "@item:property"
 msgid "Rating"
 msgstr "評等"
@@ -36010,8 +35666,7 @@ msgid "Clear labels (none set)"
 msgstr "清除此影像中的所有臉孔"
 
 #: core/libs/fileactionmanager/itempropertiespastedialog.cpp:166
-#, fuzzy, kde-format
-#| msgid "Date and time"
+#, kde-format
 msgctxt "@item:property"
 msgid "Date and Time"
 msgstr "日期和時間"
@@ -36025,24 +35680,19 @@ msgid ""
 msgstr ""
 
 #: core/libs/fileactionmanager/itempropertiespastedialog.cpp:185
-#, fuzzy, kde-format
-#| msgctxt "@info: tableview"
-#| msgid "None"
+#, kde-format
 msgctxt "@info:datetime"
 msgid "None"
 msgstr "無"
 
 #: core/libs/fileactionmanager/itempropertiespastedialog.cpp:192
-#, fuzzy, kde-format
-#| msgid "Tags"
+#, kde-format
 msgctxt "@item:property"
 msgid "Tags"
 msgstr "標籤"
 
 #: core/libs/fileactionmanager/itempropertiespastedialog.cpp:208
-#, fuzzy, kde-format
-#| msgctxt "@info: tableview"
-#| msgid "None"
+#, kde-format
 msgctxt "@info:tags"
 msgid "None"
 msgstr "無"
@@ -36070,9 +35720,7 @@ msgid "Comment: %1"
 msgstr "註解：%1\n"
 
 #: core/libs/fileactionmanager/itempropertiespastedialog.cpp:249
-#, fuzzy, kde-format
-#| msgctxt "@info: tableview"
-#| msgid "None"
+#, kde-format
 msgctxt "@info:comments"
 msgid "None"
 msgstr "無"
@@ -36085,16 +35733,13 @@ msgid "Metadata Template"
 msgstr "範本："
 
 #: core/libs/fileactionmanager/itempropertiespastedialog.cpp:269
-#, fuzzy, kde-format
-#| msgctxt "@info: tableview"
-#| msgid "None"
+#, kde-format
 msgctxt "@info:template"
 msgid "None"
 msgstr "無"
 
 #: core/libs/fileactionmanager/itempropertiespastedialog.cpp:278
-#, fuzzy, kde-format
-#| msgid "Select All"
+#, kde-format
 msgctxt "@action:button"
 msgid "Select All"
 msgstr "全部選取"
@@ -36108,16 +35753,13 @@ msgid ""
 msgstr ""
 
 #: core/libs/fileactionmanager/itempropertiespastedialog.cpp:281
-#, fuzzy, kde-format
-#| msgctxt "@action: setup"
-#| msgid "Select None"
+#, kde-format
 msgctxt "@action:button"
 msgid "Select None"
 msgstr "全部不選"
 
 #: core/libs/fileactionmanager/itempropertiespastedialog.cpp:282
-#, fuzzy, kde-format
-#| msgid "Invert Selection"
+#, kde-format
 msgctxt "@action:button"
 msgid "Invert Selection"
 msgstr "反相選擇"
@@ -36590,15 +36232,13 @@ msgid "aesthetic image quality"
 msgstr "使用美感影像品質"
 
 #: core/libs/imgqsort/imagequalitywidget.cpp:79
-#, fuzzy, kde-format
-#| msgid "Scan Mode: "
+#, kde-format
 msgctxt "@label: short translated text about the image quality scan mode"
 msgid "Scan Mode:"
 msgstr "掃描型號："
 
 #: core/libs/imgqsort/imagequalitywidget.cpp:84
-#, fuzzy, kde-format
-#| msgid "All"
+#, kde-format
 msgctxt "@item: all items to scan with image quality scan"
 msgid "All"
 msgstr "全部"
@@ -36746,60 +36386,49 @@ msgstr ""
 "行臉孔偵測，或是只要在單一核心上在背景工作。"
 
 #: core/libs/imgqsort/imagequalitywidget.cpp:192
-#, fuzzy, kde-format
-#| msgctxt "@info: tableview"
-#| msgid "Rejected"
+#, kde-format
 msgctxt "@label with a short translated text"
 msgid "Rejected:"
-msgstr "已拒絕"
+msgstr "已拒絕："
 
 #: core/libs/imgqsort/imagequalitywidget.cpp:198
-#, fuzzy, kde-format
-#| msgid "Threshold below which all pictures are assigned Rejected Label"
+#, kde-format
 msgctxt "@info:tooltip"
 msgid "Threshold below which all pictures are assigned Rejected Label"
 msgstr "指定為「已接受」標籤的上限值"
 
 #: core/libs/imgqsort/imagequalitywidget.cpp:201
-#, fuzzy, kde-format
-#| msgctxt "@info: tableview"
-#| msgid "Pending"
+#, kde-format
 msgctxt "@label with a short translated text"
 msgid "Pending:"
-msgstr "待處理"
+msgstr "待處理："
 
 #: core/libs/imgqsort/imagequalitywidget.cpp:207
-#, fuzzy, kde-format
-#| msgid "Threshold below which all pictures are assigned Pending Label"
+#, kde-format
 msgctxt "@info:tooltip"
 msgid "Threshold below which all pictures are assigned Pending Label"
 msgstr "指定為「暫停」標籤的上限值"
 
 #: core/libs/imgqsort/imagequalitywidget.cpp:210
-#, fuzzy, kde-format
-#| msgctxt "@info: tableview"
-#| msgid "Accepted"
+#, kde-format
 msgctxt "@label with a short translated text"
 msgid "Accepted:"
-msgstr "已接受"
+msgstr "已接受："
 
 #: core/libs/imgqsort/imagequalitywidget.cpp:216
-#, fuzzy, kde-format
-#| msgid "Threshold above which all pictures are assigned Accepted Label"
+#, kde-format
 msgctxt "@info:tooltip"
 msgid "Threshold above which all pictures are assigned Accepted Label"
 msgstr "指定為「已接受」標籤的下限值"
 
 #: core/libs/imgqsort/imagequalitywidget.cpp:219
-#, fuzzy, kde-format
-#| msgid "Blur"
+#, kde-format
 msgctxt "@option:check with a short translated text"
 msgid "Blur"
 msgstr "模糊"
 
 #: core/libs/imgqsort/imagequalitywidget.cpp:220
-#, fuzzy, kde-format
-#| msgid "Detect the amount of blur in the images passed to it"
+#, kde-format
 msgctxt "@info:tooltip"
 msgid "Detect the amount of blur in the images passed to it"
 msgstr "偵測影像中的模糊"
@@ -36814,29 +36443,25 @@ msgid "Weight:"
 msgstr "高度："
 
 #: core/libs/imgqsort/imagequalitywidget.cpp:228
-#, fuzzy, kde-format
-#| msgid "Weight to assign to Blur Algorithm"
+#, kde-format
 msgctxt "@info:tooltip"
 msgid "Weight to assign to Blur Algorithm"
 msgstr "判定模糊演算法的權重"
 
 #: core/libs/imgqsort/imagequalitywidget.cpp:230
-#, fuzzy, kde-format
-#| msgid "Noise:"
+#, kde-format
 msgctxt "@option:check with a short translated text"
 msgid "Noise"
 msgstr "雜訊："
 
 #: core/libs/imgqsort/imagequalitywidget.cpp:231
-#, fuzzy, kde-format
-#| msgid "Detect the amount of noise in the images passed to it"
+#, kde-format
 msgctxt "@info:tooltip"
 msgid "Detect the amount of noise in the images passed to it"
 msgstr "偵測影像中的雜訊"
 
 #: core/libs/imgqsort/imagequalitywidget.cpp:239
-#, fuzzy, kde-format
-#| msgid "Weight to assign to Noise Algorithm"
+#, kde-format
 msgctxt "@info:tooltip"
 msgid "Weight to assign to Noise Algorithm"
 msgstr "判定雜訊演算法的權重"
@@ -36849,22 +36474,19 @@ msgid "Compression"
 msgstr "偵測壓縮"
 
 #: core/libs/imgqsort/imagequalitywidget.cpp:243
-#, fuzzy, kde-format
-#| msgid "Detect the amount of compression in the images passed to it"
+#, kde-format
 msgctxt "@info:tooltip"
 msgid "Detect the amount of compression in the images passed to it"
 msgstr "偵測影像中的壓縮"
 
 #: core/libs/imgqsort/imagequalitywidget.cpp:251
-#, fuzzy, kde-format
-#| msgid "Weight to assign to Compression Algorithm"
+#, kde-format
 msgctxt "@info:tooltip"
 msgid "Weight to assign to Compression Algorithm"
 msgstr "判定壓縮演算法的權重"
 
 #: core/libs/imgqsort/imagequalitywidget.cpp:254
-#, fuzzy, kde-format
-#| msgid "Exposure"
+#, kde-format
 msgctxt "@option:check with a short translated text"
 msgid "Exposure"
 msgstr "曝光"
@@ -37114,15 +36736,13 @@ msgid "%1m"
 msgstr "%1m"
 
 #: core/libs/metadataengine/dmetadata/dmetadata_generic.cpp:1169
-#, fuzzy, kde-format
-#| msgid "Flash has been fired"
+#, kde-format
 msgctxt "@info"
 msgid "Flash has been fired"
 msgstr "已開啟閃光"
 
 #: core/libs/metadataengine/dmetadata/dmetadata_generic.cpp:1170
-#, fuzzy, kde-format
-#| msgid "Flash with red-eye reduction mode"
+#, kde-format
 msgctxt "@info"
 msgid "Flash with red-eye reduction mode"
 msgstr "紅眼消除模式閃光"
@@ -38696,8 +38316,7 @@ msgid_plural "<p>You have edited the metadata of %1 images: </p>"
 msgstr[0] "<p>您已經編輯了 %1 張影像的中繼資料：</p><p><ul>"
 
 #: core/libs/properties/captions/itemdescedittab.cpp:328
-#, fuzzy, kde-format
-#| msgid "<li>title</li>"
+#, kde-format
 msgctxt "@info"
 msgid "<li>title</li>"
 msgstr "<li>標題</li>"
@@ -38727,22 +38346,19 @@ msgid "<li>color label</li>"
 msgstr "<li>色彩旗標</li>"
 
 #: core/libs/properties/captions/itemdescedittab.cpp:353
-#, fuzzy, kde-format
-#| msgid "<li>rating</li>"
+#, kde-format
 msgctxt "@info"
 msgid "<li>rating</li>"
 msgstr "<li>評等</li>"
 
 #: core/libs/properties/captions/itemdescedittab.cpp:358
-#, fuzzy, kde-format
-#| msgid "<li>tags</li>"
+#, kde-format
 msgctxt "@info"
 msgid "<li>tags</li>"
 msgstr "<li>標籤</li>"
 
 #: core/libs/properties/captions/itemdescedittab.cpp:363
-#, fuzzy, kde-format
-#| msgid "<p>Do you want to apply your changes?</p>"
+#, kde-format
 msgctxt "@info"
 msgid "<p>Do you want to apply your changes?</p>"
 msgstr "<p>您要套用您的變更嗎？</p>"
@@ -38766,37 +38382,32 @@ msgid "Apply changes?"
 msgstr "套用變更？"
 
 #: core/libs/properties/captions/itemdescedittab.cpp:440
-#, fuzzy, kde-format
-#| msgid "Reading metadata from files. Please wait..."
+#, kde-format
 msgctxt "@info"
 msgid "Reading metadata from files. Please wait..."
 msgstr "正在從檔案讀取中繼資料。請稍候..."
 
 #: core/libs/properties/captions/itemdescedittab.cpp:472
-#, fuzzy, kde-format
-#| msgid "Writing metadata to files. Please wait..."
+#, kde-format
 msgctxt "@info"
 msgid "Writing metadata to files. Please wait..."
 msgstr "正在將中繼資料寫入檔案。請稍候..."
 
 #: core/libs/properties/captions/itemdescedittab.cpp:517
-#, fuzzy, kde-format
-#| msgid "Read metadata from file to database"
+#, kde-format
 msgctxt "@action"
 msgid "Read metadata from file to database"
 msgstr "從檔案讀取中繼資料到資料庫"
 
 #: core/libs/properties/captions/itemdescedittab.cpp:519
 #: core/libs/properties/captions/itemdescedittab.cpp:538
-#, fuzzy, kde-format
-#| msgid "Write metadata to each file"
+#, kde-format
 msgctxt "@action"
 msgid "Write metadata to each file"
 msgstr "將中繼資料寫入到每個檔案"
 
 #: core/libs/properties/captions/itemdescedittab.cpp:535
-#, fuzzy, kde-format
-#| msgid "Read metadata from each file to database"
+#, kde-format
 msgctxt "@action"
 msgid "Read metadata from each file to database"
 msgstr "從每個檔案中讀取中繼資料到資料庫"
@@ -38936,8 +38547,7 @@ msgstr "最近的標籤"
 
 #: core/libs/properties/captions/itemdescedittab_tagsview.cpp:300
 #: core/libs/properties/captions/tagsedit.cpp:282
-#, fuzzy, kde-format
-#| msgid "No Recently Assigned Tags"
+#, kde-format
 msgctxt "@action"
 msgid "No Recently Assigned Tags"
 msgstr "無最近指定的標籤"
@@ -39321,15 +38931,13 @@ msgid "Range:"
 msgstr "範圍："
 
 #: core/libs/properties/itempropertiescolorstab.cpp:139
-#, fuzzy, kde-format
-#| msgid "Select the minimal intensity value of the histogram selection here."
+#, kde-format
 msgctxt "@info: color properties"
 msgid "Select the minimal intensity value of the histogram selection here."
 msgstr "在這裡選擇分佈圖選擇區域的最小強度值。"
 
 #: core/libs/properties/itempropertiescolorstab.cpp:145
-#, fuzzy, kde-format
-#| msgid "Select the maximal intensity value of the histogram selection here."
+#, kde-format
 msgctxt "@info: color properties"
 msgid "Select the maximal intensity value of the histogram selection here."
 msgstr "在這裡選擇分佈圖選擇區域的最大強度值。"
@@ -39365,8 +38973,7 @@ msgid "Count: "
 msgstr "總數："
 
 #: core/libs/properties/itempropertiescolorstab.cpp:165
-#, fuzzy, kde-format
-#| msgid "Mean: "
+#, kde-format
 msgctxt "@label: color properties"
 msgid "Mean: "
 msgstr "平均值："
@@ -39522,8 +39129,7 @@ msgid "RAW Image"
 msgstr "RAW 影像"
 
 #: core/libs/properties/itempropertiessidebar.cpp:245
-#, fuzzy, kde-format
-#| msgid "Uncalibrated"
+#, kde-format
 msgctxt "@info: item properties"
 msgid "Uncalibrated"
 msgstr "未經校準"
@@ -39545,8 +39151,7 @@ msgstr "%1x%2（%3 百萬畫素）"
 
 #: core/libs/properties/itempropertiessidebar.cpp:276
 #: core/libs/properties/itempropertiessidebardb.cpp:818
-#, fuzzy, kde-format
-#| msgid "%1 bpp"
+#, kde-format
 msgctxt "@info: item properties"
 msgid "%1 bpp"
 msgstr "%1 bpp"
@@ -39609,15 +39214,13 @@ msgid "Symlink: "
 msgstr "符號連結："
 
 #: core/libs/properties/itempropertiestab.cpp:39
-#, fuzzy, kde-format
-#| msgid "Owner: "
+#, kde-format
 msgctxt "@label: item properties"
 msgid "Owner: "
 msgstr "擁有者："
 
 #: core/libs/properties/itempropertiestab.cpp:40
-#, fuzzy, kde-format
-#| msgid "Permissions: "
+#, kde-format
 msgctxt "@label: item properties"
 msgid "Permissions: "
 msgstr "權限："
@@ -39629,15 +39232,13 @@ msgid "File Properties"
 msgstr "檔案屬性"
 
 #: core/libs/properties/itempropertiestab.cpp:91
-#, fuzzy, kde-format
-#| msgid "Bit depth: "
+#, kde-format
 msgctxt "@label: item properties"
 msgid "Bit depth: "
 msgstr "位元深度："
 
 #: core/libs/properties/itempropertiestab.cpp:92
-#, fuzzy, kde-format
-#| msgid "Color mode: "
+#, kde-format
 msgctxt "@label: item properties"
 msgid "Color mode: "
 msgstr "色彩模式："
@@ -39655,30 +39256,25 @@ msgid "GPS: "
 msgstr "GPS："
 
 #: core/libs/properties/itempropertiestab.cpp:125
-#, fuzzy, kde-format
-#| msgid "Item Properties"
+#, kde-format
 msgctxt "@title: item properties"
 msgid "Item Properties"
 msgstr "項目屬性"
 
 #: core/libs/properties/itempropertiestab.cpp:181
-#, fuzzy, kde-format
-#| msgid "Photograph Properties"
+#, kde-format
 msgctxt "@title: item properties"
 msgid "Photograph Properties"
 msgstr "相片屬性"
 
 #: core/libs/properties/itempropertiestab.cpp:225
-#, fuzzy, kde-format
-#| msgid "Audio/video properties"
+#, kde-format
 msgctxt "@title: item properties"
 msgid "Audio/Video Properties"
 msgstr "影音屬性"
 
 #: core/libs/properties/itempropertiestab.cpp:239
-#, fuzzy, kde-format
-#| msgctxt "@label: album properties"
-#| msgid "Title: "
+#, kde-format
 msgctxt "@label: item properties"
 msgid "Title: "
 msgstr "標題："
@@ -39702,8 +39298,7 @@ msgid "Color label: "
 msgstr "色彩旗標："
 
 #: core/libs/properties/itempropertiestab.cpp:243
-#, fuzzy, kde-format
-#| msgid "Rating: "
+#, kde-format
 msgctxt "@label: item properties"
 msgid "Rating: "
 msgstr "評分："
@@ -39723,30 +39318,25 @@ msgid "Grouped: "
 msgstr "群組"
 
 #: core/libs/properties/itempropertiestab.cpp:297
-#, fuzzy, kde-format
-#| msgid "digiKam Properties"
+#, kde-format
 msgctxt "@title: item properties"
 msgid "digiKam Properties"
 msgstr "digiKam 屬性"
 
 #: core/libs/properties/itempropertiestab.cpp:304
-#, fuzzy, kde-format
-#| msgid "Keywords"
+#, kde-format
 msgctxt "@label: item properties"
 msgid "Keywords: "
 msgstr "關鍵字"
 
 #: core/libs/properties/itempropertiestab.cpp:312
-#, fuzzy, kde-format
-#| msgctxt "Browse images sorted by depicted people"
-#| msgid "People"
+#, kde-format
 msgctxt "@label: item properties"
 msgid "People: "
 msgstr "人物"
 
 #: core/libs/properties/itempropertiestab.cpp:328
-#, fuzzy, kde-format
-#| msgid "Tags"
+#, kde-format
 msgctxt "@title: item properties"
 msgid "Tags"
 msgstr "標籤"
@@ -39758,8 +39348,7 @@ msgid "Location"
 msgstr "位置"
 
 #: core/libs/properties/itempropertiestab.cpp:369
-#, fuzzy, kde-format
-#| msgid "Rights"
+#, kde-format
 msgctxt "@title: item properties"
 msgid "Rights"
 msgstr "所有權"
@@ -39771,15 +39360,12 @@ msgid "File"
 msgstr "檔案"
 
 #: core/libs/properties/itempropertiestab.cpp:461
-#, fuzzy, kde-format
-#| msgid "Folder: "
+#, kde-format
 msgid "Folder"
 msgstr "資料夾："
 
 #: core/libs/properties/itempropertiestab.cpp:462
-#, fuzzy, kde-format
-#| msgctxt "@label: item properties"
-#| msgid "Symlink: "
+#, kde-format
 msgid "Symlink"
 msgstr "符號連結："
 
@@ -39790,15 +39376,12 @@ msgid "Modified Date"
 msgstr "已變更"
 
 #: core/libs/properties/itempropertiestab.cpp:465
-#, fuzzy, kde-format
-#| msgctxt "Owner of the file"
-#| msgid "Owner"
+#, kde-format
 msgid "Owner"
 msgstr "擁有者"
 
 #: core/libs/properties/itempropertiestab.cpp:466
-#, fuzzy, kde-format
-#| msgid "Permissions: "
+#, kde-format
 msgid "Permissions"
 msgstr "權限："
 
@@ -39815,8 +39398,7 @@ msgid "Ratio"
 msgstr "有理數"
 
 #: core/libs/properties/itempropertiestab.cpp:471
-#, fuzzy, kde-format
-#| msgid "Bit depth"
+#, kde-format
 msgid "Bit Depth"
 msgstr "位元深度"
 
@@ -39851,22 +39433,17 @@ msgid "Grouped"
 msgstr "群組"
 
 #: core/libs/properties/itempropertiestab.cpp:478
-#, fuzzy, kde-format
-#| msgctxt "camera make"
-#| msgid "Make:"
+#, kde-format
 msgid "Make"
 msgstr "製造商："
 
 #: core/libs/properties/itempropertiestab.cpp:479
-#, fuzzy, kde-format
-#| msgid "Model"
+#, kde-format
 msgid "Model"
 msgstr "型號"
 
 #: core/libs/properties/itempropertiestab.cpp:480
-#, fuzzy, kde-format
-#| msgctxt "@item: date properties"
-#| msgid "Date & Time"
+#, kde-format
 msgid "Date Time"
 msgstr "日期與時間"
 
@@ -39885,16 +39462,12 @@ msgid "Aperture"
 msgstr "光圈"
 
 #: core/libs/properties/itempropertiestab.cpp:483
-#, fuzzy, kde-format
-#| msgctxt "@info: xslt param"
-#| msgid "Focal Length"
+#, kde-format
 msgid "Focal Length"
 msgstr "焦距"
 
 #: core/libs/properties/itempropertiestab.cpp:484
-#, fuzzy, kde-format
-#| msgctxt "@info: xslt param"
-#| msgid "Exposure Time"
+#, kde-format
 msgid "Exposure Time"
 msgstr "曝光時間"
 
@@ -39906,15 +39479,12 @@ msgid "Sensitivity"
 msgstr "靈敏度"
 
 #: core/libs/properties/itempropertiestab.cpp:486
-#, fuzzy, kde-format
-#| msgid "Exposure mode"
+#, kde-format
 msgid "Exposure Mode"
 msgstr "曝光模式"
 
 #: core/libs/properties/itempropertiestab.cpp:487
-#, fuzzy, kde-format
-#| msgctxt "@title: tableview"
-#| msgid "Flash"
+#, kde-format
 msgid "Flash"
 msgstr "閃光燈"
 
@@ -39961,16 +39531,12 @@ msgid "Video Audio Codec"
 msgstr "音訊編碼器"
 
 #: core/libs/properties/itempropertiestab.cpp:498
-#, fuzzy, kde-format
-#| msgctxt "@title: tableview"
-#| msgid "Caption"
+#, kde-format
 msgid "Caption"
 msgstr "簡短說明"
 
 #: core/libs/properties/itempropertiestab.cpp:499
-#, fuzzy, kde-format
-#| msgctxt "@title: tableview"
-#| msgid "Title"
+#, kde-format
 msgid "Title"
 msgstr "標題"
 
@@ -39989,16 +39555,12 @@ msgid "Rights"
 msgstr "所有權"
 
 #: core/libs/properties/itempropertiestab.cpp:504
-#, fuzzy, kde-format
-#| msgctxt "@title: pick tree"
-#| msgid "Pick"
+#, kde-format
 msgid "Pick"
 msgstr "挑選"
 
 #: core/libs/properties/itempropertiestab.cpp:505
-#, fuzzy, kde-format
-#| msgctxt "@item: color tree"
-#| msgid "Color"
+#, kde-format
 msgid "Color"
 msgstr "顏色"
 
@@ -40067,9 +39629,7 @@ msgid "<b>All Item Properties</b>"
 msgstr "相簿屬性"
 
 #: core/libs/properties/itemsgroupedtoolbar.cpp:45
-#, fuzzy, kde-format
-#| msgctxt "@action:inmenu"
-#| msgid "Remove From Group"
+#, kde-format
 msgid "Remove from Group"
 msgstr "從群組移除"
 
@@ -41079,15 +40639,13 @@ msgid ""
 msgstr ""
 
 #: core/libs/tags/autoassignment/autotagsscanwidget.cpp:107
-#, fuzzy, kde-format
-#| msgid "Scan Mode: "
+#, kde-format
 msgctxt "@label with a short translated text about autotags scanning mode"
 msgid "Scan Mode:"
 msgstr "掃描型號："
 
 #: core/libs/tags/autoassignment/autotagsscanwidget.cpp:110
-#, fuzzy, kde-format
-#| msgid "All"
+#, kde-format
 msgctxt "@item: all items to scan with autotags"
 msgid "All"
 msgstr "全部"
@@ -41123,9 +40681,7 @@ msgid "Replace Existing"
 msgstr "更新"
 
 #: core/libs/tags/autoassignment/autotagsscanwidget.cpp:121
-#, fuzzy, kde-format
-#| msgctxt "Content type"
-#| msgid "Update"
+#, kde-format
 msgctxt "@item: update the autotags entries in database"
 msgid "Update"
 msgstr "更新"
@@ -41140,9 +40696,7 @@ msgid ""
 msgstr ""
 
 #: core/libs/tags/autoassignment/autotagsscanwidget.cpp:127
-#, fuzzy, kde-format
-#| msgctxt "camera model"
-#| msgid "Model:"
+#, kde-format
 msgctxt ""
 "@label with a short translated text about deep learning model used to detect "
 "objects to auto-tag"
@@ -41156,11 +40710,10 @@ msgid "No models available"
 msgstr "沒有可用的工具"
 
 #: core/libs/tags/autoassignment/autotagsscanwidget.cpp:148
-#, fuzzy, kde-format
-#| msgid "Accuracy"
+#, kde-format
 msgctxt "@label with a short translated text"
 msgid "Accuracy:"
-msgstr "精準度"
+msgstr "精準度："
 
 #: core/libs/tags/autoassignment/autotagsscanwidget.cpp:153
 #, fuzzy, kde-format
@@ -41192,9 +40745,7 @@ msgstr ""
 "行臉孔偵測，或是只要在單一核心上在背景工作。"
 
 #: core/libs/tags/autoassignment/autotagsscanwidget.cpp:183
-#, fuzzy, kde-format
-#| msgctxt "@label"
-#| msgid "Translate Tags to:"
+#, kde-format
 msgctxt "@label with a short translated text"
 msgid "Translate Tags to:"
 msgstr "翻譯標籤成："
@@ -41619,8 +41170,7 @@ msgid "Add Tag"
 msgstr "新增標籤"
 
 #: core/libs/tags/manager/tagsmanager_p.cpp:93
-#, fuzzy, kde-format
-#| msgid "Remove Tag"
+#, kde-format
 msgctxt "@action: button"
 msgid "Remove Tag"
 msgstr "移除標籤"
@@ -42173,8 +41723,7 @@ msgstr ""
 
 #: core/libs/template/templatepanel.cpp:163
 #: core/libs/template/templateviewer.cpp:112
-#, fuzzy, kde-format
-#| msgid "Source:"
+#, kde-format
 msgctxt "@label: template properties"
 msgid "Source:"
 msgstr "來源："
@@ -42308,8 +41857,7 @@ msgstr "<p>這欄位應含有主要作者居住的國家名稱。</p>"
 
 #: core/libs/template/templatepanel.cpp:301
 #: core/libs/template/templateviewer.cpp:152
-#, fuzzy, kde-format
-#| msgid "Address:"
+#, kde-format
 msgctxt "@label: template properties"
 msgid "Address:"
 msgstr "地址："
@@ -43755,15 +43303,13 @@ msgid "Capture"
 msgstr "擷取"
 
 #: core/libs/video/player/mediaplayerview.cpp:323
-#, fuzzy, kde-format
-#| msgid "Rotate Left"
+#, kde-format
 msgctxt "rotate video in counterclockwize"
 msgid "Rotate Left"
 msgstr "向左旋轉"
 
 #: core/libs/video/player/mediaplayerview.cpp:326
-#, fuzzy, kde-format
-#| msgid "Rotate Right"
+#, kde-format
 msgctxt "rotate video in clockwize"
 msgid "Rotate Right"
 msgstr "向右旋轉"
@@ -43775,9 +43321,7 @@ msgid "Change video playback rate"
 msgstr ""
 
 #: core/libs/video/player/mediaplayerview.cpp:335
-#, fuzzy, kde-format
-#| msgctxt "@info: download status"
-#| msgid "Rate:"
+#, kde-format
 msgid "Rate"
 msgstr "速度："
 
@@ -43949,8 +43493,7 @@ msgid "No options available"
 msgstr "沒有可用的選項"
 
 #: core/libs/widgets/fonts/dfontproperties.cpp:215
-#, fuzzy, kde-format
-#| msgid "Here you can choose the font to be used."
+#, kde-format
 msgctxt "@title: font properties"
 msgid "Here you can choose the font to be used."
 msgstr "您可在這裡選擇要使用的字型。"
@@ -44648,9 +44191,7 @@ msgstr[0] ""
 "\"%1\" 張選取的圖片"
 
 #: core/libs/widgets/itemview/itemviewdelegate.cpp:406
-#, fuzzy, kde-format
-#| msgctxt "date of last image modification"
-#| msgid "Mod.: %1"
+#, kde-format
 msgctxt "Date of last image modification, shortened"
 msgid "Mod.: %1"
 msgstr "變更：%1"
@@ -44887,8 +44428,7 @@ msgid "Multi-core Support in Batch Queue Manager and Mentoring"
 msgstr "批次佇列管理員裡多核 CPU 支援；指導者"
 
 #: core/libs/widgets/mainview/daboutdata.cpp:278
-#, fuzzy, kde-format
-#| msgid "UPnP / DLNA Export tool and Mentoring"
+#, kde-format
 msgid "UPnP/DLNA Export tool and Mentoring"
 msgstr "UPnP / DLNA 匯出工具；指導者"
 
@@ -45910,32 +45450,28 @@ msgstr "標籤過濾器選項"
 
 #: core/libs/widgets/metadata/exiftool/exiftoolwidget.cpp:138
 #: core/libs/widgets/metadata/exiv2/metadatawidget.cpp:115
-#, fuzzy, kde-format
-#| msgid "Apply tags filter over metadata."
+#, kde-format
 msgctxt "@info: metadata view"
 msgid "Apply tags filter over metadata."
 msgstr "在中繼資料上套用標籤過濾器。"
 
 #: core/libs/widgets/metadata/exiftool/exiftoolwidget.cpp:143
 #: core/libs/widgets/metadata/exiv2/metadatawidget.cpp:120
-#, fuzzy, kde-format
-#| msgid "No filter"
+#, kde-format
 msgctxt "@action: metadata view"
 msgid "No filter"
 msgstr "沒有過濾器"
 
 #: core/libs/widgets/metadata/exiftool/exiftoolwidget.cpp:146
 #: core/libs/widgets/metadata/exiv2/metadatawidget.cpp:123
-#, fuzzy, kde-format
-#| msgid "Photograph"
+#, kde-format
 msgctxt "@action: metadata view"
 msgid "Photograph"
 msgstr "相片"
 
 #: core/libs/widgets/metadata/exiftool/exiftoolwidget.cpp:149
 #: core/libs/widgets/metadata/exiv2/metadatawidget.cpp:126
-#, fuzzy, kde-format
-#| msgid "Custom"
+#, kde-format
 msgctxt "@action: metadata view"
 msgid "Custom"
 msgstr "自訂"
@@ -45956,8 +45492,7 @@ msgstr "工具"
 
 #: core/libs/widgets/metadata/exiftool/exiftoolwidget.cpp:170
 #: core/libs/widgets/metadata/exiv2/metadatawidget.cpp:142
-#, fuzzy, kde-format
-#| msgid "Run tool over metadata tags."
+#, kde-format
 msgctxt "@info: metadata view"
 msgid "Run tool over metadata tags."
 msgstr "在中繼資料標籤上執行工具。"
@@ -46008,8 +45543,7 @@ msgid "Save ExifTool Information"
 msgstr "標題資訊"
 
 #: core/libs/widgets/metadata/exiv2/exifwidget.cpp:68
-#, fuzzy, kde-format
-#| msgid "Standard EXIF Tags"
+#, kde-format
 msgid "Standard Exif Tags"
 msgstr "標準 EXIF 標籤"
 
@@ -46049,8 +45583,7 @@ msgid "IPTC binary Files (*.iptc)"
 msgstr "IPTC 二進位檔 (*.iptc)"
 
 #: core/libs/widgets/metadata/exiv2/makernotewidget.cpp:65
-#, fuzzy, kde-format
-#| msgid "MakerNote EXIF Tags"
+#, kde-format
 msgid "MakerNote Exif Tags"
 msgstr "MakerNote EXIF 標籤"
 
@@ -46272,9 +45805,7 @@ msgid "Pick"
 msgstr "挑選"
 
 #: core/libs/widgets/metadata/labels/picklabelwidget_selector.cpp:73
-#, fuzzy, kde-format
-#| msgctxt "@info: pick lablel selector"
-#| msgid "Pick Label: %1"
+#, kde-format
 msgctxt "@info: pick label selector"
 msgid "Pick Label: %1"
 msgstr "挑選旗標：%1"
@@ -46944,8 +46475,6 @@ msgid "English (Tonga)"
 msgstr "英語（東加）"
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:169
-#, fuzzy
-#| msgid "English (Trinidad)"
 msgctxt "@info: country code"
 msgid "English (Trinidad)"
 msgstr "英語 (千里達)"
@@ -47154,8 +46683,6 @@ msgid "Fijian (Fiji)"
 msgstr "斐濟語（斐濟）"
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:209
-#, fuzzy
-#| msgid "Faeroese (Faero Islands)"
 msgctxt "@info: country code"
 msgid "Faeroese (Faero Islands)"
 msgstr "法羅文 (法羅群島)"
@@ -47168,8 +46695,6 @@ msgid "French (Andorra)"
 msgstr "法語 (加拿大)"
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:211
-#, fuzzy
-#| msgid "French (Belgium)"
 msgctxt "@info: country code"
 msgid "French (Belgium)"
 msgstr "法語 (比利時)"
@@ -47196,8 +46721,6 @@ msgid "French (Benin)"
 msgstr "法語 (比利時)"
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:215
-#, fuzzy
-#| msgid "French (Canada)"
 msgctxt "@info: country code"
 msgid "French (Canada)"
 msgstr "法語 (加拿大)"
@@ -47222,8 +46745,6 @@ msgid "French (Congo)"
 msgstr "法語 (摩納哥)"
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:219
-#, fuzzy
-#| msgid "French (Switzerland)"
 msgctxt "@info: country code"
 msgid "French (Switzerland)"
 msgstr "法語 (瑞士)"
@@ -47248,8 +46769,6 @@ msgid "French (Djibouti)"
 msgstr "法語 (比利時)"
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:223
-#, fuzzy
-#| msgid "French (France)"
 msgctxt "@info: country code"
 msgid "French (France)"
 msgstr "法語 (法國)"
@@ -47318,15 +46837,11 @@ msgid "French (Lebanon)"
 msgstr "阿拉伯語 (黎巴嫩)"
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:233
-#, fuzzy
-#| msgid "French (Luxembourg)"
 msgctxt "@info: country code"
 msgid "French (Luxembourg)"
 msgstr "法語 (盧森堡)"
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:234
-#, fuzzy
-#| msgid "French (Monaco)"
 msgctxt "@info: country code"
 msgid "French (Monaco)"
 msgstr "法語 (摩納哥)"
@@ -47430,8 +46945,6 @@ msgid "French (Mayotte)"
 msgstr "法語 (摩納哥)"
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:249
-#, fuzzy
-#| msgid "Frisian (Netherlands)"
 msgctxt "@info: country code"
 msgid "Frisian (Netherlands)"
 msgstr "弗裡斯蘭語 (安地列斯)"
@@ -47444,8 +46957,6 @@ msgid "Irish (United Kingdom)"
 msgstr "英語 (英國)"
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:251
-#, fuzzy
-#| msgid "Irish (Ireland)"
 msgctxt "@info: country code"
 msgid "Irish (Ireland)"
 msgstr "愛爾蘭語 (愛爾蘭)"
@@ -47458,15 +46969,11 @@ msgid "Gaelic (United Kingdom)"
 msgstr "威爾斯語 (英國)"
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:253
-#, fuzzy
-#| msgid "Galician (Galicia)"
 msgctxt "@info: country code"
 msgid "Galician (Galicia)"
 msgstr "加利西亞語 (加利西亞)"
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:254
-#, fuzzy
-#| msgid "Gujarati (India)"
 msgctxt "@info: country code"
 msgid "Gujarati (India)"
 msgstr "古吉拉特語 (印度)"
@@ -47519,8 +47026,6 @@ msgid "Haitian Creole (France)"
 msgstr "海地克里奧文（法國）"
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:264
-#, fuzzy
-#| msgid "Hungarian (Hungary)"
 msgctxt "@info: country code"
 msgid "Hungarian (Hungary)"
 msgstr "匈牙利語 (匈牙利)"
@@ -47555,8 +47060,6 @@ msgid "Sichuan Yi (People's Republic of China)"
 msgstr ""
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:270
-#, fuzzy
-#| msgid "Icelandic (Iceland)"
 msgctxt "@info: country code"
 msgid "Icelandic (Iceland)"
 msgstr "冰島語 (冰島)"
@@ -47612,15 +47115,11 @@ msgid "Georgian (Georgia)"
 msgstr "喬治亞語（喬治亞）"
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:281
-#, fuzzy
-#| msgid "Kazakh (Kazakhstan)"
 msgctxt "@info: country code"
 msgid "Kazakh (Kazakhstan)"
 msgstr "哈薩克語 (哈薩克)"
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:282
-#, fuzzy
-#| msgid "Greenlandic (Greenland)"
 msgctxt "@info: country code"
 msgid "Greenlandic (Greenland)"
 msgstr "格陵蘭語 (格陵蘭)"
@@ -47646,8 +47145,6 @@ msgid "Korean (North Korea)"
 msgstr "韓文（北韓）"
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:287
-#, fuzzy
-#| msgid "Kyrgyz (Kyrgyzstan)"
 msgctxt "@info: country code"
 msgid "Kyrgyz (Kyrgyzstan)"
 msgstr "吉爾吉斯語 (吉爾吉斯)"
@@ -47672,8 +47169,6 @@ msgid "Latin (Italy)"
 msgstr "義大利語 (義大利)"
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:291
-#, fuzzy
-#| msgid "Luxembourgish (Luxembourg)"
 msgctxt "@info: country code"
 msgid "Luxembourgish (Luxembourg)"
 msgstr "盧森堡語 (盧森堡)"
@@ -47691,22 +47186,16 @@ msgid "Lingala (Congo)"
 msgstr "蒙古語 (蒙古)"
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:294
-#, fuzzy
-#| msgid "Lao (Lao PDR)"
 msgctxt "@info: country code"
 msgid "Lao (Lao PDR)"
 msgstr "寮國語 (寮國)"
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:295
-#, fuzzy
-#| msgid "Lithuanian (Lithuania)"
 msgctxt "@info: country code"
 msgid "Lithuanian (Lithuania)"
 msgstr "立陶宛語 (立陶宛)"
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:296
-#, fuzzy
-#| msgid "Latvian (Latvia)"
 msgctxt "@info: country code"
 msgid "Latvian (Latvia)"
 msgstr "拉脫維亞語 (拉脫維亞)"
@@ -47729,8 +47218,6 @@ msgid "Maori (New Zealand)"
 msgstr "毛利語（紐西蘭）"
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:300
-#, fuzzy
-#| msgid "Macedonian (Macedonia)"
 msgctxt "@info: country code"
 msgid "Macedonian (Macedonia)"
 msgstr "馬其頓語 (馬其頓)"
@@ -47746,15 +47233,11 @@ msgid "Mongolian (People's Republic of China)"
 msgstr ""
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:303
-#, fuzzy
-#| msgid "Mongolian (Mongolia)"
 msgctxt "@info: country code"
 msgid "Mongolian (Mongolia)"
 msgstr "蒙古語 (蒙古)"
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:304
-#, fuzzy
-#| msgid "Marathi (India)"
 msgctxt "@info: country code"
 msgid "Marathi (India)"
 msgstr "馬拉塔語 (印度)"
@@ -47782,8 +47265,6 @@ msgid "Malay (Singapore)"
 msgstr "馬來語（新加坡）"
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:309
-#, fuzzy
-#| msgid "Maltese (Malta)"
 msgctxt "@info: country code"
 msgid "Maltese (Malta)"
 msgstr "馬爾他語 (馬爾他)"
@@ -47794,15 +47275,11 @@ msgid "Burmese (Myanmar)"
 msgstr "緬甸語（緬甸）"
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:311
-#, fuzzy
-#| msgid "Norwegian Bokmål (Norway)"
 msgctxt "@info: country code"
 msgid "Norwegian Bokmål (Norway)"
 msgstr "標準挪威語 (挪威)"
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:312
-#, fuzzy
-#| msgid "Nepali (Nepal)"
 msgctxt "@info: country code"
 msgid "Nepali (Nepal)"
 msgstr "尼泊爾語 (尼泊爾)"
@@ -47822,15 +47299,11 @@ msgid "Dutch (Aruba)"
 msgstr "荷蘭語 (比利時)"
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:315
-#, fuzzy
-#| msgid "Dutch (Belgium)"
 msgctxt "@info: country code"
 msgid "Dutch (Belgium)"
 msgstr "荷蘭語 (比利時)"
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:316
-#, fuzzy
-#| msgid "Dutch (Netherlands)"
 msgctxt "@info: country code"
 msgid "Dutch (Netherlands)"
 msgstr "荷蘭語 (安地列斯)"
@@ -47850,15 +47323,11 @@ msgid "Norwegian (Norway)"
 msgstr "標準挪威語 (挪威)"
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:319
-#, fuzzy
-#| msgid "Norwegian Nynorsk (Norway)"
 msgctxt "@info: country code"
 msgid "Norwegian Nynorsk (Norway)"
 msgstr "新挪威語 (挪威)"
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:320
-#, fuzzy
-#| msgid "Sesotho sa Leboa (South Africa)"
 msgctxt "@info: country code"
 msgid "Sesotho sa Leboa (South Africa)"
 msgstr "南梭蘇語 (南非)"
@@ -47871,8 +47340,6 @@ msgid "Chewa (Zambia)"
 msgstr "英語 (牙買加)"
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:322
-#, fuzzy
-#| msgid "Occitan (France)"
 msgctxt "@info: country code"
 msgid "Occitan (France)"
 msgstr "奧西坦語 (法國)"
@@ -47893,15 +47360,11 @@ msgid "Papiamento (Aruba-Dutch Caribbean)"
 msgstr ""
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:326
-#, fuzzy
-#| msgid "Polish (Poland)"
 msgctxt "@info: country code"
 msgid "Polish (Poland)"
 msgstr "波蘭語 (波蘭)"
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:327
-#, fuzzy
-#| msgid "Pashto (Afghanistan)"
 msgctxt "@info: country code"
 msgid "Pashto (Afghanistan)"
 msgstr "帕什圖語 (阿富汗)"
@@ -47951,8 +47414,6 @@ msgid "Otomi Querétaro (Mexico)"
 msgstr ""
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:336
-#, fuzzy
-#| msgid "Romansh (Switzerland)"
 msgctxt "@info: country code"
 msgid "Romansh (Switzerland)"
 msgstr "羅曼斯方言 (瑞士)"
@@ -47968,8 +47429,6 @@ msgid "Russian (Russia)"
 msgstr "俄語（俄羅斯）"
 
 #: core/libs/widgets/metadata/utils/altlangstredit_p.cpp:339
-#, fuzzy
-#| msgid "Kinyarwanda (Rwanda)"
 msgctxt "@info: country code"
 msgid "Kinyarwanda (Rwanda)"
 msgstr "盧安達語 (盧安達)"
@@ -49788,8 +49247,7 @@ msgid "Unknown"
 msgstr "不明"
 
 #: core/libs/widgets/metadata/utils/subjectwidget.cpp:119
-#, fuzzy, kde-format
-#| msgid "Use structured definition of the subject matter:"
+#, kde-format
 msgctxt "@title: subject widget"
 msgid "Use structured definition of the subject matter:"
 msgstr "使用主題內容的結構化定義："
@@ -49843,11 +49301,7 @@ msgid "Set here the Subject Detail Name"
 msgstr ""
 
 #: core/libs/widgets/metadata/utils/subjectwidget.cpp:209
-#, fuzzy, kde-format
-#| msgctxt ""
-#| "Information Provider Reference: A name, registered with the IPTC/NAA, "
-#| "identifying the provider that guarantees the uniqueness of the UNO"
-#| msgid "I.P.R:"
+#, kde-format
 msgctxt ""
 "@label: Information Provider Reference: A name, registered with the IPTC/"
 "NAA, identifying the provider that guarantees the uniqueness of the UNO"
@@ -51716,15 +51170,13 @@ msgid "Rotate actions"
 msgstr "旋轉動作"
 
 #: core/showfoto/setup/showfotosetupmetadata.cpp:91
-#, fuzzy, kde-format
-#| msgid "Show images/thumbnails &rotated according to orientation tag."
+#, kde-format
 msgctxt "@option:check"
 msgid "Show images/thumbnails &rotated according to orientation tag."
 msgstr "顯示根據方向標示旋轉過的影像/縮圖(&R)。"
 
 #: core/showfoto/setup/showfotosetupmetadata.cpp:93
-#, fuzzy, kde-format
-#| msgid "Set orientation tag to normal after rotate/flip."
+#, kde-format
 msgctxt "@option:check"
 msgid "Set orientation tag to normal after rotate/flip."
 msgstr "旋轉/翻轉後將方向標籤設定為普通。"
@@ -53033,9 +52485,7 @@ msgid "First Letter of Each Word Uppercase"
 msgstr "每句首單字的第一個字母大寫"
 
 #: core/utilities/advancedrename/parser/modifiers/dateformatmodifier.cpp:34
-#, fuzzy, kde-format
-#| msgctxt "@label:listbox"
-#| msgid "Date format:"
+#, kde-format
 msgid "Date Format"
 msgstr "日期格式："
 
@@ -53888,9 +53338,7 @@ msgid "Removing face"
 msgstr "移除臉孔標籤？"
 
 #: core/utilities/facemanagement/pipelines/edit/facepipelineedit.cpp:179
-#, fuzzy, kde-format
-#| msgctxt "@action: setup"
-#| msgid "Remove all Faces"
+#, kde-format
 msgid "Remove all faces"
 msgstr "移除所有臉孔"
 
@@ -54347,9 +53795,7 @@ msgid "This shows all found duplicate items."
 msgstr "這個顯示全部已找到的重複項目。"
 
 #: core/utilities/fuzzysearch/findduplicatesview.cpp:119
-#, fuzzy, kde-format
-#| msgctxt "@group"
-#| msgid "Reference Image Selection Method"
+#, kde-format
 msgctxt "@info"
 msgid "Reference Image Selection Method"
 msgstr "參照影像選取方式"
@@ -54403,9 +53849,7 @@ msgid "Reference Album:"
 msgstr "參考："
 
 #: core/utilities/fuzzysearch/findduplicatesview.cpp:156
-#, fuzzy, kde-format
-#| msgctxt "@label"
-#| msgid "Reference"
+#, kde-format
 msgctxt "@title:tab"
 msgid "Reference"
 msgstr "參照"
@@ -54489,9 +53933,7 @@ msgid "Reference Album only"
 msgstr "參考："
 
 #: core/utilities/fuzzysearch/findduplicatesview.cpp:238
-#, fuzzy, kde-format
-#| msgctxt "@label:listbox similarity restriction"
-#| msgid "Exclude reference album"
+#, kde-format
 msgctxt "@label:listbox similarity restriction"
 msgid "Exclude reference Album"
 msgstr "排除參照相簿"
@@ -54557,8 +53999,7 @@ msgid "Image"
 msgstr "影像"
 
 #: core/utilities/fuzzysearch/fuzzysearchview.cpp:53
-#, fuzzy, kde-format
-#| msgid "Sketch"
+#, kde-format
 msgctxt "Sketch Search Tab"
 msgid "Sketch"
 msgstr "速寫"
@@ -54825,8 +54266,7 @@ msgid "m"
 msgstr ""
 
 #: core/utilities/geolocation/engine/core/MarbleLocale.cpp:163
-#, fuzzy, kde-format
-#| msgid "mm"
+#, kde-format
 msgctxt "means millimeters"
 msgid "mm"
 msgstr "毫米"
@@ -55582,8 +55022,7 @@ msgstr ""
 
 #: core/utilities/geolocation/engine/geodata/data/GeoDataPlacemark.cpp:813
 #: core/utilities/geolocation/engine/geodata/data/GeoDataPlacemark.cpp:1437
-#, fuzzy, kde-format
-#| msgid "Wall"
+#, kde-format
 msgid "Wall"
 msgstr "牆壁"
 
@@ -56969,8 +56408,7 @@ msgstr "圓形擴大"
 #. i18n: crosshairs german style
 #. i18n: ectx: property (text), item, widget (QListWidget, m_themeList)
 #: core/utilities/geolocation/engine/plugins/render/crosshairs/CrosshairsConfigWidget.ui:79
-#, fuzzy, kde-format
-#| msgid "German"
+#, kde-format
 msgid "German"
 msgstr "德語"
 
@@ -57000,8 +56438,7 @@ msgstr "座標"
 #. i18n: ectx: property (title), widget (QGroupBox, groupBox)
 #: core/utilities/geolocation/engine/plugins/render/graticule/GraticuleConfigWidget.ui:20
 #: core/utilities/geolocation/engine/plugins/render/overviewmap/OverviewMapConfigWidget.ui:194
-#, fuzzy, kde-format
-#| msgid "Colors"
+#, kde-format
 msgid "C&olors"
 msgstr "顏色"
 
@@ -58727,8 +58164,7 @@ msgid "Correlating images -"
 msgstr "建立影像關聯中 - %p%"
 
 #: core/utilities/geolocation/geoiface/correlator/gpscorrelatorwidget.cpp:500
-#, fuzzy, kde-format
-#| msgid "Correlation failed"
+#, kde-format
 msgctxt "@title:window"
 msgid "Correlation Failed"
 msgstr "建立關聯失敗"
@@ -58744,8 +58180,7 @@ msgid ""
 msgstr "無法建立任何影像之相互關聯 - 請確定時區與間隔設定正確。"
 
 #: core/utilities/geolocation/geoiface/correlator/gpscorrelatorwidget.cpp:506
-#, fuzzy, kde-format
-#| msgid "Correlation succeeded"
+#, kde-format
 msgctxt "@title:window"
 msgid "Correlation Succeeded"
 msgstr "建立關聯成功"
@@ -58759,8 +58194,7 @@ msgstr "所有影像之關聯已建立。您現在可以在地圖上查看它們
 #. i18np.
 #. See bug #376438 for details.
 #: core/utilities/geolocation/geoiface/correlator/gpscorrelatorwidget.cpp:515
-#, fuzzy, kde-format
-#| msgid "Correlation finished"
+#, kde-format
 msgctxt "@title:window"
 msgid "Correlation Finished"
 msgstr "建立關聯已完成"
@@ -58799,8 +58233,7 @@ msgid "Set color..."
 msgstr "字型顏色："
 
 #: core/utilities/geolocation/geoiface/correlator/gpscorrelatorwidget.cpp:663
-#, fuzzy, kde-format
-#| msgid "Track Color:"
+#, kde-format
 msgid "Track Color"
 msgstr "軌跡顏色："
 
@@ -59271,8 +58704,7 @@ msgid ""
 msgstr "1 張影像已經做了反向地理定位。您要保留這些已經取得的標籤嗎？"
 
 #: core/utilities/geolocation/geoiface/reversegeocoding/rgwidget.cpp:959
-#, fuzzy, kde-format
-#| msgid "Abort reverse geocoding?"
+#, kde-format
 msgctxt "@title:window"
 msgid "Abort reverse geocoding?"
 msgstr "要中止反向地理定位嗎？"
@@ -61061,8 +60493,7 @@ msgid "About Driver"
 msgstr "關於驅動程式"
 
 #: core/utilities/import/dialogs/cameramessagebox.cpp:132
-#, fuzzy, kde-format
-#| msgid "Thumb"
+#, kde-format
 msgctxt "@title"
 msgid "Thumb"
 msgstr "縮圖"
@@ -61331,9 +60762,7 @@ msgid "By Size"
 msgstr "依大小"
 
 #: core/utilities/import/main/importui_actions.cpp:241
-#, fuzzy, kde-format
-#| msgctxt "@action: setup"
-#| msgid "By Format"
+#, kde-format
 msgctxt "@item:inmenu Sort by"
 msgid "By Format"
 msgstr "依格式"
@@ -61668,8 +61097,7 @@ msgid "Auto-creation of Albums"
 msgstr "相簿的自動建立"
 
 #: core/utilities/import/main/importui_setup.cpp:69
-#, fuzzy, kde-format
-#| msgid "On the Fly Operations (JPEG only)"
+#, kde-format
 msgctxt "@item"
 msgid "On the Fly Operations (JPEG only)"
 msgstr "即時操作 (只有 JPEG)"
@@ -61681,8 +61109,7 @@ msgid "DNG Convert Options"
 msgstr "DNG 轉換選項"
 
 #: core/utilities/import/main/importui_setup.cpp:85
-#, fuzzy, kde-format
-#| msgid "Scripting"
+#, kde-format
 msgctxt "@item"
 msgid "Scripting"
 msgstr "文稿"
@@ -61885,8 +61312,7 @@ msgid ""
 msgstr "如果您想要用相機所提供的 Exif 資訊自動旋轉或翻轉影像，請啟用這個選項。"
 
 #: core/utilities/import/widgets/advancedsettings.cpp:134
-#, fuzzy, kde-format
-#| msgid "Select here which metadata template you want to apply to images."
+#, kde-format
 msgctxt "@info"
 msgid "Select here which metadata template you want to apply to images."
 msgstr "在這裡選擇您要套用到影像的中繼資料範本。"
@@ -62028,15 +61454,13 @@ msgid "Custom"
 msgstr "自訂"
 
 #: core/utilities/import/widgets/albumcustomizer.cpp:112
-#, fuzzy, kde-format
-#| msgid "Show a list of all available options"
+#, kde-format
 msgctxt "@info"
 msgid "Show a list of all available options"
 msgstr "顯示全部可用選項的清單"
 
 #: core/utilities/import/widgets/albumcustomizer.cpp:125
-#, fuzzy, kde-format
-#| msgid "Set how digiKam creates albums automatically when downloading."
+#, kde-format
 msgctxt "@info"
 msgid "Set how digiKam creates albums automatically when downloading."
 msgstr "設定下載時 digiKam 自動建立相簿的方式。"
@@ -62098,9 +61522,7 @@ msgid ""
 msgstr "用您自訂的格式顯示 1968-12-26 轉換後的結果。"
 
 #: core/utilities/import/widgets/albumcustomizer.cpp:248
-#, fuzzy, kde-format
-#| msgctxt "Example of custom date format for album naming"
-#| msgid "Ex.: %1"
+#, kde-format
 msgctxt "@info Example of custom date format for album naming"
 msgid "Ex.: %1"
 msgstr "例：%1"
@@ -62726,9 +62148,7 @@ msgid "Sync Metadata and Database"
 msgstr "將資料庫與中繼資料同步"
 
 #: core/utilities/maintenance/main/maintenancedlg.cpp:354
-#, fuzzy, kde-format
-#| msgctxt "@title: dialog"
-#| msgid "Warning"
+#, kde-format
 msgctxt "@title: window reset face database"
 msgid "Warning"
 msgstr "警告"
@@ -63051,9 +62471,7 @@ msgid "Image Quality: %1\n"
 msgstr "依影像品質排序"
 
 #: core/utilities/maintenance/tools/imgqsort/imagequalitysorter.cpp:229
-#, fuzzy, kde-format
-#| msgctxt "@info: pick lablel selector"
-#| msgid "Pick Label: %1"
+#, kde-format
 msgid "Pick Label: %1"
 msgstr "挑選旗標：%1"
 
@@ -63516,8 +62934,7 @@ msgid "This is the list of batch tools assigned."
 msgstr "這是被指定的批次工具清單。"
 
 #: core/utilities/queuemanager/views/queuelist.cpp:304
-#, fuzzy, kde-format
-#| msgid "This is the list of images to batch process."
+#, kde-format
 msgctxt "@info"
 msgid "This is the list of images to batch process."
 msgstr "這是要批次處理的影像清單。"
@@ -63663,15 +63080,13 @@ msgid "Enhance"
 msgstr "增強"
 
 #: core/utilities/queuemanager/views/toolslistview.cpp:67
-#, fuzzy, kde-format
-#| msgid "Transform"
+#, kde-format
 msgctxt "@title: transform tools category"
 msgid "Transform"
 msgstr "變形"
 
 #: core/utilities/queuemanager/views/toolslistview.cpp:74
-#, fuzzy, kde-format
-#| msgid "Decorate"
+#, kde-format
 msgctxt "@title: decorate tools category"
 msgid "Decorate"
 msgstr "裝飾"
@@ -63695,15 +63110,13 @@ msgid "Metadata"
 msgstr "中繼資料"
 
 #: core/utilities/queuemanager/views/toolslistview.cpp:102
-#, fuzzy, kde-format
-#| msgid "Custom Tools"
+#, kde-format
 msgctxt "@title: custom tools category"
 msgid "Custom Tools"
 msgstr "自訂工具"
 
 #: core/utilities/queuemanager/views/toolslistview.cpp:379
-#, fuzzy, kde-format
-#| msgid "Assign tools"
+#, kde-format
 msgctxt "@action"
 msgid "Assign tools"
 msgstr "指定工具"
@@ -63739,15 +63152,13 @@ msgid "History"
 msgstr "歷史"
 
 #: core/utilities/queuemanager/views/workflowdlg.cpp:61
-#, fuzzy, kde-format
-#| msgid "New Workflow"
+#, kde-format
 msgctxt "@title:window"
 msgid "New Workflow"
 msgstr "新工作流"
 
 #: core/utilities/queuemanager/views/workflowdlg.cpp:61
-#, fuzzy, kde-format
-#| msgid "Edit Workflow"
+#, kde-format
 msgctxt "@title:window"
 msgid "Edit Workflow"
 msgstr "編輯工作流"
@@ -63814,8 +63225,7 @@ msgid ""
 msgstr "有些工作流無法從您的設定檔載入，因為工具版本不相容。"
 
 #: core/utilities/queuemanager/views/workflowlist.cpp:272
-#, fuzzy, kde-format
-#| msgid "Assign Workflow to current queue"
+#, kde-format
 msgctxt "@action"
 msgid "Assign Workflow to current queue"
 msgstr "指定工作流到目前佇列"
@@ -63892,8 +63302,7 @@ msgid "Any"
 msgstr "任何"
 
 #: core/utilities/searchwindow/fields/searchfields_choice.cpp:92
-#, fuzzy, kde-format
-#| msgid "Any of: %1"
+#, kde-format
 msgctxt "@label: search field choice combo-box description"
 msgid "Any of: %1"
 msgstr "任何：%1"
@@ -64220,16 +63629,13 @@ msgid "Return items without a camera ..."
 msgstr "回傳沒有臉孔區域的項目"
 
 #: core/utilities/searchwindow/fields/searchfields_createfield.cpp:452
-#, fuzzy, kde-format
-#| msgctxt "camera make"
-#| msgid "Make:"
+#, kde-format
 msgctxt "Camera"
 msgid "Make"
 msgstr "製造商："
 
 #: core/utilities/searchwindow/fields/searchfields_createfield.cpp:453
-#, fuzzy, kde-format
-#| msgid "Model"
+#, kde-format
 msgctxt "Camera"
 msgid "Model"
 msgstr "型號"
@@ -64476,8 +63882,7 @@ msgid "Return items without selected place information ..."
 msgstr "回傳沒有臉孔區域的項目"
 
 #: core/utilities/searchwindow/fields/searchfields_createfield.cpp:798
-#, fuzzy, kde-format
-#| msgid "State/Province:"
+#, kde-format
 msgid "State/Province"
 msgstr "州/省："
 
@@ -64795,23 +64200,17 @@ msgid "Portrait orientation"
 msgstr "縱向"
 
 #: core/utilities/searchwindow/fields/searchfields_recentmodified.cpp:47
-#, fuzzy, kde-format
-#| msgctxt "time"
-#| msgid "seconds"
+#, kde-format
 msgid "seconds"
 msgstr "秒"
 
 #: core/utilities/searchwindow/fields/searchfields_recentmodified.cpp:48
-#, fuzzy, kde-format
-#| msgctxt "time"
-#| msgid "minutes"
+#, kde-format
 msgid "minutes"
 msgstr "分鐘"
 
 #: core/utilities/searchwindow/fields/searchfields_recentmodified.cpp:49
-#, fuzzy, kde-format
-#| msgctxt "time"
-#| msgid "hours"
+#, kde-format
 msgid "hours"
 msgstr "小時"
 
@@ -64872,8 +64271,7 @@ msgid "File, Album, Tags"
 msgstr "檔案、相簿、標籤"
 
 #: core/utilities/searchwindow/group/searchgroup_setup.cpp:77
-#, fuzzy, kde-format
-#| msgid "Item Properties"
+#, kde-format
 msgid "Item Properties"
 msgstr "項目屬性"
 
@@ -65541,8 +64939,7 @@ msgid "Icon View font:"
 msgstr "圖示檢視字型："
 
 #: core/utilities/setup/album/setupalbumview_iconview.cpp:102
-#, fuzzy, kde-format
-#| msgid "Select here the font used to display text in Icon Views."
+#, kde-format
 msgid "Select here the font used to display text in icon views."
 msgstr "在這裡選擇圖示檢視中顯示文字的字型。"
 
@@ -65682,9 +65079,7 @@ msgid "Small"
 msgstr "影像標籤"
 
 #: core/utilities/setup/album/setupalbumview_preview.cpp:71
-#, fuzzy, kde-format
-#| msgctxt "embedded preview type in dng file"
-#| msgid "Medium"
+#, kde-format
 msgctxt "@item Magnifier tool size"
 msgid "Medium"
 msgstr "中"
@@ -66100,8 +65495,7 @@ msgid ""
 msgstr "<p>如果您的相機使用 USB 傳輸線連接您的電腦，請選擇這個選項。</p>"
 
 #: core/utilities/setup/camera/cameraselection.cpp:152
-#, fuzzy, kde-format
-#| msgid "Serial"
+#, kde-format
 msgctxt "@item: serail port based camera"
 msgid "Serial"
 msgstr "串列"
@@ -66368,8 +65762,7 @@ msgid "Ignored file extensions:"
 msgstr "忽略副檔名："
 
 #: core/utilities/setup/camera/setupcamera.cpp:406
-#, fuzzy, kde-format
-#| msgid "Defaults"
+#, kde-format
 msgid "&Defaults"
 msgstr "預設值"
 
@@ -66669,8 +66062,7 @@ msgstr "下列路徑已不能加入收藏："
 
 #: core/utilities/setup/collections/setupcollectionview.cpp:659
 #: core/utilities/setup/collections/setupcollectionview.cpp:1507
-#, fuzzy, kde-format
-#| msgid "Choose the folder containing your collection"
+#, kde-format
 msgctxt "@title:window"
 msgid "Choose the Folder Containing your Collection"
 msgstr "選擇含有您的收藏的資料夾"
@@ -66798,8 +66190,7 @@ msgid "You have previously added a collection that contains the path \"%1\"."
 msgstr "您先前已經加入一個含有路徑 \"%1\" 的收藏了。"
 
 #: core/utilities/setup/collections/setupcollectionview.cpp:1595
-#, fuzzy, kde-format
-#| msgid "Problem Adding Collection"
+#, kde-format
 msgctxt "@title:window"
 msgid "Problem Adding Collection"
 msgstr "加入收藏發生問題"
@@ -66812,8 +66203,7 @@ msgid "Problem updating Collection"
 msgstr "加入收藏發生問題"
 
 #: core/utilities/setup/collections/setupcollectionview.cpp:1617
-#, fuzzy, kde-format
-#| msgid "Adding Collection"
+#, kde-format
 msgctxt "@title:window"
 msgid "Adding Collection"
 msgstr "正在加入收藏"
@@ -66897,8 +66287,7 @@ msgid "Use Aesthetic Detection feature"
 msgstr "使用美感偵測功能"
 
 #: core/utilities/setup/downloader/filesdownloader_helpers.cpp:80
-#, fuzzy, kde-format
-#| msgid "Use Auto Tags Assignment feature"
+#, kde-format
 msgid "Use AutoTags Assignment feature"
 msgstr "使用自動標籤指定功能"
 
@@ -68673,15 +68062,13 @@ msgstr ""
 "編輯此欄位。"
 
 #: core/utilities/setup/metadata/setupmetadata_rotation.cpp:107
-#, fuzzy, kde-format
-#| msgid "Show images/thumbnails &rotated according to orientation tag."
+#, kde-format
 msgctxt "@option"
 msgid "Show images/thumbnails &rotated according to orientation tag."
 msgstr "顯示根據方向標示旋轉過的影像/縮圖(&R)。"
 
 #: core/utilities/setup/metadata/setupmetadata_rotation.cpp:109
-#, fuzzy, kde-format
-#| msgid "Set orientation tag to normal after rotate/flip."
+#, kde-format
 msgctxt "@option"
 msgid "Set orientation tag to normal after rotate/flip."
 msgstr "旋轉/翻轉後將方向標籤設定為普通。"
@@ -68836,9 +68223,7 @@ msgid ""
 msgstr ""
 
 #: core/utilities/setup/misc/ocvocldnntestdlg.cpp:104
-#, fuzzy, kde-format
-#| msgctxt "@action: button"
-#| msgid "Start"
+#, kde-format
 msgctxt "@action:button start the AI GPU test"
 msgid "Start"
 msgstr "啟動"
@@ -68881,8 +68266,7 @@ msgid ""
 msgstr ""
 
 #: core/utilities/setup/misc/ocvocldnntestdlg.cpp:218
-#, fuzzy, kde-format
-#| msgid "Close"
+#, kde-format
 msgctxt "@action:button start the AI GPU test"
 msgid "Close"
 msgstr "關閉"
@@ -69408,10 +68792,9 @@ msgid "Test GPU AI compatibility"
 msgstr ""
 
 #: core/utilities/setup/misc/systemsettingswidget.cpp:132
-#, fuzzy, kde-format
-#| msgid "Download required binary data..."
+#, kde-format
 msgid "Download required binary data:"
-msgstr "下載需要的二進制資料..."
+msgstr "下載需要的二進制資料...："
 
 #: core/utilities/setup/misc/systemsettingswidget.cpp:133
 #, fuzzy, kde-format

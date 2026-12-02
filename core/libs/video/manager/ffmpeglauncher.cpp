@@ -51,8 +51,15 @@ void FFmpegLauncher::encodeFrames()
 
     qCDebug(DIGIKAM_GENERAL_LOG) << "Start encoding with FFmpeg";
 
+    const QString ffmpegBin = VidSlideSettings::resolveWorkingFFmpegPath(m_settings->ffmpegPath);
+
+    if (!ffmpegBin.isEmpty() && ffmpegBin != m_settings->ffmpegPath)
+    {
+        m_settings->ffmpegPath = ffmpegBin;
+    }
+
     setWorkingDirectory(m_settings->outputDir);
-    setProgram(m_settings->ffmpegPath);
+    setProgram(ffmpegBin);
     QStringList args;
 
     // Frames input
@@ -68,13 +75,25 @@ void FFmpegLauncher::encodeFrames()
 
     if (!m_settings->audioTrack.isEmpty())
     {
-        args //<< QLatin1String("-stream_loop")
-             //<< QLatin1String("-1")
+        args << QLatin1String("-stream_loop")
+             << QLatin1String("-1")
              << QLatin1String("-i")
-             << QDir::toNativeSeparators(m_settings->audioTrack)  // Audio file to use as soundtrack.
-             << QLatin1String("-c:a")
-             << QLatin1String("copy")                             // Do not re-encode
-             << QLatin1String("-shortest");
+             << QDir::toNativeSeparators(m_settings->audioTrack); // Audio file to use as soundtrack.
+
+        if (m_settings->vFormat == VidSlideSettings::MP4)
+        {
+            args << QLatin1String("-c:a")
+                 << QLatin1String("aac")
+                 << QLatin1String("-b:a")
+                 << QLatin1String("192k");
+        }
+        else
+        {
+            args << QLatin1String("-c:a")
+                 << QLatin1String("copy");
+        }
+
+        args << QLatin1String("-shortest");
     }
 
     // Metadata (not supported by all media containers - work fine with MP4)
@@ -84,25 +103,97 @@ void FFmpegLauncher::encodeFrames()
          << QLatin1String("-metadata")
          << QString::fromLatin1("description=\"Encoded with digiKam VideoSlideShow tool version %1\"").arg(digiKamVersion());
 
-    // Egualize video luminosity.
-    // https://ffmpeg.org/ffmpeg-filters.html#tmidequalizer
+    // Post-cache video synthesis: apply Ken Burns effect, luminosity equalization, and convert
+    // JPEG full-range (yuvj420p) to standard yuv420p so QuickTime and all players open cleanly.
+
+    QStringList vfFilters;
+
+    if (m_settings->vEffect != EffectMngr::None)
+    {
+        const QSize osize = m_settings->videoSize();
+        const int fps     = qMax(1, static_cast<int>(ceil(m_settings->videoFrameRate())));
+        const int segF    = qMax(1, m_settings->imgFrames);
+        const int outW    = qMax(2, osize.width());
+        const int outH    = qMax(2, osize.height());
+
+        vfFilters << QString::fromLatin1("fps=%1").arg(fps);
+
+        QString cropExpr;
+
+        switch (m_settings->vEffect)
+        {
+            case EffectMngr::KenBurnsZoomIn:
+                cropExpr = QString::fromLatin1("crop=w='iw/(1+0.12*mod(n,%1)/%1)':h='ih/(1+0.12*mod(n,%1)/%1)':x='(iw-ow)/2':y='(ih-oh)/2'")
+                               .arg(segF);
+                break;
+
+            case EffectMngr::KenBurnsZoomOut:
+                cropExpr = QString::fromLatin1("crop=w='iw/(1.12-0.12*mod(n,%1)/%1)':h='ih/(1.12-0.12*mod(n,%1)/%1)':x='(iw-ow)/2':y='(ih-oh)/2'")
+                               .arg(segF);
+                break;
+
+            case EffectMngr::KenBurnsPanLR:
+                cropExpr = QString::fromLatin1("crop=w='iw/1.12':h='ih/1.12':x='(iw-ow)*mod(n,%1)/%1':y='(ih-oh)/2'")
+                               .arg(segF);
+                break;
+
+            case EffectMngr::KenBurnsPanRL:
+                cropExpr = QString::fromLatin1("crop=w='iw/1.12':h='ih/1.12':x='(iw-ow)*(1-mod(n,%1)/%1)':y='(ih-oh)/2'")
+                               .arg(segF);
+                break;
+
+            case EffectMngr::KenBurnsPanTB:
+                cropExpr = QString::fromLatin1("crop=w='iw/1.12':h='ih/1.12':x='(iw-ow)/2':y='(ih-oh)*mod(n,%1)/%1'")
+                               .arg(segF);
+                break;
+
+            case EffectMngr::KenBurnsPanBT:
+                cropExpr = QString::fromLatin1("crop=w='iw/1.12':h='ih/1.12':x='(iw-ow)/2':y='(ih-oh)*(1-mod(n,%1)/%1)'")
+                               .arg(segF);
+                break;
+
+            case EffectMngr::Random:
+            default:
+                cropExpr = QString::fromLatin1("crop=w='iw/(1+0.12*abs(sin(n*3.14159/%1)))':h='ih/(1+0.12*abs(sin(n*3.14159/%1)))':x='(iw-ow)*(0.5+0.4*sin(n*0.025))':y='(ih-oh)*(0.5+0.4*cos(n*0.021))'")
+                               .arg(segF);
+                break;
+        }
+
+        vfFilters << cropExpr
+                  << QString::fromLatin1("scale=%1:%2").arg(outW).arg(outH);
+    }
 
     if (m_settings->equalize)
     {
-        args << QLatin1String("-vf")
-             << QString::fromLatin1("tmidequalizer=sigma=%1")
-                                    .arg(m_settings->strength / 10.0);
+        vfFilters << QString::fromLatin1("tmidequalizer=sigma=%1")
+                         .arg(m_settings->strength / 10.0);
     }
+
+    vfFilters << QLatin1String("format=yuv420p");
+
+    args << QLatin1String("-vf")
+         << vfFilters.join(QLatin1Char(','));
 
     // Video encoding
 
-    args << QLatin1String("-b:v")                                 // Video bits-rate/
+    args << QLatin1String("-pix_fmt")
+         << QLatin1String("yuv420p")
+         << QLatin1String("-color_range")
+         << QLatin1String("tv")
+         << QLatin1String("-b:v")                                 // Video bits-rate/
          << QString::number(m_settings->videoBitRate())
          << QLatin1String("-r")                                   // Video frames-rate.
          << QString::number(ceil(m_settings->videoFrameRate()))
          << QLatin1String("-vcodec")                              // Video codec.
-         << m_settings->videoCodec()
-         << QLatin1String("-y")                                   // Overwrite target.
+         << m_settings->videoCodec();
+
+    if (m_settings->vFormat == VidSlideSettings::MP4)
+    {
+        args << QLatin1String("-movflags")
+             << QLatin1String("+faststart");
+    }
+
+    args << QLatin1String("-y")                                   // Overwrite target.
          << QDir::toNativeSeparators(m_settings->outputFile);     // Target video stream.
 
     setArguments(args);
@@ -114,7 +205,7 @@ QMap<QString, QString> FFmpegLauncher::supportedCodecs()
     qCDebug(DIGIKAM_GENERAL_LOG) << "Get FFmpeg supported codecs";
 
     setConsoleTraces(false);
-    setProgram(m_settings->ffmpegPath);
+    setProgram(VidSlideSettings::resolveWorkingFFmpegPath(m_settings->ffmpegPath));
     setArguments(QStringList() << QLatin1String("-v")
                                << QLatin1String("quiet")
                                << QLatin1String("-codecs"));
@@ -161,7 +252,7 @@ QMap<QString, QString> FFmpegLauncher::supportedFormats()
     qCDebug(DIGIKAM_GENERAL_LOG) << "Get FFmpeg supported formats";
 
     setConsoleTraces(false);
-    setProgram(m_settings->ffmpegPath);
+    setProgram(VidSlideSettings::resolveWorkingFFmpegPath(m_settings->ffmpegPath));
     setArguments(QStringList() << QLatin1String("-v")
                                << QLatin1String("quiet")
                                << QLatin1String("-formats"));
@@ -213,7 +304,7 @@ QTime FFmpegLauncher::soundTrackLength(const QString& audioPath)
     qCDebug(DIGIKAM_GENERAL_LOG) << "Get soundtrack length with FFmpeg";
 
     setConsoleTraces(false);
-    setProgram(m_settings->ffmpegPath);
+    setProgram(VidSlideSettings::resolveWorkingFFmpegPath(m_settings->ffmpegPath));
     setArguments(QStringList() << QLatin1String("-i")
                                << QDir::toNativeSeparators(audioPath));
 

@@ -881,6 +881,45 @@ void CollectionManager::updateLocations()
                     absolutePath = path;
                 }
             }
+
+            // If the collection root is missing (e.g. folder moved to another path or machine)
+            // and the SQLite database resides inside the photo root directory itself,
+            // automatically relocate the AlbumRoot to the database directory.
+
+            if (!available && CoreDbAccess::parameters().isSQLite())
+            {
+                const QString dbDir = QDir::cleanPath(QFileInfo(CoreDbAccess::parameters().databaseNameCore).absolutePath());
+
+                if (!dbDir.isEmpty() && QFileInfo::exists(dbDir) &&
+                    ((newLocations.size() == 1) || (location->label() == QFileInfo(dbDir).fileName())))
+                {
+                    const SolidVolumeInfo dbVol = d->findVolumeForUrl(QUrl::fromLocalFile(dbDir), volumes);
+                    QString newIdentifier;
+                    QString newSpecificPath;
+
+                    if (!dbVol.isNull() && dbVol.isMounted)
+                    {
+                        newIdentifier   = d->volumeIdentifier(dbVol);
+                        newSpecificPath = dbDir.mid(dbVol.path.length() - 1);
+                    }
+                    else
+                    {
+                        newIdentifier   = d->volumeIdentifier(dbDir);
+                        newSpecificPath = QLatin1String("/");
+                    }
+
+                    ChangingDB changing(d);
+                    CoreDbAccess().db()->migrateAlbumRoot(location->id(), newIdentifier);
+                    CoreDbAccess().db()->setAlbumRootPath(location->id(), newSpecificPath);
+                    location->identifier   = newIdentifier;
+                    location->specificPath = newSpecificPath;
+                    absolutePath           = dbDir;
+                    available              = true;
+
+                    qCDebug(DIGIKAM_DATABASE_LOG) << "Auto-relocated portable AlbumRoot" << location->id()
+                                                  << "to database directory:" << dbDir;
+                }
+            }
         }
 
         // set values in location

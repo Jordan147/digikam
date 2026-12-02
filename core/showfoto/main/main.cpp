@@ -144,6 +144,8 @@ MAIN_EXPORT int MAIN_FN(int argc, char** argv)
 
 #endif
 
+    setupLocaleEnvironmentPreApp("showfoto", (argc > 0) ? argv[0] : nullptr);
+
     QApplication app(argc, argv);
 
 #ifdef Q_OS_WIN
@@ -187,6 +189,7 @@ MAIN_EXPORT int MAIN_FN(int argc, char** argv)
     DXmlGuiWindow::setupIconTheme();
 
     KLocalizedString::setApplicationDomain("digikam");
+    setupKdeDomainLocaleDirs();
 
     KAboutData aboutData(QLatin1String("showfoto"),     // component name
                          i18nc("@title", "Showfoto"),   // display name

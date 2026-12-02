@@ -43,6 +43,8 @@ public:
         : QTreeWidgetItem(parent, QStringList()),
           m_metadata     (metadata)
     {
+        const bool isDarkBg = parent && (parent->palette().color(QPalette::Base).lightness() < 128);
+
         switch (type)
         {
             case DHistoryView::StartingEntry:
@@ -60,14 +62,14 @@ public:
             case DHistoryView::WarningEntry:
             {
                 setIcon(0, QIcon::fromTheme(QLatin1String("dialog-warning")));
-                setForeground(2, QBrush(QColor(Qt::darkYellow)));
+                setForeground(2, QBrush(isDarkBg ? QColor(255, 213, 79) : QColor(154, 103, 0)));
                 break;
             }
 
             case DHistoryView::ErrorEntry:
             {
                 setIcon(0, QIcon::fromTheme(QLatin1String("dialog-error")));
-                setForeground(2, QBrush(QColor(Qt::red)));
+                setForeground(2, QBrush(isDarkBg ? QColor(255, 118, 118) : QColor(198, 40, 40)));
                 break;
             }
 
@@ -80,7 +82,7 @@ public:
             case DHistoryView::CancelEntry:
             {
                 setIcon(0, QIcon::fromTheme(QLatin1String("dialog-cancel")));
-                setForeground(2, QBrush(QColor(Qt::darkBlue)));
+                setForeground(2, QBrush(isDarkBg ? QColor(100, 181, 246) : QColor(21, 101, 192)));
                 break;
             }
 

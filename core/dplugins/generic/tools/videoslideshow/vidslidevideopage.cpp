@@ -466,8 +466,25 @@ void VidSlideVideoPage::initializePage()
     d->stdVal->setCurrentIndex(d->settings->vStandard);
     d->effVal->setCurrentIndex(d->settings->vEffect);
     d->transVal->setCurrentIndex(d->settings->transition);
-    d->transPreview->setImagesList(d->settings->inputImages);
-    d->effPreview->setImagesList(d->settings->inputImages);
+
+    QList<QUrl> previewUrls;
+    previewUrls.reserve(2);
+
+    for (const QUrl& url : std::as_const(d->settings->inputImages))
+    {
+        if (!VidSlideSettings::isVideoFile(url.toLocalFile()))
+        {
+            previewUrls.append(url);
+
+            if (previewUrls.size() >= 2)
+            {
+                break;
+            }
+        }
+    }
+
+    d->transPreview->setImagesList(previewUrls);
+    d->effPreview->setImagesList(previewUrls);
 
     d->settings->syncDirectoryMetadata();
 
