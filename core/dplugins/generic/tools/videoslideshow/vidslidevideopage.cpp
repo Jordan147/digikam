@@ -28,6 +28,7 @@
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLineEdit>
+#include <QPushButton>
 #include <QScrollArea>
 #include <QStyle>
 #include <QComboBox>
@@ -79,9 +80,11 @@ public:
     QSpinBox*          videoClipsSpin   = nullptr;
     QDoubleSpinBox*    videoClipSecSpin = nullptr;
     QCheckBox*         autoOrientCheck  = nullptr;
-    QCheckBox*         subdirPrefCheck = nullptr;
-    QTreeWidget*       subdirTree      = nullptr;
-    QLabel*            duration        = nullptr;
+    QCheckBox*         subdirPrefCheck  = nullptr;
+    QTreeWidget*       subdirTree       = nullptr;
+    QPushButton*       selectAllSubBtn  = nullptr;
+    QPushButton*       clearAllSubBtn   = nullptr;
+    QLabel*            duration         = nullptr;
     VidSlideWizard*    wizard       = nullptr;
     VidSlideSettings*  settings     = nullptr;
     TransitionPreview* transPreview = nullptr;
@@ -308,10 +311,19 @@ VidSlideVideoPage::VidSlideVideoPage(QWizard* const dialog, const QString& title
     d->autoOrientCheck         = new QCheckBox(i18n("Automatically upright-orient photos (people, sky, buildings, cars, trees, animals)"), storyGrp);
 
     d->subdirPrefCheck         = new QCheckBox(i18n("Insert chapter preface when switching subdirectories:"), storyGrp);
+    d->selectAllSubBtn         = new QPushButton(i18n("Select All"), storyGrp);
+    d->clearAllSubBtn          = new QPushButton(i18n("Clear All"), storyGrp);
+
+    QHBoxLayout* const subHdrRow = new QHBoxLayout;
+    subHdrRow->addWidget(d->subdirPrefCheck);
+    subHdrRow->addStretch(10);
+    subHdrRow->addWidget(d->selectAllSubBtn);
+    subHdrRow->addWidget(d->clearAllSubBtn);
+
     d->subdirTree              = new QTreeWidget(storyGrp);
     d->subdirTree->setHeaderLabels(QStringList() << i18n("Subdirectory (Check to insert)") << i18n("Preface Title (Double-click to edit)"));
     d->subdirTree->setRootIsDecorated(false);
-    d->subdirTree->setMaximumHeight(130);
+    d->subdirTree->setMaximumHeight(110);
     d->subdirTree->header()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     d->subdirTree->header()->setSectionResizeMode(1, QHeaderView::Stretch);
 
@@ -321,7 +333,7 @@ VidSlideVideoPage::VidSlideVideoPage(QWizard* const dialog, const QString& title
     storyGrid->addWidget(d->prologueEdit,    0, 1, 1, 1);
     storyGrid->addLayout(clipRow,            1, 0, 1, 2);
     storyGrid->addWidget(d->autoOrientCheck, 2, 0, 1, 2);
-    storyGrid->addWidget(d->subdirPrefCheck, 3, 0, 1, 2);
+    storyGrid->addLayout(subHdrRow,          3, 0, 1, 2);
     storyGrid->addWidget(d->subdirTree,      4, 0, 1, 2);
 
     connect(d->prologueCheck, SIGNAL(toggled(bool)),
@@ -342,11 +354,23 @@ VidSlideVideoPage::VidSlideVideoPage(QWizard* const dialog, const QString& title
     connect(d->subdirPrefCheck, SIGNAL(toggled(bool)),
             d->subdirTree, SLOT(setEnabled(bool)));
 
+    connect(d->subdirPrefCheck, SIGNAL(toggled(bool)),
+            d->selectAllSubBtn, SLOT(setEnabled(bool)));
+
+    connect(d->subdirPrefCheck, SIGNAL(toggled(bool)),
+            d->clearAllSubBtn, SLOT(setEnabled(bool)));
+
+    connect(d->selectAllSubBtn, SIGNAL(clicked()),
+            this, SLOT(slotSelectAllSubdirs()));
+
+    connect(d->clearAllSubBtn, SIGNAL(clicked()),
+            this, SLOT(slotClearAllSubdirs()));
+
     // --------------------
 
-    grid->addWidget(effGrp,          5, 0, 1, 2);
-    grid->addWidget(transGrp,        6, 0, 1, 2);
-    grid->addWidget(storyGrp,        7, 0, 1, 2);
+    grid->addWidget(storyGrp,        5, 0, 1, 2);
+    grid->addWidget(effGrp,          6, 0, 1, 2);
+    grid->addWidget(transGrp,        7, 0, 1, 2);
     grid->addWidget(d->duration,     8, 0, 1, 2);
     grid->setRowStretch(9, 10);
 
@@ -476,8 +500,26 @@ void VidSlideVideoPage::initializePage()
     const bool hasSubdirs = !subdirs.isEmpty();
     d->subdirPrefCheck->setEnabled(hasSubdirs);
     d->subdirTree->setEnabled(hasSubdirs && d->settings->enableSubdirPrefaces);
+    d->selectAllSubBtn->setEnabled(hasSubdirs && d->settings->enableSubdirPrefaces);
+    d->clearAllSubBtn->setEnabled(hasSubdirs && d->settings->enableSubdirPrefaces);
 
     slotSlideDuration();
+}
+
+void VidSlideVideoPage::slotSelectAllSubdirs()
+{
+    for (int i = 0; i < d->subdirTree->topLevelItemCount(); ++i)
+    {
+        d->subdirTree->topLevelItem(i)->setCheckState(0, Qt::Checked);
+    }
+}
+
+void VidSlideVideoPage::slotClearAllSubdirs()
+{
+    for (int i = 0; i < d->subdirTree->topLevelItemCount(); ++i)
+    {
+        d->subdirTree->topLevelItem(i)->setCheckState(0, Qt::Unchecked);
+    }
 }
 
 bool VidSlideVideoPage::validatePage()

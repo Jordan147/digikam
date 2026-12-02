@@ -204,6 +204,34 @@ MAIN_EXPORT int MAIN_FN(int argc, char** argv)
     // See bug #461734
     app.setAttribute(Qt::AA_DontShowIconsInMenus, true);
 
+    // Ensure Craft / bundle locale directories are searchable by KI18n on macOS
+    {
+        QStringList dataDirs;
+        const QByteArray curXdg = qgetenv("XDG_DATA_DIRS");
+
+        if (!curXdg.isEmpty())
+        {
+            dataDirs = QString::fromUtf8(curXdg).split(QLatin1Char(':'), Qt::SkipEmptyParts);
+        }
+
+        const QString appDir       = QCoreApplication::applicationDirPath();
+        const QString resShare     = QDir::cleanPath(appDir + QLatin1String("/../Resources"));
+        const QString prefixShare  = QDir::cleanPath(appDir + QLatin1String("/../../../share"));
+
+        for (const QString& candidate : { resShare, prefixShare })
+        {
+            if (QDir(candidate + QLatin1String("/locale")).exists() && !dataDirs.contains(candidate))
+            {
+                dataDirs.prepend(candidate);
+            }
+        }
+
+        if (!dataDirs.isEmpty())
+        {
+            qputenv("XDG_DATA_DIRS", dataDirs.join(QLatin1Char(':')).toUtf8());
+        }
+    }
+
 #endif
 
     // if we have some local breeze icon resource, prefer it

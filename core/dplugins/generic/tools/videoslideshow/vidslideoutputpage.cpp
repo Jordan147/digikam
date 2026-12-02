@@ -88,8 +88,9 @@ public:
     QSpinBox*            strength    = nullptr;
     FrameOsdWidget*      frameOsd      = nullptr;
     DExpanderBox*        expanderBox   = nullptr;
-    QCheckBox*           cacheCheck    = nullptr;
-    QListWidget*         cacheList     = nullptr;
+    QCheckBox*           cacheCheck     = nullptr;
+    QLabel*              cacheInfoLabel = nullptr;
+    QListWidget*         cacheList      = nullptr;
     QPushButton*         keepAllBtn    = nullptr;
     QPushButton*         discardAllBtn = nullptr;
 
@@ -202,7 +203,7 @@ VidSlideOutputPage::VidSlideOutputPage(QWizard* const dialog, const QString& tit
     d->expanderBox->addItem(videoBox,
                             QIcon::fromTheme(QLatin1String("view-media-equalizer")),
                             i18n("Frames Normalization"),
-                            QLatin1String("Normalization"), true);
+                            QLatin1String("Normalization"), false);
 
     // --------------------
 
@@ -255,7 +256,7 @@ VidSlideOutputPage::VidSlideOutputPage(QWizard* const dialog, const QString& tit
     d->expanderBox->addItem(audioBox,
                             QIcon::fromTheme(QLatin1String("audio-mp3")),
                             i18n("Audio Track"),
-                            QLatin1String("Soundtrack"), true);
+                            QLatin1String("Soundtrack"), false);
 
     // --------------------
 
@@ -264,7 +265,7 @@ VidSlideOutputPage::VidSlideOutputPage(QWizard* const dialog, const QString& tit
     d->expanderBox->addItem(d->frameOsd,
                             QIcon::fromTheme(QLatin1String("draw-text")),
                             i18n("On Screen Display"),
-                            QLatin1String("OSD"), true);
+                            QLatin1String("OSD"), false);
 
     // --------------------
 
@@ -302,6 +303,8 @@ VidSlideOutputPage::VidSlideOutputPage(QWizard* const dialog, const QString& tit
     QGridLayout* const cacheGrid = new QGridLayout(cacheBox);
 
     d->cacheCheck                = new QCheckBox(i18n("Preserve transcoded photos and video clips to speed up regeneration"), cacheBox);
+    d->cacheInfoLabel            = new QLabel(cacheBox);
+    d->cacheInfoLabel->setWordWrap(true);
     d->cacheList                 = new QListWidget(cacheBox);
     d->cacheList->setMaximumHeight(130);
     d->keepAllBtn                = new QPushButton(i18n("Keep All"), cacheBox);
@@ -312,9 +315,10 @@ VidSlideOutputPage::VidSlideOutputPage(QWizard* const dialog, const QString& tit
     btnLayout->addWidget(d->discardAllBtn);
     btnLayout->addStretch(10);
 
-    cacheGrid->addWidget(d->cacheCheck, 0, 0, 1, 1);
-    cacheGrid->addWidget(d->cacheList,  1, 0, 1, 1);
-    cacheGrid->addLayout(btnLayout,     2, 0, 1, 1);
+    cacheGrid->addWidget(d->cacheCheck,     0, 0, 1, 1);
+    cacheGrid->addWidget(d->cacheInfoLabel, 1, 0, 1, 1);
+    cacheGrid->addWidget(d->cacheList,      2, 0, 1, 1);
+    cacheGrid->addLayout(btnLayout,         3, 0, 1, 1);
 
     d->expanderBox->addItem(cacheBox,
                             QIcon::fromTheme(QLatin1String("view-refresh")),
@@ -388,10 +392,30 @@ void VidSlideOutputPage::initializePage()
 
         // Disable entry if FFmpeg format is not available.
 
-        VidSlideSettings tmp;
-        tmp.vFormat = (VidSlideSettings::VidFormat)it.key();
+        bool formatSupported = formats.isEmpty();
 
-        if (!formats.contains(tmp.videoFormat()))
+        if (!formatSupported)
+        {
+            switch ((VidSlideSettings::VidFormat)it.key())
+            {
+                case VidSlideSettings::AVI:
+                    formatSupported = formats.contains(QLatin1String("avi"));
+                    break;
+                case VidSlideSettings::MKV:
+                    formatSupported = formats.contains(QLatin1String("matroska")) ||
+                                      formats.contains(QLatin1String("mkv"));
+                    break;
+                case VidSlideSettings::MP4:
+                    formatSupported = formats.contains(QLatin1String("mp4"));
+                    break;
+                case VidSlideSettings::MPG:
+                    formatSupported = formats.contains(QLatin1String("mpeg")) ||
+                                      formats.contains(QLatin1String("mpg"));
+                    break;
+            }
+        }
+
+        if (!formatSupported)
         {
             d->formatVal->setItemData((int)it.key(), false, Qt::UserRole-1);
         }
@@ -494,6 +518,9 @@ void VidSlideOutputPage::slotRefreshCacheList()
     }
 
     const bool hasItems = (d->cacheList->count() > 0);
+    d->cacheInfoLabel->setText(hasItems
+        ? i18n("%1 cached materials found (checked = keep, unchecked = discard):", d->cacheList->count())
+        : i18n("No cached materials yet in this folder (transcoded clips will be saved after export)."));
     d->keepAllBtn->setEnabled(d->cacheCheck->isChecked() && hasItems);
     d->discardAllBtn->setEnabled(d->cacheCheck->isChecked() && hasItems);
 }

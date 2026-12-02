@@ -126,12 +126,24 @@ QMap<QString, QString> FFmpegLauncher::supportedCodecs()
     loop.exec();
 
     QMap<QString, QString> codecMap;        // name, features
-    QString out        = output().section(QLatin1String("-------"), -1);
-    QStringList codecs = out.split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+    const QStringList lines = output().split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+    bool afterHeader        = false;
 
-    for (const QString& line : std::as_const(codecs))
+    for (const QString& line : lines)
     {
-        QStringList sections = line.simplified().split(QLatin1Char(' '), Qt::SkipEmptyParts);
+        const QString trimmed = line.trimmed();
+
+        if (!afterHeader)
+        {
+            if (trimmed.startsWith(QLatin1String("---")))
+            {
+                afterHeader = true;
+            }
+
+            continue;
+        }
+
+        const QStringList sections = line.simplified().split(QLatin1Char(' '), Qt::SkipEmptyParts);
 
         if (sections.size() >= 2)
         {
@@ -161,16 +173,33 @@ QMap<QString, QString> FFmpegLauncher::supportedFormats()
     loop.exec();
 
     QMap<QString, QString> formatMap;        // name, features
-    QString out         = output().section(QLatin1String("--"), -1);
-    QStringList formats = out.split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+    const QStringList lines = output().split(QLatin1Char('\n'), Qt::SkipEmptyParts);
+    bool afterHeader        = false;
 
-    for (const QString& line : std::as_const(formats))
+    for (const QString& line : lines)
     {
-        QStringList sections = line.simplified().split(QLatin1Char(' '), Qt::SkipEmptyParts);
+        const QString trimmed = line.trimmed();
+
+        if (!afterHeader)
+        {
+            if (trimmed.startsWith(QLatin1String("---")) || trimmed == QLatin1String("--"))
+            {
+                afterHeader = true;
+            }
+
+            continue;
+        }
+
+        const QStringList sections = line.simplified().split(QLatin1Char(' '), Qt::SkipEmptyParts);
 
         if (sections.size() >= 2)
         {
-            formatMap.insert(sections[1], sections[0]);
+            const QStringList names = sections[1].split(QLatin1Char(','), Qt::SkipEmptyParts);
+
+            for (const QString& name : names)
+            {
+                formatMap.insert(name, sections[0]);
+            }
         }
     }
 

@@ -41,6 +41,11 @@ public:
     bool validatePage()     override;
     bool isComplete() const override;
 
+private Q_SLOTS:
+
+    void slotSelectSubAlbums();
+    void slotClearSubAlbums();
+
 private:
 
     class Private;

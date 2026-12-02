@@ -47,6 +47,8 @@ public Q_SLOTS:
 private Q_SLOTS:
 
     void slotSlideDuration();
+    void slotSelectAllSubdirs();
+    void slotClearAllSubdirs();
 
 private:
 
