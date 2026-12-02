@@ -19,6 +19,7 @@
 #include <QIcon>
 #include <QPixmap>
 #include <QLabel>
+#include <QVBoxLayout>
 
 // KDE includes
 
@@ -59,17 +60,26 @@ VidSlideImagesPage::VidSlideImagesPage(QWizard* const dialog, const QString& tit
 {
     setObjectName(QLatin1String("ImagesSelectorPage"));
 
-    DVBox* const vbox  = new DVBox(this);
-    QLabel* const desc = new QLabel(vbox);
+    QWidget* const container = new QWidget(this);
+    QVBoxLayout* const vbox  = new QVBoxLayout(container);
+    vbox->setContentsMargins(0, 4, 0, 0);
+    vbox->setSpacing(6);
+
+    QLabel* const desc = new QLabel(container);
+    desc->setWordWrap(true);
+    desc->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Minimum);
     desc->setText(i18n("<p>This view list all items to include on video stream.</p>"
                        "<p>The first one is on top of the list, the last one</p>"
                        "<p>on the bottom. You can adjust the order of each item.</p>"));
 
-    d->imageList       = new DItemsList(vbox);
+    d->imageList       = new DItemsList(container);
     d->imageList->setObjectName(QLatin1String("VideoSlideshow ImagesList"));
     d->imageList->setControlButtonsPlacement(DItemsList::ControlButtonsBelow);
 
-    setPageWidget(vbox);
+    vbox->addWidget(desc, 0);
+    vbox->addWidget(d->imageList, 10);
+
+    setPageWidget(container);
     setLeftBottomPix(QIcon::fromTheme(QLatin1String("view-list-details")));
 
     connect(d->imageList, SIGNAL(signalImageListChanged()),
