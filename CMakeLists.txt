@@ -237,8 +237,7 @@ if(BUILD_TESTING)
 
         add_custom_command(OUTPUT  ${CMAKE_SOURCE_DIR}/test-data
                            COMMENT "Checkout unit-test data repository. Please wait..."
-                           COMMAND git
-                           ARGS    clone https://invent.kde.org/graphics/digikam-test-data.git ${CMAKE_SOURCE_DIR}/test-data
+                           COMMAND sh -c "test -d '${CMAKE_SOURCE_DIR}/test-data/.git' || git clone https://invent.kde.org/graphics/digikam-test-data.git '${CMAKE_SOURCE_DIR}/test-data'"
         )
         add_custom_target(test-data ALL DEPENDS ${CMAKE_SOURCE_DIR}/test-data)
 

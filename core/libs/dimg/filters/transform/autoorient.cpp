@@ -155,8 +155,6 @@ double scoreUprightCandidate(const QImage& smallImg)
     //    (Buildings: vertical walls & horizontal floors; Cars/Horizons: horizontal edges)
     double horizEnergy = 0.0;
     double vertEnergy  = 0.0;
-    double upperEdge   = 0.0;
-    double lowerEdge   = 0.0;
     double weightedY   = 0.0;
     double totalEdge   = 0.0;
 
@@ -185,11 +183,6 @@ double scoreUprightCandidate(const QImage& smallImg)
                 horizEnergy += gy;
             else if (gx > gy * 1.35)
                 vertEnergy += gx;
-
-            if (y < h / 2)
-                upperEdge += mag;
-            else
-                lowerEdge += mag;
 
             weightedY += (static_cast<double>(y) / h) * mag;
             totalEdge += mag;

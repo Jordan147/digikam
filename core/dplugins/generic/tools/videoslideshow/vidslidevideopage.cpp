@@ -316,7 +316,7 @@ VidSlideVideoPage::VidSlideVideoPage(QWizard* const dialog, const QString& title
     d->subdirTree->header()->setSectionResizeMode(1, QHeaderView::Stretch);
 
     QGridLayout* const storyGrid = new QGridLayout(storyGrp);
-    storyGrid->setSpacing(QApplication::style()->pixelMetric(QStyle::PM_DefaultLayoutSpacing));
+    storyGrid->setSpacing(QApplication::style()->pixelMetric(QStyle::PM_LayoutVerticalSpacing));
     storyGrid->addWidget(d->prologueCheck,   0, 0, 1, 1);
     storyGrid->addWidget(d->prologueEdit,    0, 1, 1, 1);
     storyGrid->addLayout(clipRow,            1, 0, 1, 2);

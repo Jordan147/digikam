@@ -446,6 +446,12 @@ if(DIGIKAM_CAN_BE_COMPILED)
 
         endif()
 
+        if(EXISTS "${CMAKE_INSTALL_PREFIX}/lib/QtCore.framework")
+
+            add_compile_options("SHELL:-iframework ${CMAKE_INSTALL_PREFIX}/lib")
+
+        endif()
+
     endif()
 
     # ==========================================================================
