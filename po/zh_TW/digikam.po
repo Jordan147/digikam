@@ -18048,11 +18048,10 @@ msgid "Gallery Title:"
 msgstr "相簿標題："
 
 #: core/dplugins/generic/tools/htmlgallery/wizard/htmloutputpage.cpp:79
-#, fuzzy, kde-format
-#| msgid "Destination:"
+#, kde-format
 msgctxt "@label"
 msgid "Destination folder:"
-msgstr "目的地："
+msgstr "目的資料夾："
 
 #: core/dplugins/generic/tools/htmlgallery/wizard/htmloutputpage.cpp:82
 #: core/dplugins/generic/tools/printcreator/wizard/advprintoutputpage.cpp:101
@@ -20474,7 +20473,7 @@ msgstr "選擇將列印匯出為影像要使用的格式。"
 #: core/dplugins/generic/tools/videoslideshow/vidslideoutputpage.cpp:267
 #, kde-format
 msgid "Destination folder:"
-msgstr "目的地資料夾："
+msgstr "目的資料夾："
 
 #: core/dplugins/generic/tools/printcreator/wizard/advprintoutputpage.cpp:102
 #: core/dplugins/generic/tools/videoslideshow/vidslideoutputpage.cpp:273
@@ -21079,11 +21078,9 @@ msgstr "歡迎使用曝光混合工具"
 #: core/dplugins/generic/tools/sendbymail/wizard/mailwizard.cpp:80
 #: core/dplugins/generic/tools/videoslideshow/vidslidewizard.cpp:79
 #: core/dplugins/generic/webservices/unified/wizard/wswizard.cpp:87
-#, fuzzy, kde-format
-#| msgctxt "@title"
-#| msgid "Image History"
+#, kde-format
 msgid "Images List"
-msgstr "影像歷史紀錄"
+msgstr "影像清單"
 
 #: core/dplugins/generic/tools/sendbymail/wizard/mailwizard.cpp:81
 #, kde-format
@@ -21102,10 +21099,9 @@ msgid "Video Slideshow"
 msgstr "影片投影片"
 
 #: core/dplugins/generic/tools/videoslideshow/videoslideshowplugin.cpp:59
-#, fuzzy, kde-format
-#| msgid "Ignore grouping"
+#, kde-format
 msgid "A tool to create video slideshow from images"
-msgstr "忽略群組"
+msgstr "從影像建立影片幻燈片的工具"
 
 #: core/dplugins/generic/tools/videoslideshow/videoslideshowplugin.cpp:64
 #, kde-format
@@ -21123,10 +21119,9 @@ msgid "Create video slideshow..."
 msgstr "建立影片投影片…"
 
 #: core/dplugins/generic/tools/videoslideshow/vidslidefinalpage.cpp:130
-#, fuzzy, kde-format
-#| msgid "Create Schema..."
+#, kde-format
 msgid "Starting to generate video slideshow..."
-msgstr "建立綱要..."
+msgstr "正在開始產生影片幻燈片..."
 
 #: core/dplugins/generic/tools/videoslideshow/vidslidefinalpage.cpp:133
 #, fuzzy, kde-format
@@ -21142,7 +21137,7 @@ msgstr "影片投影片尚未完成"
 #: core/dplugins/generic/tools/videoslideshow/vidslidefinalpage.cpp:186
 #, kde-format
 msgid "See the video encoding trace below"
-msgstr ""
+msgstr "請參閱下方影片編碼追蹤紀錄"
 
 #: core/dplugins/generic/tools/videoslideshow/vidslidefinalpage.cpp:191
 #, kde-format
@@ -21208,12 +21203,12 @@ msgstr "輸出裝置"
 #: core/dplugins/generic/tools/videoslideshow/vidslideoutputpage.cpp:169
 #, kde-format
 msgid "Equalize Video Luminosity"
-msgstr ""
+msgstr "等化影片亮度"
 
 #: core/dplugins/generic/tools/videoslideshow/vidslideoutputpage.cpp:174
 #, kde-format
 msgid "Equalization Strength:"
-msgstr ""
+msgstr "等化強度："
 
 #: core/dplugins/generic/tools/videoslideshow/vidslideoutputpage.cpp:178
 #, kde-format
@@ -21353,14 +21348,13 @@ msgstr ""
 #: core/dplugins/generic/tools/videoslideshow/vidslidevideopage.cpp:306
 #, kde-format
 msgid "Duration : %1 seconds by item, total %2 seconds (without transitions)"
-msgstr ""
+msgstr "長度：每張 %1 秒，總計 %2 秒（不含轉場效果）"
 
 #: core/dplugins/generic/tools/videoslideshow/vidslidewizard.cpp:66
-#, fuzzy, kde-format
-#| msgid "Ignore grouping"
+#, kde-format
 msgctxt "@title:window"
 msgid "Create a Video Slideshow"
-msgstr "忽略群組"
+msgstr "建立影片幻燈片"
 
 #: core/dplugins/generic/tools/videoslideshow/vidslidewizard.cpp:77
 #, kde-format
@@ -43492,7 +43486,7 @@ msgstr "MPEG-2 影片"
 #, kde-format
 msgctxt "Video Standard AVI"
 msgid "AVI - Audio Video Interleave"
-msgstr ""
+msgstr "AVI - Audio Video Interleave"
 
 #: core/libs/video/manager/vidslidesettings.cpp:800
 #, kde-format
@@ -43543,7 +43537,7 @@ msgstr "建立暫存目錄 %1 時發生錯誤！"
 #: core/libs/video/manager/vidslidethread.cpp:95
 #, kde-format
 msgid "Encoding frames..."
-msgstr ""
+msgstr "正在編碼影格..."
 
 #: core/libs/video/manager/vidslidethread.cpp:133
 #, kde-format
@@ -43551,10 +43545,9 @@ msgid "Encoding done."
 msgstr "編碼完成。"
 
 #: core/libs/video/manager/vidslidethread.cpp:137
-#, fuzzy, kde-format
-#| msgid "Error while opening the source database."
+#, kde-format
 msgid "Error while encoding frames!"
-msgstr "開啟來源資料庫時發生錯誤。"
+msgstr "編碼影格時發生錯誤！"
 
 #: core/libs/video/osd/frameosdwidget.cpp:58
 #, kde-format
@@ -76739,3 +76732,143 @@ msgstr "閃光模式"
 #~| msgid "Group"
 #~ msgid "Reset hidden Grouping"
 #~ msgstr "群組"
+
+#, kde-format
+msgid "Prologue"
+msgstr "序幕"
+
+#, kde-format
+msgid "Story Structure, Chapters && Video Clips"
+msgstr "故事結構、章節與影片剪輯"
+
+#, kde-format
+msgid "Show top-level folder name as opening prologue:"
+msgstr "將最上層資料夾名稱顯示為開場序幕："
+
+#, kde-format
+msgid "Opening prologue title"
+msgstr "開場序幕標題"
+
+#, kde-format
+msgid "Insert chapter preface when switching subdirectories:"
+msgstr "切換子目錄時插入章節序言："
+
+#, kde-format
+msgid "Subdirectory (Check to insert)"
+msgstr "子目錄（勾選以插入）"
+
+#, kde-format
+msgid "Preface Title (Double-click to edit)"
+msgstr "序言標題（雙擊編輯）"
+
+#, kde-format
+msgid "Automatically upright-orient photos (people, sky, buildings, cars, trees, animals)"
+msgstr "自動將相片轉正（人物、天空、建築、車輛、樹木、動物）"
+
+#, kde-format
+msgid "Support videos: automatically clip story segments and play sequentially"
+msgstr "支援影片：自動擷取故事段落並依序播放"
+
+#, kde-format
+msgid "Segments:"
+msgstr "段落數："
+
+#, kde-format
+msgid "Number of story segments automatically clipped from each video (default: 3)."
+msgstr "每部影片自動擷取的故事段落數量（預設：3）。"
+
+#, kde-format
+msgid "Sec/segment:"
+msgstr "每段秒數："
+
+#, kde-format
+msgid "Duration in seconds for each video story segment (default: 3.0 s)."
+msgstr "每個影片故事段落的長度秒數（預設：3.0 秒）。"
+
+#, kde-format
+msgid "Transcoded Material Cache"
+msgstr "已轉檔素材快取"
+
+#, kde-format
+msgid "Preserve transcoded photos and video clips to speed up regeneration"
+msgstr "保留已轉檔的相片與影片剪輯以加速重新產生"
+
+#, kde-format
+msgid "Keep All"
+msgstr "全部保留"
+
+#, kde-format
+msgid "Discard All"
+msgstr "全部捨棄"
+
+#, kde-format
+msgid "%1 cached materials found (checked = keep, unchecked = discard):"
+msgstr "找到 %1 個已快取素材（勾選 = 保留，取消勾選 = 捨棄）："
+
+#, kde-format
+msgid "No cached materials yet in this folder (transcoded clips will be saved after export)."
+msgstr "目前尚未有已快取素材（匯出後會儲存已轉檔剪輯）。"
+
+#, kde-format
+msgid "Pruned discarded cached materials."
+msgstr "已清除捨棄的快取素材。"
+
+#, kde-format
+msgid "Extracting %1 story segments from video %2..."
+msgstr "正在從影片 %2 擷取 %1 個故事段落..."
+
+#, kde-format
+msgid "Generating frames from video %1 Done"
+msgstr "已完成從影片 %1 產生影格"
+
+#, kde-format
+msgid "Generated title segment: %1"
+msgstr "已產生標題段落：%1"
+
+#, kde-format
+msgid "Select Sub-albums"
+msgstr "全選子相簿"
+
+#, kde-format
+msgid "Clear Sub-albums"
+msgstr "清除子相簿"
+
+#, kde-format
+msgid "Auto-apply check/uncheck to sub-albums"
+msgstr "勾選或取消勾選時自動套用至子相簿"
+
+#, kde-format
+msgid "This control allows to choose the codec used to encode the video stream."
+msgstr "此選項可選擇用於編碼視訊串流的編解碼器。"
+
+#, kde-format
+msgid "This control allows to choose the format of the media container to host video stream and soundtrack."
+msgstr "此選項可選擇用於封裝視訊串流與配樂的媒體容器格式。"
+
+#, kde-format
+msgid "Motion JPEG"
+msgstr "Motion JPEG"
+
+#, kde-format
+msgid "Theora-VP3"
+msgstr "Theora-VP3"
+
+#, kde-format
+msgid "WebM-VP8"
+msgstr "WebM-VP8"
+
+#, kde-format
+msgid "Flash Video/Sorenson H.263"
+msgstr "Flash Video/Sorenson H.263"
+
+#, kde-format
+msgid "Window Media Video 7"
+msgstr "Windows Media Video 7"
+
+#, kde-format
+msgid "Window Media Video 8"
+msgstr "Windows Media Video 8"
+
+#, kde-format
+msgid "Window Media Video 9"
+msgstr "Windows Media Video 9"

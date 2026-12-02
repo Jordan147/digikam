@@ -99,7 +99,11 @@ VidSlideFinalPage::~VidSlideFinalPage()
 {
     if (d->encoder)
     {
+        d->encoder->disconnect(this);
         d->encoder->cancel();
+        d->encoder->wait();
+        delete d->encoder;
+        d->encoder = nullptr;
     }
 
     delete d;
@@ -138,6 +142,15 @@ void VidSlideFinalPage::slotProcess()
     // NOTE: last stage is FFmpeg encoding.
     d->progressBar->setMaximum(d->settings->inputImages.count() + 1);
 
+    if (d->encoder)
+    {
+        d->encoder->disconnect(this);
+        d->encoder->cancel();
+        d->encoder->wait();
+        delete d->encoder;
+        d->encoder = nullptr;
+    }
+
     d->encoder = new VidSlideThread(this);
 
     connect(d->encoder, SIGNAL(signalProgress(int)),
@@ -160,7 +173,11 @@ void VidSlideFinalPage::cleanupPage()
 
     if (d->encoder)
     {
+        d->encoder->disconnect(this);
         d->encoder->cancel();
+        d->encoder->wait();
+        delete d->encoder;
+        d->encoder = nullptr;
     }
 }
 

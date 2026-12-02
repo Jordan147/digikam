@@ -25,6 +25,7 @@
 
 // Qt includes
 
+#include <QHash>
 #include <QImage>
 #include <QList>
 #include <QSize>
@@ -80,6 +81,7 @@ public:
     bool   hasValidPhoto(const QString& key,
                          const QString& sourcePath,
                          const QSize& outSize) const;
+    QString photoJpegPath(const QString& key) const;
     QImage loadPhoto(const QString& key) const;
     bool   savePhoto(const QString& key,
                      const QString& kind,
@@ -110,9 +112,14 @@ public:
                               const QImage& firstFrame,
                               const QImage& lastFrame);
 
+    bool        hasValidTransition(const QString& transKey) const;
+    QStringList transitionFramePaths(const QString& transKey) const;
+    bool        saveTransitionFrames(const QString& transKey, const QVector<QImage>& frames);
+
 private:
 
     QString entryDirPath(const QString& key) const;
+    QString transitionDirPath(const QString& transKey) const;
     qint64  directoryBytes(const QString& dirPath) const;
     void    upsertEntry(const MaterialEntry& entry);
 
@@ -120,6 +127,7 @@ private:
 
     QString              m_cacheRootDir;
     QList<MaterialEntry> m_entries;
+    QHash<QString, int>  m_indexByKey;
 };
 
 } // namespace Digikam

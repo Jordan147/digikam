@@ -59,6 +59,11 @@ QString VidSlideMaterialCache::entryDirPath(const QString& key) const
     return QDir(m_cacheRootDir).filePath(QLatin1String("mat_") + key);
 }
 
+QString VidSlideMaterialCache::transitionDirPath(const QString& transKey) const
+{
+    return QDir(m_cacheRootDir).filePath(QLatin1String("trans_") + transKey);
+}
+
 qint64 VidSlideMaterialCache::directoryBytes(const QString& dirPath) const
 {
     qint64 total = 0;
@@ -98,6 +103,7 @@ QString VidSlideMaterialCache::computeKey(const QString& kind,
 bool VidSlideMaterialCache::loadManifest()
 {
     m_entries.clear();
+    m_indexByKey.clear();
 
     if (m_cacheRootDir.isEmpty())
     {
@@ -144,6 +150,7 @@ bool VidSlideMaterialCache::loadManifest()
 
         if (!entry.key.isEmpty() && QDir(entryDirPath(entry.key)).exists())
         {
+            m_indexByKey.insert(entry.key, m_entries.size());
             m_entries.append(entry);
         }
     }
@@ -205,27 +212,24 @@ QList<VidSlideMaterialCache::MaterialEntry> VidSlideMaterialCache::entries() con
 
 bool VidSlideMaterialCache::contains(const QString& key) const
 {
-    for (const MaterialEntry& entry : m_entries)
-    {
-        if (entry.key == key)
-        {
-            return true;
-        }
-    }
-
-    return false;
+    return m_indexByKey.contains(key);
 }
 
 void VidSlideMaterialCache::removeEntry(const QString& key)
 {
     QDir(entryDirPath(key)).removeRecursively();
 
-    for (int i = m_entries.size() - 1; i >= 0; --i)
+    if (!m_indexByKey.contains(key))
     {
-        if (m_entries.at(i).key == key)
-        {
-            m_entries.removeAt(i);
-        }
+        return;
+    }
+
+    const int idx = m_indexByKey.take(key);
+    m_entries.removeAt(idx);
+
+    for (int i = idx; i < m_entries.size(); ++i)
+    {
+        m_indexByKey[m_entries.at(i).key] = i;
     }
 }
 
@@ -241,35 +245,56 @@ bool VidSlideMaterialCache::hasValidPhoto(const QString& key,
                                           const QString& sourcePath,
                                           const QSize& outSize) const
 {
-    for (const MaterialEntry& entry : m_entries)
-    {
-        if (entry.key != key)
-        {
-            continue;
-        }
+    const int idx = m_indexByKey.value(key, -1);
 
-        if (entry.width != outSize.width() || entry.height != outSize.height())
+    if (idx < 0 || idx >= m_entries.size())
+    {
+        return false;
+    }
+
+    const MaterialEntry& entry = m_entries.at(idx);
+
+    if (entry.width != outSize.width() || entry.height != outSize.height())
+    {
+        return false;
+    }
+
+    if (!sourcePath.isEmpty())
+    {
+        const QFileInfo fi(sourcePath);
+
+        if (!fi.exists() ||
+            fi.lastModified().toMSecsSinceEpoch() != entry.sourceMtime ||
+            fi.size() != entry.sourceSize)
         {
             return false;
         }
-
-        if (!sourcePath.isEmpty())
-        {
-            const QFileInfo fi(sourcePath);
-
-            if (!fi.exists() ||
-                fi.lastModified().toMSecsSinceEpoch() != entry.sourceMtime ||
-                fi.size() != entry.sourceSize)
-            {
-                return false;
-            }
-        }
-
-        const QString imgPath = QDir(entryDirPath(key)).filePath(QLatin1String("framed.png"));
-        return QFileInfo::exists(imgPath);
     }
 
-    return false;
+    const QDir dir(entryDirPath(key));
+    const QString pngPath = dir.filePath(QLatin1String("framed.png"));
+    const QString jpgPath = dir.filePath(QLatin1String("framed.jpg"));
+
+    if (!QFileInfo::exists(pngPath))
+    {
+        return false;
+    }
+
+    if (!QFileInfo::exists(jpgPath))
+    {
+        const QImage img(pngPath);
+        if (img.isNull() || !img.save(jpgPath, "JPEG"))
+        {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+QString VidSlideMaterialCache::photoJpegPath(const QString& key) const
+{
+    return QDir(entryDirPath(key)).filePath(QLatin1String("framed.jpg"));
 }
 
 QImage VidSlideMaterialCache::loadPhoto(const QString& key) const
@@ -300,8 +325,9 @@ bool VidSlideMaterialCache::savePhoto(const QString& key,
     }
 
     const QString imgPath = dir.filePath(QLatin1String("framed.png"));
+    const QString jpgPath = dir.filePath(QLatin1String("framed.jpg"));
 
-    if (!img.save(imgPath, "PNG"))
+    if (!img.save(imgPath, "PNG") || !img.save(jpgPath, "JPEG"))
     {
         return false;
     }
@@ -329,15 +355,15 @@ bool VidSlideMaterialCache::savePhoto(const QString& key,
 
 void VidSlideMaterialCache::upsertEntry(const MaterialEntry& entry)
 {
-    for (int i = 0; i < m_entries.size(); ++i)
+    const int idx = m_indexByKey.value(entry.key, -1);
+
+    if (idx >= 0 && idx < m_entries.size())
     {
-        if (m_entries.at(i).key == entry.key)
-        {
-            m_entries[i] = entry;
-            return;
-        }
+        m_entries[idx] = entry;
+        return;
     }
 
+    m_indexByKey.insert(entry.key, m_entries.size());
     m_entries.append(entry);
 }
 
@@ -346,41 +372,40 @@ bool VidSlideMaterialCache::hasValidVideoClip(const QString& key,
                                               const QSize& outSize,
                                               int frames) const
 {
-    for (const MaterialEntry& entry : m_entries)
-    {
-        if (entry.key != key)
-        {
-            continue;
-        }
+    const int idx = m_indexByKey.value(key, -1);
 
-        if (entry.width != outSize.width() ||
-            entry.height != outSize.height() ||
-            entry.frameCount != frames)
+    if (idx < 0 || idx >= m_entries.size())
+    {
+        return false;
+    }
+
+    const MaterialEntry& entry = m_entries.at(idx);
+
+    if (entry.width != outSize.width() ||
+        entry.height != outSize.height() ||
+        entry.frameCount != frames)
+    {
+        return false;
+    }
+
+    if (!sourcePath.isEmpty())
+    {
+        const QFileInfo fi(sourcePath);
+
+        if (!fi.exists() ||
+            fi.lastModified().toMSecsSinceEpoch() != entry.sourceMtime ||
+            fi.size() != entry.sourceSize)
         {
             return false;
         }
-
-        if (!sourcePath.isEmpty())
-        {
-            const QFileInfo fi(sourcePath);
-
-            if (!fi.exists() ||
-                fi.lastModified().toMSecsSinceEpoch() != entry.sourceMtime ||
-                fi.size() != entry.sourceSize)
-            {
-                return false;
-            }
-        }
-
-        const QDir dir(entryDirPath(key));
-        const bool hasFrames = QFileInfo::exists(dir.filePath(QLatin1String("frame_00000.jpg")));
-        const bool hasMkv    = QFileInfo::exists(dir.filePath(QLatin1String("clip.mkv")));
-        return (hasFrames || hasMkv) &&
-               QFileInfo::exists(dir.filePath(QLatin1String("first.png"))) &&
-               QFileInfo::exists(dir.filePath(QLatin1String("last.png")));
     }
 
-    return false;
+    const QDir dir(entryDirPath(key));
+    const bool hasFrames = QFileInfo::exists(dir.filePath(QLatin1String("frame_00000.jpg")));
+    const bool hasMkv    = QFileInfo::exists(dir.filePath(QLatin1String("clip.mkv")));
+    return (hasFrames || hasMkv) &&
+           QFileInfo::exists(dir.filePath(QLatin1String("first.png"))) &&
+           QFileInfo::exists(dir.filePath(QLatin1String("last.png")));
 }
 
 QString VidSlideMaterialCache::videoClipFile(const QString& key) const
@@ -498,6 +523,71 @@ bool VidSlideMaterialCache::saveVideoClipMeta(const QString& key,
 
     entry.cachedBytes = directoryBytes(dirPath);
     upsertEntry(entry);
+    return true;
+}
+
+bool VidSlideMaterialCache::hasValidTransition(const QString& transKey) const
+{
+    const QDir dir(transitionDirPath(transKey));
+    return dir.exists() && QFileInfo::exists(dir.filePath(QLatin1String("done.flag")));
+}
+
+QStringList VidSlideMaterialCache::transitionFramePaths(const QString& transKey) const
+{
+    QStringList paths;
+    const QDir dir(transitionDirPath(transKey));
+
+    if (!dir.exists())
+    {
+        return paths;
+    }
+
+    const QStringList files = dir.entryList(QStringList() << QLatin1String("t_*.jpg"),
+                                            QDir::Files, QDir::Name);
+    paths.reserve(files.size());
+
+    for (const QString& f : files)
+    {
+        paths.append(dir.filePath(f));
+    }
+
+    return paths;
+}
+
+bool VidSlideMaterialCache::saveTransitionFrames(const QString& transKey,
+                                                 const QVector<QImage>& frames)
+{
+    if (m_cacheRootDir.isEmpty() || frames.isEmpty())
+    {
+        return false;
+    }
+
+    const QString dirPath = transitionDirPath(transKey);
+    QDir dir(dirPath);
+
+    if (!dir.exists() && !dir.mkpath(QLatin1String(".")))
+    {
+        return false;
+    }
+
+    for (int i = 0; i < frames.size(); ++i)
+    {
+        const QString p = dir.filePath(QString::fromLatin1("t_%1.jpg").arg(i, 5, 10, QLatin1Char('0')));
+
+        if (!frames.at(i).save(p, "JPEG"))
+        {
+            return false;
+        }
+    }
+
+    QFile flag(dir.filePath(QLatin1String("done.flag")));
+
+    if (flag.open(QIODevice::WriteOnly | QIODevice::Truncate))
+    {
+        flag.write("1");
+        flag.close();
+    }
+
     return true;
 }
 

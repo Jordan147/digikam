@@ -25,6 +25,8 @@
 #include <QFileInfo>
 #include <QMimeDatabase>
 #include <QRegularExpression>
+#include <QSet>
+#include <QStandardPaths>
 
 // KDE includes
 
@@ -950,16 +952,26 @@ QString VidSlideSettings::subdirectoryForUrl(const QUrl& url, const QString& roo
         return QString();
     }
 
-    const QDir root(QDir::cleanPath(rootDir));
-    const QString fileDir = QDir::cleanPath(QFileInfo(localFile).absolutePath());
-    const QString rel     = QDir::cleanPath(root.relativeFilePath(fileDir));
+    const int lastSlash = localFile.lastIndexOf(QLatin1Char('/'));
 
-    if (rel.isEmpty() || rel == QLatin1String(".") || rel.startsWith(QLatin1String("..")))
+    if (lastSlash <= 0)
     {
         return QString();
     }
 
-    return rel;
+    const QString fileDir = localFile.left(lastSlash);
+
+    if (fileDir == rootDir || !fileDir.startsWith(rootDir))
+    {
+        return QString();
+    }
+
+    if (fileDir.size() > rootDir.size() && fileDir.at(rootDir.size()) == QLatin1Char('/'))
+    {
+        return fileDir.mid(rootDir.size() + 1);
+    }
+
+    return QString();
 }
 
 namespace
@@ -1042,13 +1054,15 @@ QStringList VidSlideSettings::detectSubdirectories() const
     }
 
     QStringList subdirs;
+    QSet<QString> seen;
 
     for (const QUrl& url : inputImages)
     {
         const QString sub = subdirectoryForUrl(url, rootDir);
 
-        if (!sub.isEmpty() && !subdirs.contains(sub))
+        if (!sub.isEmpty() && !seen.contains(sub))
         {
+            seen.insert(sub);
             subdirs.append(sub);
         }
     }
@@ -1090,12 +1104,14 @@ void VidSlideSettings::syncDirectoryMetadata()
 
 QString VidSlideSettings::materialCacheDir() const
 {
-    if (outputDir.isEmpty())
+    QString baseDir = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+
+    if (baseDir.isEmpty())
     {
-        return QString();
+        baseDir = QDir::homePath() + QLatin1String("/.local/share/digikam");
     }
 
-    return QDir(outputDir).filePath(QLatin1String(".vidslide_cache"));
+    return QDir(baseDir).filePath(QLatin1String("videoslideshow_cache"));
 }
 
 bool VidSlideSettings::isVideoFile(const QString& filePath)
@@ -1105,7 +1121,7 @@ bool VidSlideSettings::isVideoFile(const QString& filePath)
         return false;
     }
 
-    const QMimeType mime = QMimeDatabase().mimeTypeForFile(filePath, QMimeDatabase::MatchDefault);
+    const QMimeType mime = QMimeDatabase().mimeTypeForFile(filePath, QMimeDatabase::MatchExtension);
 
     return mime.name().startsWith(QLatin1String("video/"));
 }

@@ -487,14 +487,14 @@ void VidSlideOutputPage::slotRefreshCacheList()
 {
     d->cacheList->clear();
 
-    const QString outDir = d->destUrl->fileDlgPath();
+    const QString cacheDir = d->settings ? d->settings->materialCacheDir() : QString();
 
-    if (outDir.isEmpty())
+    if (cacheDir.isEmpty())
     {
         return;
     }
 
-    VidSlideMaterialCache cache(QDir(outDir).filePath(QLatin1String(".vidslide_cache")));
+    VidSlideMaterialCache cache(cacheDir);
     cache.loadManifest();
 
     const QList<VidSlideMaterialCache::MaterialEntry> entries = cache.entries();

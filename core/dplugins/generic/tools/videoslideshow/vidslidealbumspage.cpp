@@ -17,6 +17,7 @@
 // Qt includes
 
 #include <QAbstractItemModel>
+#include <QCheckBox>
 #include <QHBoxLayout>
 #include <QIcon>
 #include <QPixmap>
@@ -49,10 +50,12 @@ public:
         }
     }
 
-    bool              albumSupport  = false;
-    QWidget*          albumSelector = nullptr;
-    VidSlideWizard*   wizard        = nullptr;
-    VidSlideSettings* settings      = nullptr;
+    bool              albumSupport       = false;
+    bool              propagatingChecks  = false;
+    QCheckBox*        autoSubAlbumsCheck = nullptr;
+    QWidget*          albumSelector      = nullptr;
+    VidSlideWizard*   wizard             = nullptr;
+    VidSlideSettings* settings           = nullptr;
 };
 
 VidSlideAlbumsPage::VidSlideAlbumsPage(QWizard* const dialog, const QString& title)
@@ -63,13 +66,16 @@ VidSlideAlbumsPage::VidSlideAlbumsPage(QWizard* const dialog, const QString& tit
     QVBoxLayout* const vbox  = new QVBoxLayout(container);
     vbox->setContentsMargins(QMargins());
 
+    d->autoSubAlbumsCheck           = new QCheckBox(i18n("Auto-apply check/uncheck to sub-albums"), container);
+    d->autoSubAlbumsCheck->setChecked(true);
     QPushButton* const selectSubBtn = new QPushButton(i18n("Select Sub-albums"), container);
     QPushButton* const clearSubBtn  = new QPushButton(i18n("Clear Sub-albums"), container);
 
     QHBoxLayout* const btnRow = new QHBoxLayout;
+    btnRow->addWidget(d->autoSubAlbumsCheck);
+    btnRow->addStretch(10);
     btnRow->addWidget(selectSubBtn);
     btnRow->addWidget(clearSubBtn);
-    btnRow->addStretch(10);
 
     vbox->addLayout(btnRow);
 
@@ -79,6 +85,17 @@ VidSlideAlbumsPage::VidSlideAlbumsPage(QWizard* const dialog, const QString& tit
 
         connect(d->settings->iface, SIGNAL(signalAlbumChooserSelectionChanged()),
                 this, SIGNAL(completeChanged()));
+
+        const QList<QTreeView*> views = d->albumSelector->findChildren<QTreeView*>();
+
+        for (QTreeView* const view : views)
+        {
+            if (view && view->model())
+            {
+                connect(view->model(), &QAbstractItemModel::dataChanged,
+                        this, &VidSlideAlbumsPage::slotModelDataChanged);
+            }
+        }
     }
     else
     {
@@ -216,13 +233,62 @@ void applyCheckStateToSelectedBranch(QWidget* const selector, Qt::CheckState sta
 
 void VidSlideAlbumsPage::slotSelectSubAlbums()
 {
+    d->propagatingChecks = true;
     applyCheckStateToSelectedBranch(d->albumSelector, Qt::Checked);
+    d->propagatingChecks = false;
     Q_EMIT completeChanged();
 }
 
 void VidSlideAlbumsPage::slotClearSubAlbums()
 {
+    d->propagatingChecks = true;
     applyCheckStateToSelectedBranch(d->albumSelector, Qt::Unchecked);
+    d->propagatingChecks = false;
+    Q_EMIT completeChanged();
+}
+
+void VidSlideAlbumsPage::slotModelDataChanged(const QModelIndex& topLeft,
+                                              const QModelIndex& bottomRight,
+                                              const QList<int>& roles)
+{
+    if (d->propagatingChecks || !d->autoSubAlbumsCheck || !d->autoSubAlbumsCheck->isChecked())
+    {
+        return;
+    }
+
+    if (!roles.isEmpty() && !roles.contains(Qt::CheckStateRole))
+    {
+        return;
+    }
+
+    QAbstractItemModel* const model = const_cast<QAbstractItemModel*>(topLeft.model());
+
+    if (!model)
+    {
+        return;
+    }
+
+    d->propagatingChecks = true;
+
+    for (int r = topLeft.row(); r <= bottomRight.row(); ++r)
+    {
+        const QModelIndex idx = model->index(r, 0, topLeft.parent());
+
+        if (idx.isValid() && (model->flags(idx) & Qt::ItemIsUserCheckable) && model->rowCount(idx) > 0)
+        {
+            const Qt::CheckState state = static_cast<Qt::CheckState>(
+                model->data(idx, Qt::CheckStateRole).toInt());
+
+            const int childRows = model->rowCount(idx);
+
+            for (int c = 0; c < childRows; ++c)
+            {
+                setCheckStateRecursive(model, model->index(c, 0, idx), state);
+            }
+        }
+    }
+
+    d->propagatingChecks = false;
     Q_EMIT completeChanged();
 }
 

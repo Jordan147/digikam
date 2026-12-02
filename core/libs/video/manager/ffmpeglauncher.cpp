@@ -59,6 +59,8 @@ void FFmpegLauncher::encodeFrames()
 
     args << QLatin1String("-f")
          << QLatin1String("concat")
+         << QLatin1String("-safe")
+         << QLatin1String("0")
          << QLatin1String("-i")
          << QDir::toNativeSeparators(m_settings->filesList);      // File list of frames to encode.
 
