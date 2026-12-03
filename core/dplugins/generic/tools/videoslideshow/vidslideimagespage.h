@@ -59,6 +59,7 @@ private Q_SLOTS:
     void slotListSelectionChanged();
     void slotThumbSelected(int row);
     void slotThumbCheckChanged(QListWidgetItem* item);
+    void slotResetChecks();
     void slotVideoPreviewTick();
 
 private:

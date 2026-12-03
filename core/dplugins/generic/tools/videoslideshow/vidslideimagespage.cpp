@@ -39,6 +39,7 @@
 #include <QPolygonF>
 #include <QProcess>
 #include <QProcessEnvironment>
+#include <QPushButton>
 #include <QSet>
 #include <QShortcut>
 #include <QTimer>
@@ -249,13 +250,13 @@ public:
     QListWidget*        dirList         = nullptr;
     DItemsList*         imageList       = nullptr;
     QListWidget*        thumbGrid       = nullptr;
+    QPushButton*        resetChecksBtn  = nullptr;
     QLabel*             previewLabel    = nullptr;
     QLabel*             orientInfoLabel = nullptr;
     QString             activeDirKey;
     QString             currentFile;
     QImage              currentBaseImg;
     int                 currentAngle    = 0;
-    QSet<QString>       excludedFiles;
     QHash<QString, int> autoOrientCache;
     QHash<QString, QImage> baseThumbCache;
     QVector<QImage>     videoPreviewFrames;
@@ -322,9 +323,16 @@ VidSlideImagesPage::VidSlideImagesPage(QWizard* const dialog, const QString& tit
     tbox->setContentsMargins(6, 6, 6, 6);
     tbox->setSpacing(6);
 
+    QHBoxLayout* const thumbHdrRow = new QHBoxLayout;
     QLabel* const pTitle = new QLabel(i18n("Directory Photos (Check to Include, Shift+Arrows to Rotate)"), thumbFrame);
-    pTitle->setAlignment(Qt::AlignCenter);
+    pTitle->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
     pTitle->setWordWrap(true);
+
+    d->resetChecksBtn = new QPushButton(i18n("Reset Checks"), thumbFrame);
+    d->resetChecksBtn->setToolTip(i18n("Re-check all photos and videos for inclusion without changing photo orientations."));
+
+    thumbHdrRow->addWidget(pTitle, 10);
+    thumbHdrRow->addWidget(d->resetChecksBtn, 0);
 
     d->thumbGrid = new QListWidget(thumbFrame);
     d->thumbGrid->setViewMode(QListView::IconMode);
@@ -338,7 +346,7 @@ VidSlideImagesPage::VidSlideImagesPage(QWizard* const dialog, const QString& tit
     d->thumbGrid->setFlow(QListView::LeftToRight);
     d->thumbGrid->installEventFilter(this);
 
-    tbox->addWidget(pTitle, 0);
+    tbox->addLayout(thumbHdrRow, 0);
     tbox->addWidget(d->thumbGrid, 10);
 
     // Right column: Enlarged original photo preview when clicking a thumbnail
@@ -400,6 +408,8 @@ VidSlideImagesPage::VidSlideImagesPage(QWizard* const dialog, const QString& tit
             this, &VidSlideImagesPage::slotThumbSelected);
     connect(d->thumbGrid, &QListWidget::itemChanged,
             this, &VidSlideImagesPage::slotThumbCheckChanged);
+    connect(d->resetChecksBtn, &QPushButton::clicked,
+            this, &VidSlideImagesPage::slotResetChecks);
 
     auto bindShiftKey = [this](Qt::Key key, const std::function<void()>& action)
     {
@@ -449,7 +459,6 @@ void VidSlideImagesPage::initializePage()
 {
     stopVideoPreview();
     d->orderAdjusted = false;
-    d->excludedFiles.clear();
     d->autoOrientCache.clear();
     d->baseThumbCache.clear();
     d->activeDirKey.clear();
@@ -471,7 +480,59 @@ void VidSlideImagesPage::initializePage()
     }
     else
     {
-        setItemsList(d->wizard->settings()->inputImages);
+        QList<QUrl> input = d->wizard->settings()->inputImages;
+
+        if (d->settings && !d->settings->subdirOrder.isEmpty() && !input.isEmpty())
+        {
+            const QString rootDir = d->settings->detectRootDirectory();
+            QHash<QString, QList<QUrl>> grouped;
+
+            for (const QUrl& u : std::as_const(input))
+            {
+                QString sub = d->settings->subdirectoryForUrl(u, rootDir);
+
+                if (sub.isEmpty())
+                {
+                    sub = QFileInfo(u.toLocalFile()).dir().dirName();
+                }
+
+                grouped[sub].append(u);
+            }
+
+            QList<QUrl> orderedInput;
+            orderedInput.reserve(input.size());
+            const QStringList subOrder = d->settings->orderedSubdirectories();
+            QSet<QString> added;
+
+            for (const QString& sub : subOrder)
+            {
+                if (grouped.contains(sub))
+                {
+                    added.insert(sub);
+                    orderedInput.append(grouped.value(sub));
+                }
+            }
+
+            for (const QUrl& u : std::as_const(input))
+            {
+                QString sub = d->settings->subdirectoryForUrl(u, rootDir);
+
+                if (sub.isEmpty())
+                {
+                    sub = QFileInfo(u.toLocalFile()).dir().dirName();
+                }
+
+                if (!added.contains(sub))
+                {
+                    orderedInput.append(u);
+                }
+            }
+
+            input = orderedInput;
+            d->wizard->settings()->inputImages = input;
+        }
+
+        setItemsList(input);
     }
 
     const QList<QUrl> urls = d->imageList->imageUrls();
@@ -653,7 +714,7 @@ void VidSlideImagesPage::populateThumbGridForDir(const QString& dirKey, const QS
         QListWidgetItem* const item = new QListWidgetItem(icon, QFileInfo(path).fileName(), d->thumbGrid);
         item->setData(Qt::UserRole, path);
         item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
-        item->setCheckState(d->excludedFiles.contains(path) ? Qt::Unchecked : Qt::Checked);
+        item->setCheckState(d->settings->isFileExcluded(path) ? Qt::Unchecked : Qt::Checked);
 
         if (!selectPath.isEmpty() && path == selectPath)
         {
@@ -805,9 +866,12 @@ void VidSlideImagesPage::slotDirectoryRowsMoved()
     const QString focusSub            = curDirItem ? curDirItem->data(Qt::UserRole).toString() : QString();
     int newFocusRow                   = 0;
 
+    QStringList newSubOrder;
+
     for (int i = 0; i < d->dirList->count(); ++i)
     {
         const QString key = d->dirList->item(i)->data(Qt::UserRole).toString();
+        newSubOrder.append(key);
 
         if (key == focusSub)
         {
@@ -816,6 +880,9 @@ void VidSlideImagesPage::slotDirectoryRowsMoved()
 
         reordered.append(grouped.value(key));
     }
+
+    d->settings->subdirOrder = newSubOrder;
+    d->settings->saveSelectionState();
 
     d->imageList->listView()->clear();
     d->imageList->slotAddImages(reordered);
@@ -933,7 +1000,7 @@ void VidSlideImagesPage::slotThumbSelected(int row)
 
 void VidSlideImagesPage::slotThumbCheckChanged(QListWidgetItem* item)
 {
-    if (d->populatingGrid || !item)
+    if (d->populatingGrid || !item || !d->settings)
     {
         return;
     }
@@ -945,15 +1012,35 @@ void VidSlideImagesPage::slotThumbCheckChanged(QListWidgetItem* item)
         return;
     }
 
-    if (item->checkState() == Qt::Checked)
+    d->settings->setFileExcluded(path, item->checkState() != Qt::Checked);
+    Q_EMIT completeChanged();
+}
+
+void VidSlideImagesPage::slotResetChecks()
+{
+    if (!d->settings)
     {
-        d->excludedFiles.remove(path);
-    }
-    else
-    {
-        d->excludedFiles.insert(path);
+        return;
     }
 
+    // Reset all check states only; keep all saved manual/auto orientations untouched
+    d->settings->resetExcludedFiles();
+
+    d->populatingGrid = true;
+    d->thumbGrid->setUpdatesEnabled(false);
+
+    for (int i = 0; i < d->thumbGrid->count(); ++i)
+    {
+        QListWidgetItem* const item = d->thumbGrid->item(i);
+
+        if (item)
+        {
+            item->setCheckState(Qt::Checked);
+        }
+    }
+
+    d->thumbGrid->setUpdatesEnabled(true);
+    d->populatingGrid = false;
     Q_EMIT completeChanged();
 }
 
@@ -1065,7 +1152,7 @@ bool VidSlideImagesPage::validatePage()
 
     for (const QUrl& u : allUrls)
     {
-        if (!d->excludedFiles.contains(u.toLocalFile()))
+        if (!d->settings || !d->settings->isFileExcluded(u.toLocalFile()))
         {
             kept.append(u);
         }
@@ -1097,6 +1184,7 @@ bool VidSlideImagesPage::validatePage()
         }
 
         d->wizard->settings()->subdirOrder = newSubOrder;
+        d->wizard->settings()->saveSelectionState();
     }
 
     return true;
@@ -1108,7 +1196,7 @@ bool VidSlideImagesPage::isComplete() const
 
     for (const QUrl& u : urls)
     {
-        if (!d->excludedFiles.contains(u.toLocalFile()))
+        if (!d->settings || !d->settings->isFileExcluded(u.toLocalFile()))
         {
             return true;
         }

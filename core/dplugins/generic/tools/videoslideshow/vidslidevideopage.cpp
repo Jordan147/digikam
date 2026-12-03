@@ -849,6 +849,8 @@ bool VidSlideVideoPage::validatePage()
         {
             d->settings->preserveCustomItemOrder = false;
         }
+
+        d->settings->saveSelectionState();
     }
 
     return true;

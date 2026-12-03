@@ -234,6 +234,11 @@ public:
     void        saveOrientation(const QString& filePath, int angle, bool isManual);
     void        clearManualOrientation(const QString& filePath);
     int         savedOrientationFor(const QString& filePath, bool* outIsManual = nullptr) const;
+    void        loadSavedSelectionState();
+    void        saveSelectionState() const;
+    bool        isFileExcluded(const QString& filePath) const;
+    void        setFileExcluded(const QString& filePath, bool excluded);
+    void        resetExcludedFiles();
     static bool compareSubdirNames(const QString& a, const QString& b);
     static bool isVideoFile(const QString& filePath);
 
@@ -297,6 +302,7 @@ public:
     bool                              enableSubdirPrefaces = true;              ///< Insert section preface when subdirectory changes.
     QMap<QString, SubdirPreface>      subdirPrefaces;                           ///< Per-subdirectory preface settings.
     QStringList                       subdirOrder;                              ///< User-adjusted subdirectory/album playback order.
+    QSet<QString>                     excludedFiles;                            ///< Persisted unchecked/excluded media files (absolute and relative keys).
     bool                              preserveCustomItemOrder = false;          ///< Preserve exact item order from Images List page.
 
     bool                              enableVideoClips     = true;              ///< Support video files with automatic story clipping.

@@ -601,10 +601,17 @@ void VidSlideTask::run()
                                 const QImage& fromImg,
                                 const QImage& toImg)
     {
-        if (m_settings->transition == TransitionMngr::None)
+        if (m_settings->transition == TransitionMngr::None || toImg.isNull())
         {
             return;
         }
+
+        const QImage safeFrom = fromImg.isNull()
+                                    ? FrameUtils::makeFramedImage(QString(), osize)
+                                    : ((fromImg.size() == osize) ? fromImg : fromImg.scaled(osize, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+        const QImage safeTo   = (toImg.size() == osize)
+                                    ? toImg
+                                    : toImg.scaled(osize, Qt::KeepAspectRatio, Qt::SmoothTransformation);
 
         const QString transTag = (m_settings->transition == TransitionMngr::External &&
                                   !m_settings->externalTransitionId.isEmpty())
@@ -626,14 +633,14 @@ void VidSlideTask::run()
                     break;
                 }
 
-                appendConcatFile(tp, 0.0);
+                appendConcatFile(tp, 1.0 / fps);
             }
 
             return;
         }
 
-        transmngr.setInImage(fromImg);
-        transmngr.setOutImage(toImg);
+        transmngr.setInImage(safeFrom);
+        transmngr.setOutImage(safeTo);
 
         if (m_settings->transition == TransitionMngr::External && !m_settings->externalTransitionId.isEmpty())
         {
@@ -663,7 +670,7 @@ void VidSlideTask::run()
 
                 for (const QString& tp : tpaths)
                 {
-                    appendConcatFile(tp, 0.0);
+                    appendConcatFile(tp, 1.0 / fps);
                 }
             }
             else
@@ -716,7 +723,12 @@ void VidSlideTask::run()
                         firstImg = cache.videoFirstFrame(cacheKey);
                         lastImg  = cache.videoLastFrame(cacheKey);
                         encodeTransition(prevCacheKey, cacheKey, qiimg, firstImg);
-                        qiimg = lastImg.isNull() ? firstImg : lastImg;
+                        const QImage nextQi = !lastImg.isNull() ? lastImg : firstImg;
+
+                        if (!nextQi.isNull())
+                        {
+                            qiimg = nextQi;
+                        }
                     }
 
                     for (const QString& srcFramePath : paths)
@@ -726,7 +738,7 @@ void VidSlideTask::run()
                             break;
                         }
 
-                        appendConcatFile(srcFramePath, 0.0);
+                        appendConcatFile(srcFramePath, 1.0 / fps);
                     }
 
                     prevCacheKey = cacheKey;
@@ -749,7 +761,7 @@ void VidSlideTask::run()
 
                         for (const QString& p : paths)
                         {
-                            appendConcatFile(p, 0.0);
+                            appendConcatFile(p, 1.0 / fps);
                         }
                     }
                     else
@@ -813,9 +825,11 @@ void VidSlideTask::run()
                 }
 
                 jpgPath  = cache.photoJpegPath(cacheKey);
-                hitCache = true;
+                hitCache = (!jpgPath.isEmpty() && QFileInfo(jpgPath).size() > 0 &&
+                            (!needTransitionImg || !qoimg.isNull()));
             }
-            else
+
+            if (!hitCache)
             {
                 qoimg = FrameUtils::makeTitleImage(seg.title, i18n("Prologue"), osize);
 
@@ -849,9 +863,11 @@ void VidSlideTask::run()
                 }
 
                 jpgPath  = cache.photoJpegPath(cacheKey);
-                hitCache = true;
+                hitCache = (!jpgPath.isEmpty() && QFileInfo(jpgPath).size() > 0 &&
+                            (!needTransitionImg || !qoimg.isNull()));
             }
-            else
+
+            if (!hitCache)
             {
                 qoimg = FrameUtils::makeTitleImage(seg.title, QString(), osize);
 
@@ -961,7 +977,7 @@ void VidSlideTask::run()
 
             appendConcatFile(jpgPath, static_cast<double>(seg.frames) / fps);
 
-            if (needTransitionImg)
+            if (needTransitionImg && !qoimg.isNull())
             {
                 qiimg = qoimg;
             }

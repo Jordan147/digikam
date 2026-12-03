@@ -91,6 +91,7 @@ QImage FrameUtils::makeScaledImage(QImage& timg, const QSize& outSize)
         p.drawImage((qimg.width()  / 2) - (timg.width()  / 2),
                     (qimg.height() / 2) - (timg.height() / 2),
                     timg);
+        p.end();
     }
 
     return qimg;
@@ -166,6 +167,7 @@ QImage FrameUtils::makeTitleImage(const QString& title,
         p.drawText(subRect, Qt::AlignHCenter | Qt::AlignTop | Qt::TextWordWrap, subtitle);
     }
 
+    p.end();
     return qimg;
 }
 

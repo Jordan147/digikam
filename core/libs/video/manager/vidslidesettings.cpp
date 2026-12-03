@@ -24,6 +24,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QMimeDatabase>
@@ -91,6 +92,7 @@ void VidSlideSettings::readSettings(const KConfigGroup& group)
     enableAutoOrient     = group.readEntry("EnableAutoOrient",     true);
     enableMaterialCache  = group.readEntry("EnableMaterialCache",  true);
     loadSavedOrientations();
+    loadSavedSelectionState();
 }
 
 void VidSlideSettings::writeSettings(KConfigGroup& group)
@@ -1249,6 +1251,18 @@ QString orientationsStorePath()
     return QDir(baseDir).filePath(QLatin1String("videoslideshow_orientations.json"));
 }
 
+QString selectionStorePath()
+{
+    QString baseDir = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+
+    if (baseDir.isEmpty())
+    {
+        baseDir = QDir::homePath() + QLatin1String("/.local/share/digikam");
+    }
+
+    return QDir(baseDir).filePath(QLatin1String("videoslideshow_selection.json"));
+}
+
 QString orientationRelKey(const QString& filePath, const QString& rootDir)
 {
     if (!rootDir.isEmpty() && filePath.startsWith(rootDir))
@@ -1426,6 +1440,139 @@ int VidSlideSettings::savedOrientationFor(const QString& filePath, bool* outIsMa
     }
 
     return -1;
+}
+
+void VidSlideSettings::loadSavedSelectionState()
+{
+    excludedFiles.clear();
+    subdirOrder.clear();
+
+    QFile f(selectionStorePath());
+
+    if (!f.open(QIODevice::ReadOnly))
+    {
+        return;
+    }
+
+    const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+
+    if (!doc.isObject())
+    {
+        return;
+    }
+
+    const QJsonObject root  = doc.object();
+    const QJsonArray excl   = root.value(QLatin1String("excluded")).toArray();
+    const QJsonArray order  = root.value(QLatin1String("subdirOrder")).toArray();
+
+    for (const QJsonValue& v : excl)
+    {
+        const QString s = v.toString();
+
+        if (!s.isEmpty())
+        {
+            excludedFiles.insert(s);
+        }
+    }
+
+    for (const QJsonValue& v : order)
+    {
+        const QString s = v.toString();
+
+        if (!s.isEmpty() && !subdirOrder.contains(s))
+        {
+            subdirOrder.append(s);
+        }
+    }
+}
+
+void VidSlideSettings::saveSelectionState() const
+{
+    const QString path = selectionStorePath();
+    QDir dir(QFileInfo(path).absolutePath());
+
+    if (!dir.exists())
+    {
+        dir.mkpath(QLatin1String("."));
+    }
+
+    QJsonObject root;
+    QJsonArray excl;
+
+    for (const QString& s : std::as_const(excludedFiles))
+    {
+        excl.append(s);
+    }
+
+    QJsonArray order;
+
+    for (const QString& s : std::as_const(subdirOrder))
+    {
+        order.append(s);
+    }
+
+    root.insert(QLatin1String("excluded"),    excl);
+    root.insert(QLatin1String("subdirOrder"), order);
+
+    QFile f(path);
+
+    if (f.open(QIODevice::WriteOnly | QIODevice::Truncate))
+    {
+        f.write(QJsonDocument(root).toJson(QJsonDocument::Compact));
+    }
+}
+
+bool VidSlideSettings::isFileExcluded(const QString& filePath) const
+{
+    if (filePath.isEmpty())
+    {
+        return false;
+    }
+
+    if (excludedFiles.contains(filePath))
+    {
+        return true;
+    }
+
+    const QString relKey = orientationRelKey(filePath, detectRootDirectory());
+    return (!relKey.isEmpty() && excludedFiles.contains(relKey));
+}
+
+void VidSlideSettings::setFileExcluded(const QString& filePath, bool excluded)
+{
+    if (filePath.isEmpty())
+    {
+        return;
+    }
+
+    const QString relKey = orientationRelKey(filePath, detectRootDirectory());
+
+    if (excluded)
+    {
+        excludedFiles.insert(filePath);
+
+        if (!relKey.isEmpty())
+        {
+            excludedFiles.insert(relKey);
+        }
+    }
+    else
+    {
+        excludedFiles.remove(filePath);
+
+        if (!relKey.isEmpty())
+        {
+            excludedFiles.remove(relKey);
+        }
+    }
+
+    saveSelectionState();
+}
+
+void VidSlideSettings::resetExcludedFiles()
+{
+    excludedFiles.clear();
+    saveSelectionState();
 }
 
 } // namespace Digikam

@@ -76435,3 +76435,6 @@ msgstr "相簿下移"
 
 msgid "Directory Photos (Check to Include, Shift+Arrows to Rotate)"
 msgstr "目錄內所有相片（勾選保留，Shift+方向鍵旋轉擺正）"
+
+msgid "Reset Checks"
+msgstr "重置勾選狀態"
