@@ -70,15 +70,19 @@ TransitionPreview::~TransitionPreview()
     delete d;
 }
 
-void TransitionPreview::setImagesList(const QList<QUrl>& images)
+void TransitionPreview::setImagesList(const QList<QUrl>& images,
+                                      bool autoOrient,
+                                      const QList<int>& manualAngles)
 {
     if (!images.isEmpty())
     {
-        d->mngr->setInImage(FrameUtils::makeFramedImage(images[0].toLocalFile(), d->previewSize));
+        const int angle0 = manualAngles.value(0, -1);
+        d->mngr->setInImage(FrameUtils::makeFramedImage(images[0].toLocalFile(), d->previewSize, autoOrient, angle0));
 
         if (images.count() > 1)
         {
-            d->mngr->setOutImage(FrameUtils::makeFramedImage(images[1].toLocalFile(), d->previewSize));
+            const int angle1 = manualAngles.value(1, -1);
+            d->mngr->setOutImage(FrameUtils::makeFramedImage(images[1].toLocalFile(), d->previewSize, autoOrient, angle1));
         }
         else
         {

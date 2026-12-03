@@ -38,7 +38,9 @@ public:
     explicit TransitionPreview(QWidget* const parent = nullptr);
     ~TransitionPreview() override;
 
-    void setImagesList(const QList<QUrl>& images);
+    void setImagesList(const QList<QUrl>& images,
+                       bool autoOrient = false,
+                       const QList<int>& manualAngles = QList<int>());
 
     void startPreview(TransitionMngr::TransType eff);
     void startExternalPreview(const QString& externalId, const QString& ffmpegPath = QString());

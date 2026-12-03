@@ -38,7 +38,9 @@ public:
     explicit EffectPreview(QWidget* const parent = nullptr);
     ~EffectPreview() override;
 
-    void setImagesList(const QList<QUrl>& images);
+    void setImagesList(const QList<QUrl>& images,
+                       bool autoOrient = false,
+                       const QList<int>& manualAngles = QList<int>());
 
     void startPreview(EffectMngr::EffectType eff);
     void startExternalPreview(const QString& externalId, const QString& ffmpegPath = QString());

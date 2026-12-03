@@ -34,7 +34,11 @@
 #include <QKeyEvent>
 #include <QLabel>
 #include <QListWidget>
+#include <QPainter>
 #include <QPixmap>
+#include <QPolygonF>
+#include <QProcess>
+#include <QProcessEnvironment>
 #include <QSet>
 #include <QShortcut>
 #include <QTimer>
@@ -126,6 +130,107 @@ QImage rotatePreviewByAngle(const QImage& base, int angle)
     return base.transformed(tr, Qt::SmoothTransformation);
 }
 
+QVector<QImage> extractVideoPreviewFrames(const QString& videoPath,
+                                          const QString& ffmpegHint,
+                                          int maxFrames,
+                                          int maxDim)
+{
+    QVector<QImage> frames;
+    const QString ffmpegBin = VidSlideSettings::resolveWorkingFFmpegPath(ffmpegHint);
+
+    if (ffmpegBin.isEmpty() || videoPath.isEmpty())
+    {
+        return frames;
+    }
+
+    QProcess proc;
+#ifdef Q_OS_MACOS
+    const QString libDir = QDir(QFileInfo(ffmpegBin).absolutePath()).filePath(QLatin1String("../lib"));
+
+    if (QFileInfo::exists(libDir))
+    {
+        QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+        const QString prev      = env.value(QLatin1String("DYLD_LIBRARY_PATH"));
+        const QString canonical = QDir(libDir).canonicalPath();
+        env.insert(QLatin1String("DYLD_LIBRARY_PATH"),
+                   prev.isEmpty() ? canonical : (canonical + QLatin1Char(':') + prev));
+        proc.setProcessEnvironment(env);
+    }
+#endif
+
+    const QString vf = (maxFrames <= 1)
+                           ? QString::fromLatin1("scale=%1:%1:force_original_aspect_ratio=decrease").arg(maxDim)
+                           : QString::fromLatin1("fps=1,scale=%1:%1:force_original_aspect_ratio=decrease").arg(maxDim);
+
+    QStringList args;
+    args << QLatin1String("-hide_banner") << QLatin1String("-loglevel") << QLatin1String("error");
+
+    if (maxFrames <= 1)
+    {
+        args << QLatin1String("-ss") << QLatin1String("0.5");
+    }
+
+    args << QLatin1String("-i") << videoPath
+         << QLatin1String("-vf") << vf
+         << QLatin1String("-frames:v") << QString::number(qMax(1, maxFrames))
+         << QLatin1String("-f") << QLatin1String("image2pipe")
+         << QLatin1String("-vcodec") << QLatin1String("png")
+         << QLatin1String("pipe:1");
+
+    proc.start(ffmpegBin, args);
+
+    if (!proc.waitForFinished(5000) || proc.exitCode() != 0)
+    {
+        return frames;
+    }
+
+    const QByteArray raw      = proc.readAllStandardOutput();
+    const QByteArray pngMagic = QByteArray::fromHex("89504e470d0a1a0a");
+    qsizetype pos             = raw.indexOf(pngMagic);
+
+    while (pos >= 0)
+    {
+        const qsizetype next   = raw.indexOf(pngMagic, pos + pngMagic.size());
+        const QByteArray chunk = (next > pos) ? raw.mid(pos, next - pos) : raw.mid(pos);
+        QImage img;
+
+        if (img.loadFromData(chunk, "PNG") && !img.isNull())
+        {
+            frames.append(img.convertToFormat(QImage::Format_ARGB32));
+        }
+
+        pos = next;
+    }
+
+    return frames;
+}
+
+QImage addVideoPlayBadge(const QImage& base)
+{
+    if (base.isNull())
+    {
+        return base;
+    }
+
+    QImage out = base.convertToFormat(QImage::Format_ARGB32);
+    QPainter p(&out);
+    p.setRenderHint(QPainter::Antialiasing, true);
+    const int r  = qMax(10, qMin(out.width(), out.height()) / 5);
+    const int cx = out.width() - r - 6;
+    const int cy = out.height() - r - 6;
+    p.setPen(Qt::NoPen);
+    p.setBrush(QColor(0, 0, 0, 165));
+    p.drawEllipse(QPoint(cx, cy), r, r);
+    p.setBrush(Qt::white);
+    QPolygonF tri;
+    tri << QPointF(cx - r * 0.3, cy - r * 0.45)
+        << QPointF(cx - r * 0.3, cy + r * 0.45)
+        << QPointF(cx + r * 0.5, cy);
+    p.drawPolygon(tri);
+    p.end();
+    return out;
+}
+
 } // anonymous namespace
 
 class Q_DECL_HIDDEN VidSlideImagesPage::Private
@@ -152,8 +257,14 @@ public:
     int                 currentAngle    = 0;
     QSet<QString>       excludedFiles;
     QHash<QString, int> autoOrientCache;
+    QHash<QString, QImage> baseThumbCache;
+    QVector<QImage>     videoPreviewFrames;
+    int                 videoPreviewIdx = 0;
+    QTimer              videoPreviewTimer;
     bool                orderAdjusted   = false;
     bool                populatingGrid  = false;
+    bool                populatingDirs  = false;
+    bool                syncingSelection = false;
     VidSlideWizard*     wizard          = nullptr;
     VidSlideSettings*   settings        = nullptr;
 };
@@ -273,6 +384,16 @@ VidSlideImagesPage::VidSlideImagesPage(QWizard* const dialog, const QString& tit
             this, &VidSlideImagesPage::slotListSelectionChanged);
     connect(d->dirList, &QListWidget::itemClicked,
             this, &VidSlideImagesPage::slotDirectoryClicked);
+    connect(d->dirList, &QListWidget::currentItemChanged,
+            this, [this](QListWidgetItem* cur, QListWidgetItem*)
+    {
+        if (!d->populatingDirs && cur)
+        {
+            slotDirectoryClicked();
+        }
+    });
+    connect(&d->videoPreviewTimer, &QTimer::timeout,
+            this, &VidSlideImagesPage::slotVideoPreviewTick);
     connect(d->dirList->model(), &QAbstractItemModel::rowsMoved,
             this, &VidSlideImagesPage::slotDirectoryRowsMoved);
     connect(d->thumbGrid, &QListWidget::currentRowChanged,
@@ -311,6 +432,7 @@ void VidSlideImagesPage::setItemsList(const QList<QUrl>& urls)
 
 void VidSlideImagesPage::cleanupPage()
 {
+    stopVideoPreview();
     d->dirList->clear();
     d->imageList->listView()->clear();
     d->thumbGrid->clear();
@@ -325,9 +447,11 @@ void VidSlideImagesPage::cleanupPage()
 
 void VidSlideImagesPage::initializePage()
 {
+    stopVideoPreview();
     d->orderAdjusted = false;
     d->excludedFiles.clear();
     d->autoOrientCache.clear();
+    d->baseThumbCache.clear();
     d->activeDirKey.clear();
     d->currentFile.clear();
     d->currentBaseImg = QImage();
@@ -365,12 +489,16 @@ void VidSlideImagesPage::initializePage()
 
         if (d->dirList->count() > 0)
         {
+            d->populatingDirs = true;
             d->dirList->setCurrentRow(0);
+            d->populatingDirs = false;
         }
 
         if (d->imageList->listView()->model()->rowCount() > 0)
         {
+            d->syncingSelection = true;
             d->imageList->listView()->setCurrentIndex(d->imageList->listView()->model()->index(0, 0));
+            d->syncingSelection = false;
         }
 
         const QString firstPath = urls.first().toLocalFile();
@@ -390,11 +518,14 @@ void VidSlideImagesPage::initializePage()
 
 void VidSlideImagesPage::populateDirectoryList(const QList<QUrl>& urls)
 {
+    d->populatingDirs = true;
     d->dirList->clear();
 
     if (!d->settings)
     {
         d->dirList->hide();
+        d->imageList->show();
+        d->populatingDirs = false;
         return;
     }
 
@@ -422,10 +553,13 @@ void VidSlideImagesPage::populateDirectoryList(const QList<QUrl>& urls)
     if (order.size() <= 1)
     {
         d->dirList->hide();
+        d->imageList->show();
+        d->populatingDirs = false;
         return;
     }
 
     d->dirList->show();
+    d->imageList->hide();
 
     for (const QString& sub : order)
     {
@@ -436,6 +570,8 @@ void VidSlideImagesPage::populateDirectoryList(const QList<QUrl>& urls)
         item->setData(Qt::UserRole, sub);
         item->setFlags(Qt::ItemIsEnabled | Qt::ItemIsSelectable | Qt::ItemIsDragEnabled);
     }
+
+    d->populatingDirs = false;
 }
 
 void VidSlideImagesPage::populateThumbGridForDir(const QString& dirKey, const QString& selectPath)
@@ -479,13 +615,39 @@ void VidSlideImagesPage::populateThumbGridForDir(const QString& dirKey, const QS
 
         if (VidSlideSettings::isVideoFile(path))
         {
-            icon = QIcon::fromTheme(QLatin1String("video-x-generic"));
+            QImage vidThumb = d->baseThumbCache.value(path);
+
+            if (vidThumb.isNull())
+            {
+                const QVector<QImage> vf = extractVideoPreviewFrames(path, d->settings->ffmpegPath, 1, 192);
+
+                if (!vf.isEmpty())
+                {
+                    vidThumb = addVideoPlayBadge(vf.constFirst());
+                    d->baseThumbCache.insert(path, vidThumb);
+                }
+            }
+
+            icon = vidThumb.isNull()
+                       ? QIcon::fromTheme(QLatin1String("video-x-generic"))
+                       : QIcon(QPixmap::fromImage(vidThumb));
         }
         else
         {
-            const QImage baseThumb = loadPreviewBaseImage(path, 192);
-            const int angle        = resolveEffectivePhotoAngle(path, d->settings, d->autoOrientCache, baseThumb);
-            icon                   = QIcon(QPixmap::fromImage(rotatePreviewByAngle(baseThumb, angle)));
+            QImage baseThumb = d->baseThumbCache.value(path);
+
+            if (baseThumb.isNull())
+            {
+                baseThumb = loadPreviewBaseImage(path, 192);
+
+                if (!baseThumb.isNull())
+                {
+                    d->baseThumbCache.insert(path, baseThumb);
+                }
+            }
+
+            const int angle = resolveEffectivePhotoAngle(path, d->settings, d->autoOrientCache, baseThumb);
+            icon            = QIcon(QPixmap::fromImage(rotatePreviewByAngle(baseThumb, angle)));
         }
 
         QListWidgetItem* const item = new QListWidgetItem(icon, QFileInfo(path).fileName(), d->thumbGrid);
@@ -520,6 +682,11 @@ void VidSlideImagesPage::slotOrderChanged()
 
 void VidSlideImagesPage::slotListSelectionChanged()
 {
+    if (d->syncingSelection)
+    {
+        return;
+    }
+
     const QModelIndex idx = d->imageList->listView()->currentIndex();
 
     if (!idx.isValid() || !d->settings)
@@ -592,8 +759,10 @@ void VidSlideImagesPage::slotDirectoryClicked()
         {
             firstPath            = urls.at(i).toLocalFile();
             const QModelIndex mi = d->imageList->listView()->model()->index(i, 0);
+            d->syncingSelection  = true;
             d->imageList->listView()->setCurrentIndex(mi);
             d->imageList->listView()->scrollTo(mi, QAbstractItemView::PositionAtTop);
+            d->syncingSelection  = false;
             break;
         }
     }
@@ -666,8 +835,31 @@ void VidSlideImagesPage::slotDirectoryRowsMoved()
     d->orderAdjusted = true;
 }
 
+void VidSlideImagesPage::stopVideoPreview()
+{
+    d->videoPreviewTimer.stop();
+    d->videoPreviewFrames.clear();
+    d->videoPreviewIdx = 0;
+}
+
+void VidSlideImagesPage::slotVideoPreviewTick()
+{
+    if (d->videoPreviewFrames.isEmpty())
+    {
+        d->videoPreviewTimer.stop();
+        return;
+    }
+
+    const QImage& frame  = d->videoPreviewFrames.at(d->videoPreviewIdx % d->videoPreviewFrames.size());
+    const QSize targetSz = d->previewLabel->size().expandedTo(QSize(220, 170));
+    d->previewLabel->setPixmap(QPixmap::fromImage(frame).scaled(targetSz, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+    d->videoPreviewIdx = (d->videoPreviewIdx + 1) % d->videoPreviewFrames.size();
+}
+
 void VidSlideImagesPage::slotThumbSelected(int row)
 {
+    stopVideoPreview();
+
     if (row < 0 || row >= d->thumbGrid->count())
     {
         d->currentFile.clear();
@@ -689,8 +881,27 @@ void VidSlideImagesPage::slotThumbSelected(int row)
     {
         d->currentFile    = path;
         d->currentBaseImg = QImage();
-        d->previewLabel->setPixmap(QIcon::fromTheme(QLatin1String("video-x-generic")).pixmap(96, 96));
-        d->orientInfoLabel->setText(QFileInfo(path).fileName());
+        d->orientInfoLabel->setText(QString::fromLatin1("[Video] %1").arg(QFileInfo(path).fileName()));
+
+        const QVector<QImage> frames = extractVideoPreviewFrames(
+            path, d->settings ? d->settings->ffmpegPath : QString(), 8, 560);
+
+        if (!frames.isEmpty())
+        {
+            d->videoPreviewFrames = frames;
+            d->videoPreviewIdx    = 0;
+            slotVideoPreviewTick();
+
+            if (frames.size() > 1)
+            {
+                d->videoPreviewTimer.start(450);
+            }
+        }
+        else
+        {
+            d->previewLabel->setPixmap(QIcon::fromTheme(QLatin1String("video-x-generic")).pixmap(96, 96));
+        }
+
         return;
     }
 
@@ -847,6 +1058,7 @@ bool VidSlideImagesPage::eventFilter(QObject* obj, QEvent* event)
 
 bool VidSlideImagesPage::validatePage()
 {
+    stopVideoPreview();
     const QList<QUrl> allUrls = d->imageList->imageUrls();
     QList<QUrl> kept;
     kept.reserve(allUrls.size());

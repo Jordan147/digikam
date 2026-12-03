@@ -699,13 +699,21 @@ void VidSlideVideoPage::initializePage()
     }
 
     QList<QUrl> previewUrls;
+    QList<int>  previewAngles;
     previewUrls.reserve(2);
+    previewAngles.reserve(2);
 
     for (const QUrl& url : std::as_const(d->settings->inputImages))
     {
-        if (!VidSlideSettings::isVideoFile(url.toLocalFile()))
+        const QString path = url.toLocalFile();
+
+        if (!path.isEmpty() && !VidSlideSettings::isVideoFile(path))
         {
+            bool isManual   = false;
+            const int saved = d->settings->savedOrientationFor(path, &isManual);
+            const int angle = isManual ? saved : (d->settings->enableAutoOrient ? saved : 0);
             previewUrls.append(url);
+            previewAngles.append(angle);
 
             if (previewUrls.size() >= 2)
             {
@@ -714,8 +722,10 @@ void VidSlideVideoPage::initializePage()
         }
     }
 
-    d->transPreview->setImagesList(previewUrls);
-    d->effPreview->setImagesList(previewUrls);
+    d->transPreview->setImagesList(previewUrls, d->settings->enableAutoOrient, previewAngles);
+    d->effPreview->setImagesList(previewUrls, d->settings->enableAutoOrient, previewAngles);
+    slotTransitionChanged();
+    slotEffectChanged();
 
     d->settings->syncDirectoryMetadata();
 

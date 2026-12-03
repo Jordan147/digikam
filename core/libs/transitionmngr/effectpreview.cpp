@@ -70,11 +70,14 @@ EffectPreview::~EffectPreview()
     delete d;
 }
 
-void EffectPreview::setImagesList(const QList<QUrl>& images)
+void EffectPreview::setImagesList(const QList<QUrl>& images,
+                                   bool autoOrient,
+                                   const QList<int>& manualAngles)
 {
     if (!images.isEmpty())
     {
-        d->mngr->setImage(FrameUtils::makeFramedImage(images[0].toLocalFile(), d->previewSize));
+        const int angle0 = manualAngles.value(0, -1);
+        d->mngr->setImage(FrameUtils::makeFramedImage(images[0].toLocalFile(), d->previewSize, autoOrient, angle0));
     }
     else
     {

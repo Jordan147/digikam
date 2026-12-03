@@ -59,11 +59,13 @@ private Q_SLOTS:
     void slotListSelectionChanged();
     void slotThumbSelected(int row);
     void slotThumbCheckChanged(QListWidgetItem* item);
+    void slotVideoPreviewTick();
 
 private:
 
     void populateDirectoryList(const QList<QUrl>& urls);
     void populateThumbGridForDir(const QString& dirKey, const QString& selectPath = QString());
+    void stopVideoPreview();
     void setManualRotationAngle(int targetAngle);
     void applyManualRotationDelta(int deltaDeg);
     void refreshNonManualThumbnails();
