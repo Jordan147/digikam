@@ -41,6 +41,7 @@ public:
     ~VidSlideImagesPage()   override;
 
     void initializePage()   override;
+    void cleanupPage()      override;
     bool validatePage()     override;
     bool isComplete() const override;
 

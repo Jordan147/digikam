@@ -37,6 +37,7 @@
 #include <QPixmap>
 #include <QSet>
 #include <QShortcut>
+#include <QTimer>
 #include <QTransform>
 #include <QVBoxLayout>
 
@@ -178,10 +179,13 @@ VidSlideImagesPage::VidSlideImagesPage(QWizard* const dialog, const QString& tit
     QHBoxLayout* const hsplit = new QHBoxLayout;
     hsplit->setSpacing(8);
 
-    // Left: Clickable & draggable directories
+    // Left column: Clickable & draggable directories + items list
+    QVBoxLayout* const leftCol = new QVBoxLayout;
+    leftCol->setSpacing(6);
+
     d->dirList = new QListWidget(container);
-    d->dirList->setMinimumWidth(160);
-    d->dirList->setMaximumWidth(230);
+    d->dirList->setMinimumWidth(180);
+    d->dirList->setMaximumWidth(270);
     d->dirList->setDragEnabled(true);
     d->dirList->setAcceptDrops(true);
     d->dirList->setDragDropMode(QAbstractItemView::InternalMove);
@@ -189,7 +193,6 @@ VidSlideImagesPage::VidSlideImagesPage(QWizard* const dialog, const QString& tit
     d->dirList->setDefaultDropAction(Qt::MoveAction);
     d->dirList->setToolTip(i18n("Click a directory to preview its photos, or drag and drop to reorder directories."));
 
-    // Middle: Items list (drag-and-drop reorderable)
     d->imageList = new DItemsList(container);
     d->imageList->setObjectName(QLatin1String("VideoSlideshow ImagesList"));
     d->imageList->setControlButtonsPlacement(DItemsList::ControlButtonsBelow);
@@ -197,19 +200,22 @@ VidSlideImagesPage::VidSlideImagesPage(QWizard* const dialog, const QString& tit
     d->imageList->listView()->setSelectionMode(QAbstractItemView::ExtendedSelection);
     d->imageList->listView()->installEventFilter(this);
 
-    // Right: Directory all-photos thumbnail grid (checkable + rotatable) + enlarged preview
-    QFrame* const previewFrame = new QFrame(container);
-    previewFrame->setFrameShape(QFrame::StyledPanel);
-    previewFrame->setMinimumWidth(300);
-    QVBoxLayout* const pbox    = new QVBoxLayout(previewFrame);
-    pbox->setContentsMargins(6, 6, 6, 6);
-    pbox->setSpacing(6);
+    leftCol->addWidget(d->dirList, 4);
+    leftCol->addWidget(d->imageList, 6);
 
-    QLabel* const pTitle = new QLabel(i18n("Directory Photos (Check to Include, Shift+Arrows to Rotate)"), previewFrame);
+    // Middle column: Directory all-photos thumbnail grid (checkable + rotatable)
+    QFrame* const thumbFrame = new QFrame(container);
+    thumbFrame->setFrameShape(QFrame::StyledPanel);
+    thumbFrame->setMinimumWidth(260);
+    QVBoxLayout* const tbox  = new QVBoxLayout(thumbFrame);
+    tbox->setContentsMargins(6, 6, 6, 6);
+    tbox->setSpacing(6);
+
+    QLabel* const pTitle = new QLabel(i18n("Directory Photos (Check to Include, Shift+Arrows to Rotate)"), thumbFrame);
     pTitle->setAlignment(Qt::AlignCenter);
     pTitle->setWordWrap(true);
 
-    d->thumbGrid = new QListWidget(previewFrame);
+    d->thumbGrid = new QListWidget(thumbFrame);
     d->thumbGrid->setViewMode(QListView::IconMode);
     d->thumbGrid->setResizeMode(QListView::Adjust);
     d->thumbGrid->setMovement(QListView::Static);
@@ -219,12 +225,22 @@ VidSlideImagesPage::VidSlideImagesPage(QWizard* const dialog, const QString& tit
     d->thumbGrid->setUniformItemSizes(true);
     d->thumbGrid->setWrapping(true);
     d->thumbGrid->setFlow(QListView::LeftToRight);
-    d->thumbGrid->setMinimumHeight(180);
     d->thumbGrid->installEventFilter(this);
+
+    tbox->addWidget(pTitle, 0);
+    tbox->addWidget(d->thumbGrid, 10);
+
+    // Right column: Enlarged original photo preview when clicking a thumbnail
+    QFrame* const previewFrame = new QFrame(container);
+    previewFrame->setFrameShape(QFrame::StyledPanel);
+    previewFrame->setMinimumWidth(280);
+    QVBoxLayout* const pbox    = new QVBoxLayout(previewFrame);
+    pbox->setContentsMargins(6, 6, 6, 6);
+    pbox->setSpacing(6);
 
     d->previewLabel = new QLabel(previewFrame);
     d->previewLabel->setAlignment(Qt::AlignCenter);
-    d->previewLabel->setMinimumSize(240, 170);
+    d->previewLabel->setMinimumSize(260, 240);
     d->previewLabel->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     d->previewLabel->setText(i18n("Select a photo to preview"));
 
@@ -232,13 +248,11 @@ VidSlideImagesPage::VidSlideImagesPage(QWizard* const dialog, const QString& tit
     d->orientInfoLabel->setAlignment(Qt::AlignCenter);
     d->orientInfoLabel->setWordWrap(true);
 
-    pbox->addWidget(pTitle, 0);
-    pbox->addWidget(d->thumbGrid, 5);
-    pbox->addWidget(d->previewLabel, 5);
+    pbox->addWidget(d->previewLabel, 10);
     pbox->addWidget(d->orientInfoLabel, 0);
 
-    hsplit->addWidget(d->dirList, 2);
-    hsplit->addWidget(d->imageList, 4);
+    hsplit->addLayout(leftCol, 3);
+    hsplit->addWidget(thumbFrame, 4);
     hsplit->addWidget(previewFrame, 4);
 
     vbox->addWidget(desc, 0);
@@ -295,6 +309,20 @@ void VidSlideImagesPage::setItemsList(const QList<QUrl>& urls)
     d->imageList->slotAddImages(urls);
 }
 
+void VidSlideImagesPage::cleanupPage()
+{
+    d->dirList->clear();
+    d->imageList->listView()->clear();
+    d->thumbGrid->clear();
+    d->previewLabel->setPixmap(QPixmap());
+    d->previewLabel->setText(i18n("Select a photo to preview"));
+    d->orientInfoLabel->clear();
+    d->activeDirKey.clear();
+    d->currentFile.clear();
+    d->currentBaseImg = QImage();
+    DWizardPage::cleanupPage();
+}
+
 void VidSlideImagesPage::initializePage()
 {
     d->orderAdjusted = false;
@@ -303,6 +331,12 @@ void VidSlideImagesPage::initializePage()
     d->activeDirKey.clear();
     d->currentFile.clear();
     d->currentBaseImg = QImage();
+
+    d->dirList->clear();
+    d->thumbGrid->clear();
+    d->previewLabel->setPixmap(QPixmap());
+    d->previewLabel->setText(i18n("Select a photo to preview"));
+    d->orientInfoLabel->clear();
 
     d->imageList->setIface(d->settings->iface);
     d->imageList->listView()->clear();
@@ -339,11 +373,17 @@ void VidSlideImagesPage::initializePage()
             d->imageList->listView()->setCurrentIndex(d->imageList->listView()->model()->index(0, 0));
         }
 
-        populateThumbGridForDir(firstSub, urls.first().toLocalFile());
+        const QString firstPath = urls.first().toLocalFile();
+        QTimer::singleShot(0, this, [this, firstSub, firstPath]()
+        {
+            if (isVisible())
+            {
+                populateThumbGridForDir(firstSub, firstPath);
+            }
+        });
     }
     else
     {
-        d->thumbGrid->clear();
         slotThumbSelected(-1);
     }
 }
