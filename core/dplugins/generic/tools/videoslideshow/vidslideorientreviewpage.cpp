@@ -335,7 +335,38 @@ void VidSlideOrientReviewPage::initializePage()
         grouped[albumName].append(path);
     }
 
-    std::sort(d->albumOrder.begin(), d->albumOrder.end(), VidSlideSettings::compareSubdirNames);
+    const QStringList preferredOrder = d->settings->orderedSubdirectories();
+    QStringList finalOrder;
+    QSet<QString> addedAlbums;
+
+    if (d->settings->preserveCustomItemOrder)
+    {
+        finalOrder = d->albumOrder;
+    }
+    else
+    {
+        for (const QString& sub : preferredOrder)
+        {
+            if (d->albumPhotos.contains(sub) && !addedAlbums.contains(sub))
+            {
+                addedAlbums.insert(sub);
+                finalOrder.append(sub);
+            }
+        }
+
+        std::sort(d->albumOrder.begin(), d->albumOrder.end(), VidSlideSettings::compareSubdirNames);
+
+        for (const QString& alb : std::as_const(d->albumOrder))
+        {
+            if (!addedAlbums.contains(alb))
+            {
+                addedAlbums.insert(alb);
+                finalOrder.append(alb);
+            }
+        }
+
+        d->albumOrder = finalOrder;
+    }
     d->albumPhotos = grouped;
 
     d->albumList->setUpdatesEnabled(false);

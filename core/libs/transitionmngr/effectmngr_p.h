@@ -57,6 +57,10 @@ public:
 
     bool                                          eff_isRunning = false;
     EffectMngr::EffectType                        eff_curEffect = EffectMngr::None;
+    QString                                       eff_externalId;
+    QString                                       eff_ffmpegPath;
+    QVector<QImage>                               eff_externalFrames;
+    int                                           eff_externalIndex = 0;
 
     int                                           eff_step      = 0;
     int                                           eff_imgFrames = 125;
@@ -85,6 +89,14 @@ private:
     int effectKenBurnsPanRL(bool aInit);
     int effectKenBurnsPanTB(bool aInit);
     int effectKenBurnsPanBT(bool aInit);
+    int effectKenBurnsZoomInDiagTL(bool aInit);
+    int effectKenBurnsZoomInDiagBR(bool aInit);
+    int effectKenBurnsSwingLR(bool aInit);
+    int effectKenBurnsPulse(bool aInit);
+    int effectVignetteWarm(bool aInit);
+    int effectSepiaTone(bool aInit);
+    int effectBlackAndWhite(bool aInit);
+    int effectExternal(bool aInit);
 
     void updateCurrentFrame(const QRectF& area);
 };

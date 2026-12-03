@@ -98,10 +98,10 @@ QList<SlideSegment> buildSegments(const VidSlideSettings* const settings)
     }
 
     const QString rootDir        = settings->detectRootDirectory();
-    const QStringList sortedSubs = settings->detectSubdirectories();
+    const QStringList sortedSubs = settings->orderedSubdirectories();
     QList<QUrl> orderedUrls;
 
-    if (sortedSubs.isEmpty())
+    if (settings->preserveCustomItemOrder || sortedSubs.isEmpty())
     {
         orderedUrls = settings->inputImages;
     }

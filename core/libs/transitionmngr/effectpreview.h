@@ -41,6 +41,7 @@ public:
     void setImagesList(const QList<QUrl>& images);
 
     void startPreview(EffectMngr::EffectType eff);
+    void startExternalPreview(const QString& externalId, const QString& ffmpegPath = QString());
     void stopPreview();
 
 private Q_SLOTS:

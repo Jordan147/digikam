@@ -44,6 +44,16 @@ public:
 
     void setItemsList(const QList<QUrl>& urls);
 
+private Q_SLOTS:
+
+    void slotOrderChanged();
+    void slotMoveAlbumUp();
+    void slotMoveAlbumDown();
+
+private:
+
+    void moveSelectedAlbum(int direction);
+
 private:
 
     class Private;

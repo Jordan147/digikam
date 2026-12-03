@@ -28,14 +28,23 @@ void EffectMngr::Private::registerEffects()
     eff_effectList.insert(EffectMngr::KenBurnsZoomOut, &EffectMngr::Private::effectKenBurnsZoomOut);
     eff_effectList.insert(EffectMngr::KenBurnsPanLR,   &EffectMngr::Private::effectKenBurnsPanLR);
     eff_effectList.insert(EffectMngr::KenBurnsPanRL,   &EffectMngr::Private::effectKenBurnsPanRL);
-    eff_effectList.insert(EffectMngr::KenBurnsPanTB,   &EffectMngr::Private::effectKenBurnsPanTB);
-    eff_effectList.insert(EffectMngr::KenBurnsPanBT,   &EffectMngr::Private::effectKenBurnsPanBT);
+    eff_effectList.insert(EffectMngr::KenBurnsPanTB,          &EffectMngr::Private::effectKenBurnsPanTB);
+    eff_effectList.insert(EffectMngr::KenBurnsPanBT,          &EffectMngr::Private::effectKenBurnsPanBT);
+    eff_effectList.insert(EffectMngr::KenBurnsZoomInDiagTL,   &EffectMngr::Private::effectKenBurnsZoomInDiagTL);
+    eff_effectList.insert(EffectMngr::KenBurnsZoomInDiagBR,   &EffectMngr::Private::effectKenBurnsZoomInDiagBR);
+    eff_effectList.insert(EffectMngr::KenBurnsSwingLR,        &EffectMngr::Private::effectKenBurnsSwingLR);
+    eff_effectList.insert(EffectMngr::KenBurnsPulse,          &EffectMngr::Private::effectKenBurnsPulse);
+    eff_effectList.insert(EffectMngr::VignetteWarm,           &EffectMngr::Private::effectVignetteWarm);
+    eff_effectList.insert(EffectMngr::SepiaTone,              &EffectMngr::Private::effectSepiaTone);
+    eff_effectList.insert(EffectMngr::BlackAndWhite,          &EffectMngr::Private::effectBlackAndWhite);
+    eff_effectList.insert(EffectMngr::External,               &EffectMngr::Private::effectExternal);
 }
 
 EffectMngr::EffectType EffectMngr::Private::getRandomEffect() const
 {
     QList<EffectMngr::EffectType> effs = eff_effectList.keys();
-    effs.removeAt(effs.indexOf(EffectMngr::None));
+    effs.removeAll(EffectMngr::None);
+    effs.removeAll(EffectMngr::External);
 
     int i = QRandomGenerator::global()->bounded(effs.count());
 

@@ -16,9 +16,16 @@
 
 // Qt includes
 
+#include <QAbstractItemModel>
+#include <QAbstractItemView>
+#include <QDir>
+#include <QFileInfo>
+#include <QHBoxLayout>
 #include <QIcon>
-#include <QPixmap>
 #include <QLabel>
+#include <QPixmap>
+#include <QPushButton>
+#include <QSet>
 #include <QVBoxLayout>
 
 // KDE includes
@@ -49,9 +56,12 @@ public:
         }
     }
 
-    DItemsList*       imageList = nullptr;
-    VidSlideWizard*   wizard    = nullptr;
-    VidSlideSettings* settings  = nullptr;
+    DItemsList*       imageList      = nullptr;
+    QPushButton*      moveAlbumUpBtn = nullptr;
+    QPushButton*      moveAlbumDnBtn = nullptr;
+    bool              orderAdjusted  = false;
+    VidSlideWizard*   wizard         = nullptr;
+    VidSlideSettings* settings       = nullptr;
 };
 
 VidSlideImagesPage::VidSlideImagesPage(QWizard* const dialog, const QString& title)
@@ -75,15 +85,37 @@ VidSlideImagesPage::VidSlideImagesPage(QWizard* const dialog, const QString& tit
     d->imageList       = new DItemsList(container);
     d->imageList->setObjectName(QLatin1String("VideoSlideshow ImagesList"));
     d->imageList->setControlButtonsPlacement(DItemsList::ControlButtonsBelow);
+    d->imageList->listView()->setDragDropMode(QAbstractItemView::InternalMove);
+    d->imageList->listView()->setSelectionMode(QAbstractItemView::ExtendedSelection);
+
+    QHBoxLayout* const albumOrderRow = new QHBoxLayout;
+    d->moveAlbumUpBtn = new QPushButton(i18n("Move Album Up"), container);
+    d->moveAlbumDnBtn = new QPushButton(i18n("Move Album Down"), container);
+    d->moveAlbumUpBtn->setToolTip(i18n("Move the entire album/directory of the selected item up in the list."));
+    d->moveAlbumDnBtn->setToolTip(i18n("Move the entire album/directory of the selected item down in the list."));
+    albumOrderRow->addStretch(10);
+    albumOrderRow->addWidget(d->moveAlbumUpBtn);
+    albumOrderRow->addWidget(d->moveAlbumDnBtn);
 
     vbox->addWidget(desc, 0);
     vbox->addWidget(d->imageList, 10);
+    vbox->addLayout(albumOrderRow, 0);
 
     setPageWidget(container);
     setLeftBottomPix(QIcon::fromTheme(QLatin1String("view-list-details")));
 
     connect(d->imageList, SIGNAL(signalImageListChanged()),
             this, SIGNAL(completeChanged()));
+    connect(d->imageList, SIGNAL(signalMoveUpItem()),
+            this, SLOT(slotOrderChanged()));
+    connect(d->imageList, SIGNAL(signalMoveDownItem()),
+            this, SLOT(slotOrderChanged()));
+    connect(d->imageList->listView()->model(), &QAbstractItemModel::rowsMoved,
+            this, &VidSlideImagesPage::slotOrderChanged);
+    connect(d->moveAlbumUpBtn, &QPushButton::clicked,
+            this, &VidSlideImagesPage::slotMoveAlbumUp);
+    connect(d->moveAlbumDnBtn, &QPushButton::clicked,
+            this, &VidSlideImagesPage::slotMoveAlbumDown);
 }
 
 VidSlideImagesPage::~VidSlideImagesPage()
@@ -98,6 +130,7 @@ void VidSlideImagesPage::setItemsList(const QList<QUrl>& urls)
 
 void VidSlideImagesPage::initializePage()
 {
+    d->orderAdjusted = false;
     d->imageList->setIface(d->settings->iface);
     d->imageList->listView()->clear();
 
@@ -111,6 +144,103 @@ void VidSlideImagesPage::initializePage()
     }
 }
 
+void VidSlideImagesPage::slotOrderChanged()
+{
+    d->orderAdjusted = true;
+}
+
+void VidSlideImagesPage::slotMoveAlbumUp()
+{
+    moveSelectedAlbum(-1);
+}
+
+void VidSlideImagesPage::slotMoveAlbumDown()
+{
+    moveSelectedAlbum(1);
+}
+
+void VidSlideImagesPage::moveSelectedAlbum(int direction)
+{
+    const QList<QUrl> urls = d->imageList->imageUrls();
+
+    if (urls.isEmpty() || !d->settings)
+    {
+        return;
+    }
+
+    const int curRow = d->imageList->listView()->currentIndex().row();
+
+    if (curRow < 0 || curRow >= urls.size())
+    {
+        return;
+    }
+
+    const QString rootDir = d->settings->detectRootDirectory();
+    auto albumKeyOf = [&](const QUrl& u) -> QString
+    {
+        QString sub = d->settings->subdirectoryForUrl(u, rootDir);
+
+        if (sub.isEmpty())
+        {
+            sub = QFileInfo(u.toLocalFile()).dir().dirName();
+        }
+
+        return sub;
+    };
+
+    QStringList albumOrder;
+    QHash<QString, QList<QUrl>> grouped;
+
+    for (const QUrl& u : urls)
+    {
+        const QString key = albumKeyOf(u);
+
+        if (!grouped.contains(key))
+        {
+            albumOrder.append(key);
+        }
+
+        grouped[key].append(u);
+    }
+
+    const QString targetKey = albumKeyOf(urls.at(curRow));
+    const int idx           = albumOrder.indexOf(targetKey);
+    const int nextIdx       = idx + direction;
+
+    if (idx < 0 || nextIdx < 0 || nextIdx >= albumOrder.size())
+    {
+        return;
+    }
+
+    albumOrder.swapItemsAt(idx, nextIdx);
+
+    QList<QUrl> reordered;
+    reordered.reserve(urls.size());
+    int newFocusRow = 0;
+
+    for (const QString& key : std::as_const(albumOrder))
+    {
+        if (key == targetKey)
+        {
+            newFocusRow = reordered.size();
+        }
+
+        reordered.append(grouped.value(key));
+    }
+
+    d->imageList->listView()->clear();
+    d->imageList->slotAddImages(reordered);
+
+    if (newFocusRow >= 0 && newFocusRow < d->imageList->listView()->model()->rowCount())
+    {
+        const QModelIndex mi = d->imageList->listView()->model()->index(newFocusRow, 0);
+        d->imageList->listView()->setCurrentIndex(mi);
+        d->imageList->listView()->scrollTo(mi);
+    }
+
+    d->orderAdjusted = true;
+}
+
 bool VidSlideImagesPage::validatePage()
 {
     if (d->imageList->imageUrls().isEmpty())
@@ -119,6 +249,27 @@ bool VidSlideImagesPage::validatePage()
     }
 
     d->wizard->settings()->inputImages = d->imageList->imageUrls();
+
+    if (d->orderAdjusted)
+    {
+        d->wizard->settings()->preserveCustomItemOrder = true;
+        const QString rootDir = d->wizard->settings()->detectRootDirectory();
+        QStringList newSubOrder;
+        QSet<QString> seen;
+
+        for (const QUrl& url : std::as_const(d->wizard->settings()->inputImages))
+        {
+            const QString sub = d->wizard->settings()->subdirectoryForUrl(url, rootDir);
+
+            if (!sub.isEmpty() && !seen.contains(sub))
+            {
+                seen.insert(sub);
+                newSubOrder.append(sub);
+            }
+        }
+
+        d->wizard->settings()->subdirOrder = newSubOrder;
+    }
 
     return true;
 }

@@ -126,6 +126,7 @@ void FFmpegLauncher::encodeFrames()
         vfFilters << QString::fromLatin1("fps=%1").arg(fps);
 
         QString cropExpr;
+        QString extraFilter;
 
         switch (m_settings->vEffect)
         {
@@ -159,6 +160,42 @@ void FFmpegLauncher::encodeFrames()
                                .arg(segF);
                 break;
 
+            case EffectMngr::KenBurnsZoomInDiagTL:
+                cropExpr = QString::fromLatin1("crop=w='iw/(1+0.14*mod(n,%1)/%1)':h='ih/(1+0.14*mod(n,%1)/%1)':x='(iw-ow)*0.25*mod(n,%1)/%1':y='(ih-oh)*0.25*mod(n,%1)/%1'")
+                               .arg(segF);
+                break;
+
+            case EffectMngr::KenBurnsZoomInDiagBR:
+                cropExpr = QString::fromLatin1("crop=w='iw/(1+0.14*mod(n,%1)/%1)':h='ih/(1+0.14*mod(n,%1)/%1)':x='(iw-ow)*(1-0.25*mod(n,%1)/%1)':y='(ih-oh)*(1-0.25*mod(n,%1)/%1)'")
+                               .arg(segF);
+                break;
+
+            case EffectMngr::KenBurnsSwingLR:
+                cropExpr = QString::fromLatin1("crop=w='iw/1.12':h='ih/1.12':x='(iw-ow)*(0.5+0.45*sin(6.28318*mod(n,%1)/%1))':y='(ih-oh)/2'")
+                               .arg(segF);
+                break;
+
+            case EffectMngr::KenBurnsPulse:
+                cropExpr = QString::fromLatin1("crop=w='iw/(1+0.12*sin(3.14159*mod(n,%1)/%1))':h='ih/(1+0.12*sin(3.14159*mod(n,%1)/%1))':x='(iw-ow)/2':y='(ih-oh)/2'")
+                               .arg(segF);
+                break;
+
+            case EffectMngr::VignetteWarm:
+                extraFilter = QLatin1String("vignette=PI/4,eq=gamma_r=1.08:gamma_b=0.92");
+                break;
+
+            case EffectMngr::SepiaTone:
+                extraFilter = QLatin1String("colorchannelmixer=.393:.769:.189:0:.349:.686:.168:0:.272:.534:.131");
+                break;
+
+            case EffectMngr::BlackAndWhite:
+                extraFilter = QLatin1String("hue=s=0");
+                break;
+
+            case EffectMngr::External:
+                extraFilter = EffectMngr::ffmpegFilterForExternalEffect(m_settings->externalEffectId, ffmpegBin);
+                break;
+
             case EffectMngr::Random:
             default:
                 cropExpr = QString::fromLatin1("crop=w='iw/(1+0.12*abs(sin(n*3.14159/%1)))':h='ih/(1+0.12*abs(sin(n*3.14159/%1)))':x='(iw-ow)*(0.5+0.4*sin(n*0.025))':y='(ih-oh)*(0.5+0.4*cos(n*0.021))'")
@@ -166,8 +203,16 @@ void FFmpegLauncher::encodeFrames()
                 break;
         }
 
-        vfFilters << cropExpr
-                  << QString::fromLatin1("scale=%1:%2").arg(outW).arg(outH);
+        if (!cropExpr.isEmpty())
+        {
+            vfFilters << cropExpr
+                      << QString::fromLatin1("scale=%1:%2").arg(outW).arg(outH);
+        }
+
+        if (!extraFilter.isEmpty())
+        {
+            vfFilters << extraFilter;
+        }
     }
 
     if (m_settings->equalize)

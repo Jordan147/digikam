@@ -76398,3 +76398,37 @@ msgstr "郵票齒狀邊緣"
 
 msgid "Auto-Import"
 msgstr "自動帶入套件"
+
+msgctxt "Effect: KenBurnsZoomInDiagTL"
+msgid "Ken Burns - Zoom In Diagonal Top-Left"
+msgstr "Ken Burns - 斜向左上放大"
+
+msgctxt "Effect: KenBurnsZoomInDiagBR"
+msgid "Ken Burns - Zoom In Diagonal Bottom-Right"
+msgstr "Ken Burns - 斜向右下放大"
+
+msgctxt "Effect: KenBurnsSwingLR"
+msgid "Ken Burns - Gentle Swing Left-Right"
+msgstr "Ken Burns - 左右輕柔搖擺"
+
+msgctxt "Effect: KenBurnsPulse"
+msgid "Ken Burns - Breathing Pulse"
+msgstr "Ken Burns - 呼吸脈動縮放"
+
+msgctxt "Effect: VignetteWarm"
+msgid "Warm Vignette"
+msgstr "暖色暗角暈影"
+
+msgctxt "Effect: SepiaTone"
+msgid "Classic Sepia Tone"
+msgstr "經典懷舊棕褐色"
+
+msgctxt "Effect: BlackAndWhite"
+msgid "Classic Black & White"
+msgstr "經典黑白單色"
+
+msgid "Move Album Up"
+msgstr "相簿上移"
+
+msgid "Move Album Down"
+msgstr "相簿下移"

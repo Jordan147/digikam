@@ -226,6 +226,7 @@ public:
     QString     detectRootDirectory()    const;
     QString     detectTopLevelName()     const;
     QStringList detectSubdirectories()   const;
+    QStringList orderedSubdirectories()  const;
     QString     subdirectoryForUrl(const QUrl& url, const QString& rootDir) const;
     void        syncDirectoryMetadata();
     QString     materialCacheDir()       const;
@@ -295,6 +296,8 @@ public:
 
     bool                              enableSubdirPrefaces = true;              ///< Insert section preface when subdirectory changes.
     QMap<QString, SubdirPreface>      subdirPrefaces;                           ///< Per-subdirectory preface settings.
+    QStringList                       subdirOrder;                              ///< User-adjusted subdirectory/album playback order.
+    bool                              preserveCustomItemOrder = false;          ///< Preserve exact item order from Images List page.
 
     bool                              enableVideoClips     = true;              ///< Support video files with automatic story clipping.
     int                               videoClipCount       = 3;                 ///< Number of story segments to clip per video.
@@ -307,6 +310,7 @@ public:
     QStringList                       discardedMaterials;                       ///< Cache keys explicitly marked for discard.
     double                            totalDurationSec     = 0.0;               ///< Planned output video duration in seconds for encoding progress.
     QString                           externalTransitionId;                     ///< Discovered system/plugin transition identifier when transition == External.
+    QString                           externalEffectId;                         ///< Discovered system/plugin display effect identifier when vEffect == External.
 };
 
 } // namespace Digikam

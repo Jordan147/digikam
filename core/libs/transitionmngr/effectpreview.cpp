@@ -39,6 +39,8 @@ public:
     QTimer                 effTimer;
     EffectMngr*            mngr         = nullptr;
     EffectMngr::EffectType curEffect    = EffectMngr::None;
+    QString                curExternalId;
+    QString                curFfmpegPath;
     QSize                  previewSize  = QSize(192, 144);
 };
 
@@ -86,7 +88,18 @@ void EffectPreview::startPreview(EffectMngr::EffectType eff)
 {
     stopPreview();
     d->curEffect = eff;
+    d->curExternalId.clear();
     d->mngr->setEffect(eff);
+    d->effTimer.start(50);
+}
+
+void EffectPreview::startExternalPreview(const QString& externalId, const QString& ffmpegPath)
+{
+    stopPreview();
+    d->curEffect     = EffectMngr::External;
+    d->curExternalId = externalId;
+    d->curFfmpegPath = ffmpegPath;
+    d->mngr->setExternalEffect(externalId, ffmpegPath);
     d->effTimer.start(50);
 }
 
@@ -111,7 +124,14 @@ void EffectPreview::stopPreview()
 
 void EffectPreview::slotRestart()
 {
-    startPreview(d->curEffect);
+    if (d->curEffect == EffectMngr::External && !d->curExternalId.isEmpty())
+    {
+        startExternalPreview(d->curExternalId, d->curFfmpegPath);
+    }
+    else
+    {
+        startPreview(d->curEffect);
+    }
 }
 
 } // namespace Digikam

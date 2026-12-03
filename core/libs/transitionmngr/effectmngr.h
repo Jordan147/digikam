@@ -43,7 +43,23 @@ public:
         KenBurnsPanRL,
         KenBurnsPanTB,
         KenBurnsPanBT,
-        Random
+        KenBurnsZoomInDiagTL,
+        KenBurnsZoomInDiagBR,
+        KenBurnsSwingLR,
+        KenBurnsPulse,
+        VignetteWarm,
+        SepiaTone,
+        BlackAndWhite,
+        Random,
+        External = 1000
+    };
+
+    struct SystemEffectInfo
+    {
+        QString id;
+        QString name;
+        QString vfFilter;
+        QString source;
     };
 
 public:
@@ -53,12 +69,16 @@ public:
 
     void setOutputSize(const QSize& size);
     void setEffect(EffectType eff);
+    void setExternalEffect(const QString& externalId, const QString& ffmpegPath = QString());
     void setImage(const QImage& img);
     void setFrames(int ifrms);
 
     QImage currentFrame(int& tmout);
 
-    static QMap<EffectType, QString> effectNames();
+    static QMap<EffectType, QString>   effectNames();
+    static QList<SystemEffectInfo>     discoverSystemEffects(const QString& ffmpegPath = QString());
+    static QString                     ffmpegFilterForExternalEffect(const QString& externalId,
+                                                                     const QString& ffmpegPath = QString());
 
 private:
 

@@ -62,6 +62,7 @@ void VidSlideSettings::readSettings(const KConfigGroup& group)
                    (int)MP4);
     vEffect      = (EffectMngr::EffectType)group.readEntry("VEffect",
                    (int)EffectMngr::None);
+    externalEffectId     = group.readEntry("ExternalEffectId", QString());
     abitRate     = group.readEntry("ABitRate",
                    64000);
     transition   = (TransitionMngr::TransType)group.readEntry("Transition",
@@ -101,7 +102,8 @@ void VidSlideSettings::writeSettings(KConfigGroup& group)
     group.writeEntry("VCodec",       (int)vCodec);
     group.writeEntry("VType",        (int)vType);
     group.writeEntry("VFormat",      (int)vFormat);
-    group.writeEntry("VEffect",      (int)vEffect);
+    group.writeEntry("VEffect",              (int)vEffect);
+    group.writeEntry("ExternalEffectId",     externalEffectId);
     group.writeEntry("Transition",           (int)transition);
     group.writeEntry("ExternalTransitionId", externalTransitionId);
     group.writeEntry("ABitRate",     abitRate);
@@ -1077,6 +1079,39 @@ QStringList VidSlideSettings::detectSubdirectories() const
     std::sort(subdirs.begin(), subdirs.end(), VidSlideSettings::compareSubdirNames);
 
     return subdirs;
+}
+
+QStringList VidSlideSettings::orderedSubdirectories() const
+{
+    const QStringList detected = detectSubdirectories();
+
+    if (subdirOrder.isEmpty())
+    {
+        return detected;
+    }
+
+    QStringList ordered;
+    QSet<QString> valid(detected.cbegin(), detected.cend());
+    QSet<QString> added;
+
+    for (const QString& sub : std::as_const(subdirOrder))
+    {
+        if (valid.contains(sub) && !added.contains(sub))
+        {
+            added.insert(sub);
+            ordered.append(sub);
+        }
+    }
+
+    for (const QString& sub : detected)
+    {
+        if (!added.contains(sub))
+        {
+            ordered.append(sub);
+        }
+    }
+
+    return ordered;
 }
 
 void VidSlideSettings::syncDirectoryMetadata()

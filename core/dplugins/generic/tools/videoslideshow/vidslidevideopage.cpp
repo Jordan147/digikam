@@ -74,7 +74,8 @@ public:
     QComboBox*         codecVal     = nullptr;
     QComboBox*         transVal     = nullptr;
     QPushButton*       autoImportTransBtn = nullptr;
-    QComboBox*         effVal          = nullptr;
+    QComboBox*         effVal             = nullptr;
+    QPushButton*       autoImportEffBtn   = nullptr;
     QCheckBox*         prologueCheck   = nullptr;
     QLineEdit*         prologueEdit    = nullptr;
     QCheckBox*         videoClipsCheck  = nullptr;
@@ -85,6 +86,9 @@ public:
     QTreeWidget*       subdirTree       = nullptr;
     QPushButton*       selectAllSubBtn  = nullptr;
     QPushButton*       clearAllSubBtn   = nullptr;
+    QPushButton*       moveSubUpBtn     = nullptr;
+    QPushButton*       moveSubDownBtn   = nullptr;
+    bool               subdirOrderChanged = false;
     QLabel*            duration         = nullptr;
     VidSlideWizard*    wizard       = nullptr;
     VidSlideSettings*  settings     = nullptr;
@@ -192,17 +196,12 @@ VidSlideVideoPage::VidSlideVideoPage(QWizard* const dialog, const QString& title
     effLabel->setText(i18n("Type:"));
     d->effVal               = new QComboBox(effGrp);
     d->effVal->setEditable(false);
-
-    QMap<EffectMngr::EffectType, QString> map6                = EffectMngr::effectNames();
-    QMap<EffectMngr::EffectType, QString>::const_iterator it6 = map6.constBegin();
-
-    while (it6 != map6.constEnd())
-    {
-        d->effVal->insertItem((int)it6.key(), it6.value(), (int)it6.key());
-        ++it6;
-    }
-
     effLabel->setBuddy(d->effVal);
+
+    d->autoImportEffBtn     = new QPushButton(i18n("Auto-Import"), effGrp);
+    d->autoImportEffBtn->setToolTip(i18n("Automatically discover and import system FFmpeg video filters and external effect_plugins/*.json packages."));
+
+    populateEffects();
 
     QLabel* const effNote  = new QLabel(effGrp);
     effNote->setWordWrap(true);
@@ -213,10 +212,11 @@ VidSlideVideoPage::VidSlideVideoPage(QWizard* const dialog, const QString& title
     d->effPreview              = new EffectPreview(effGrp);
     QGridLayout* const effGrid = new QGridLayout(effGrp);
     effGrid->setSpacing(layoutSpacing());
-    effGrid->addWidget(effLabel,      0, 0, 1, 1);
-    effGrid->addWidget(d->effVal,     0, 1, 1, 1);
-    effGrid->addWidget(effNote,       1, 0, 1, 2);
-    effGrid->addWidget(d->effPreview, 0, 2, 2, 1);
+    effGrid->addWidget(effLabel,            0, 0, 1, 1);
+    effGrid->addWidget(d->effVal,           0, 1, 1, 1);
+    effGrid->addWidget(d->autoImportEffBtn, 0, 2, 1, 1);
+    effGrid->addWidget(effNote,             1, 0, 1, 3);
+    effGrid->addWidget(d->effPreview,       0, 3, 2, 1);
     effGrid->setColumnStretch(1, 10);
     effGrid->setRowStretch(1, 10);
 
@@ -308,12 +308,16 @@ VidSlideVideoPage::VidSlideVideoPage(QWizard* const dialog, const QString& title
     d->autoOrientCheck         = new QCheckBox(i18n("Automatically upright-orient photos (people, sky, buildings, cars, trees, animals)"), storyGrp);
 
     d->subdirPrefCheck         = new QCheckBox(i18n("Insert chapter preface when switching subdirectories:"), storyGrp);
+    d->moveSubUpBtn            = new QPushButton(i18n("Move Up"), storyGrp);
+    d->moveSubDownBtn          = new QPushButton(i18n("Move Down"), storyGrp);
     d->selectAllSubBtn         = new QPushButton(i18n("Select All"), storyGrp);
     d->clearAllSubBtn          = new QPushButton(i18n("Clear All"), storyGrp);
 
     QHBoxLayout* const subHdrRow = new QHBoxLayout;
     subHdrRow->addWidget(d->subdirPrefCheck);
     subHdrRow->addStretch(10);
+    subHdrRow->addWidget(d->moveSubUpBtn);
+    subHdrRow->addWidget(d->moveSubDownBtn);
     subHdrRow->addWidget(d->selectAllSubBtn);
     subHdrRow->addWidget(d->clearAllSubBtn);
 
@@ -357,6 +361,12 @@ VidSlideVideoPage::VidSlideVideoPage(QWizard* const dialog, const QString& title
     connect(d->subdirPrefCheck, SIGNAL(toggled(bool)),
             d->clearAllSubBtn, SLOT(setEnabled(bool)));
 
+    connect(d->moveSubUpBtn, &QPushButton::clicked,
+            this, &VidSlideVideoPage::slotMoveSubdirUp);
+
+    connect(d->moveSubDownBtn, &QPushButton::clicked,
+            this, &VidSlideVideoPage::slotMoveSubdirDown);
+
     connect(d->selectAllSubBtn, SIGNAL(clicked()),
             this, SLOT(slotSelectAllSubdirs()));
 
@@ -395,6 +405,9 @@ VidSlideVideoPage::VidSlideVideoPage(QWizard* const dialog, const QString& title
 
     connect(d->effVal, SIGNAL(currentIndexChanged(int)),
             this, SLOT(slotEffectChanged()));
+
+    connect(d->autoImportEffBtn, &QPushButton::clicked,
+            this, &VidSlideVideoPage::slotAutoImportEffects);
 }
 
 VidSlideVideoPage::~VidSlideVideoPage()
@@ -497,10 +510,99 @@ void VidSlideVideoPage::slotTransitionChanged()
     }
 }
 
+void VidSlideVideoPage::populateEffects()
+{
+    if (!d->effVal)
+    {
+        return;
+    }
+
+    const QVariant prevType = d->effVal->currentData(Qt::UserRole);
+    const QString prevExt   = d->effVal->currentData(Qt::UserRole + 1).toString();
+
+    const QSignalBlocker blocker(d->effVal);
+    d->effVal->clear();
+
+    const QMap<EffectMngr::EffectType, QString> map6 = EffectMngr::effectNames();
+
+    for (auto it6 = map6.constBegin(); it6 != map6.constEnd(); ++it6)
+    {
+        d->effVal->addItem(it6.value(), (int)it6.key());
+    }
+
+    const QString ffmpegBin = d->settings
+                                  ? VidSlideSettings::resolveWorkingFFmpegPath(d->settings->ffmpegPath)
+                                  : QString();
+    const QList<EffectMngr::SystemEffectInfo> sysList = EffectMngr::discoverSystemEffects(ffmpegBin);
+
+    if (!sysList.isEmpty())
+    {
+        d->effVal->insertSeparator(d->effVal->count());
+
+        for (const auto& info : sysList)
+        {
+            const int row = d->effVal->count();
+            d->effVal->addItem(info.name, (int)EffectMngr::External);
+            d->effVal->setItemData(row, info.id, Qt::UserRole + 1);
+        }
+    }
+
+    if (prevType.isValid())
+    {
+        if (prevType.toInt() == (int)EffectMngr::External && !prevExt.isEmpty())
+        {
+            for (int i = 0; i < d->effVal->count(); ++i)
+            {
+                if (d->effVal->itemData(i, Qt::UserRole).toInt() == (int)EffectMngr::External &&
+                    d->effVal->itemData(i, Qt::UserRole + 1).toString() == prevExt)
+                {
+                    d->effVal->setCurrentIndex(i);
+                    return;
+                }
+            }
+        }
+        else
+        {
+            const int idx = d->effVal->findData(prevType.toInt(), Qt::UserRole);
+
+            if (idx >= 0)
+            {
+                d->effVal->setCurrentIndex(idx);
+            }
+        }
+    }
+}
+
+void VidSlideVideoPage::slotAutoImportEffects()
+{
+    populateEffects();
+    slotEffectChanged();
+}
+
 void VidSlideVideoPage::slotEffectChanged()
 {
     d->effPreview->stopPreview();
-    d->effPreview->startPreview((EffectMngr::EffectType)d->effVal->currentIndex());
+    const QVariant dataVal = d->effVal->currentData(Qt::UserRole);
+
+    if (!dataVal.isValid())
+    {
+        return;
+    }
+
+    const auto effType = (EffectMngr::EffectType)dataVal.toInt();
+
+    if (effType == EffectMngr::External)
+    {
+        const QString extId     = d->effVal->currentData(Qt::UserRole + 1).toString();
+        const QString ffmpegBin = d->settings
+                                      ? VidSlideSettings::resolveWorkingFFmpegPath(d->settings->ffmpegPath)
+                                      : QString();
+        d->effPreview->startExternalPreview(extId, ffmpegBin);
+    }
+    else
+    {
+        d->effPreview->startPreview(effType);
+    }
 }
 
 void VidSlideVideoPage::slotSlideDuration()
@@ -553,7 +655,29 @@ void VidSlideVideoPage::initializePage()
     d->typeVal->setCurrentIndex(d->typeVal->findData(d->settings->vType));
     d->bitrateVal->setCurrentIndex(d->settings->vbitRate);
     d->stdVal->setCurrentIndex(d->settings->vStandard);
-    d->effVal->setCurrentIndex(d->settings->vEffect);
+    populateEffects();
+
+    if (d->settings->vEffect == EffectMngr::External && !d->settings->externalEffectId.isEmpty())
+    {
+        int foundIdx = -1;
+
+        for (int i = 0; i < d->effVal->count(); ++i)
+        {
+            if (d->effVal->itemData(i, Qt::UserRole).toInt() == (int)EffectMngr::External &&
+                d->effVal->itemData(i, Qt::UserRole + 1).toString() == d->settings->externalEffectId)
+            {
+                foundIdx = i;
+                break;
+            }
+        }
+
+        d->effVal->setCurrentIndex((foundIdx >= 0) ? foundIdx : 0);
+    }
+    else
+    {
+        const int idx = d->effVal->findData((int)d->settings->vEffect, Qt::UserRole);
+        d->effVal->setCurrentIndex((idx >= 0) ? idx : 0);
+    }
     populateTransitions();
 
     if (d->settings->transition == TransitionMngr::External && !d->settings->externalTransitionId.isEmpty())
@@ -609,10 +733,11 @@ void VidSlideVideoPage::initializePage()
     d->videoClipSecSpin->setEnabled(d->settings->enableVideoClips);
     d->autoOrientCheck->setChecked(d->settings->enableAutoOrient);
 
+    d->subdirOrderChanged = false;
     d->subdirPrefCheck->setChecked(d->settings->enableSubdirPrefaces);
     d->subdirTree->clear();
 
-    const QStringList subdirs = d->settings->detectSubdirectories();
+    const QStringList subdirs = d->settings->orderedSubdirectories();
 
     for (const QString& sub : subdirs)
     {
@@ -628,6 +753,8 @@ void VidSlideVideoPage::initializePage()
     const bool hasSubdirs = !subdirs.isEmpty();
     d->subdirPrefCheck->setEnabled(hasSubdirs);
     d->subdirTree->setEnabled(hasSubdirs && d->settings->enableSubdirPrefaces);
+    d->moveSubUpBtn->setEnabled(hasSubdirs);
+    d->moveSubDownBtn->setEnabled(hasSubdirs);
     d->selectAllSubBtn->setEnabled(hasSubdirs && d->settings->enableSubdirPrefaces);
     d->clearAllSubBtn->setEnabled(hasSubdirs && d->settings->enableSubdirPrefaces);
 
@@ -650,6 +777,32 @@ void VidSlideVideoPage::slotClearAllSubdirs()
     }
 }
 
+void VidSlideVideoPage::slotMoveSubdirUp()
+{
+    const int row = d->subdirTree->indexOfTopLevelItem(d->subdirTree->currentItem());
+
+    if (row > 0)
+    {
+        QTreeWidgetItem* const item = d->subdirTree->takeTopLevelItem(row);
+        d->subdirTree->insertTopLevelItem(row - 1, item);
+        d->subdirTree->setCurrentItem(item);
+        d->subdirOrderChanged = true;
+    }
+}
+
+void VidSlideVideoPage::slotMoveSubdirDown()
+{
+    const int row = d->subdirTree->indexOfTopLevelItem(d->subdirTree->currentItem());
+
+    if (row >= 0 && row + 1 < d->subdirTree->topLevelItemCount())
+    {
+        QTreeWidgetItem* const item = d->subdirTree->takeTopLevelItem(row);
+        d->subdirTree->insertTopLevelItem(row + 1, item);
+        d->subdirTree->setCurrentItem(item);
+        d->subdirOrderChanged = true;
+    }
+}
+
 bool VidSlideVideoPage::validatePage()
 {
     d->transPreview->stopPreview();
@@ -659,7 +812,13 @@ bool VidSlideVideoPage::validatePage()
     d->settings->vbitRate   = (VidSlideSettings::VidBitRate)d->bitrateVal->currentIndex();
     d->settings->vStandard  = (VidSlideSettings::VidStd)d->stdVal->currentIndex();
     d->settings->vCodec     = (VidSlideSettings::VidCodec)d->codecVal->currentData().toInt();
-    d->settings->vEffect    = (EffectMngr::EffectType)d->effVal->currentIndex();
+    const QVariant effData = d->effVal->currentData(Qt::UserRole);
+    d->settings->vEffect   = effData.isValid()
+                                 ? (EffectMngr::EffectType)effData.toInt()
+                                 : EffectMngr::None;
+    d->settings->externalEffectId = (d->settings->vEffect == EffectMngr::External)
+                                        ? d->effVal->currentData(Qt::UserRole + 1).toString()
+                                        : QString();
     const QVariant transData = d->transVal->currentData(Qt::UserRole);
     d->settings->transition  = transData.isValid()
                                    ? (TransitionMngr::TransType)transData.toInt()
@@ -676,6 +835,8 @@ bool VidSlideVideoPage::validatePage()
     d->settings->enableAutoOrient     = d->autoOrientCheck->isChecked();
     d->settings->enableSubdirPrefaces = d->subdirPrefCheck->isChecked();
 
+    QStringList newOrder;
+
     for (int i = 0; i < d->subdirTree->topLevelItemCount(); ++i)
     {
         QTreeWidgetItem* const item = d->subdirTree->topLevelItem(i);
@@ -683,6 +844,7 @@ bool VidSlideVideoPage::validatePage()
 
         if (!sub.isEmpty())
         {
+            newOrder.append(sub);
             VidSlideSettings::SubdirPreface pref;
             pref.enabled = (item->checkState(0) == Qt::Checked);
             pref.title   = item->text(1).trimmed();
@@ -693,6 +855,16 @@ bool VidSlideVideoPage::validatePage()
             }
 
             d->settings->subdirPrefaces[sub] = pref;
+        }
+    }
+
+    if (!newOrder.isEmpty())
+    {
+        d->settings->subdirOrder = newOrder;
+
+        if (d->subdirOrderChanged)
+        {
+            d->settings->preserveCustomItemOrder = false;
         }
     }
 
