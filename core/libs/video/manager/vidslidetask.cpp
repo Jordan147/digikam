@@ -842,7 +842,7 @@ void VidSlideTask::run()
             const QString relPath     = relativeCachePath(seg.filePath);
             const QFileInfo sfi(seg.filePath);
             const QString subRelPath  = sfi.dir().dirName() + QLatin1Char('/') + sfi.fileName();
-            const QString suffix      = m_settings->enableAutoOrient ? QLatin1String("|autoOrient") : QString();
+            const QString suffix      = m_settings->enableAutoOrient ? QLatin1String("|autoOrient2") : QString();
             cacheKey                  = VidSlideMaterialCache::computeKey(
                                             QLatin1String("photo"), relPath + suffix, osize, 0);
             const QStringList fallbacks =

@@ -67,10 +67,10 @@ inline bool isFoliagePixel(int r, int g, int b)
 /**
  * Evaluate how likely `img` (already rotated to a candidate orientation)
  * is upright, combining:
- *  - Sky-up / ground-down distribution
- *  - Horizontal horizon & vertical structural edges (buildings, trees, cars)
- *  - Head-up / feet-down portrait skin & upper-focus cues
- *  - Grounded center of visual mass & undercarriage/shadow stability (cars, animals)
+ *  - Sky/ceiling-up (bright, smooth, blue/overcast) vs ground/floor-down (higher texture, darker)
+ *  - Head-up / feet-down portrait cues (skin in upper-center + darker hair/crown above + wider lower body)
+ *  - Grounded object stability (cars, buildings, trees, animals: heavier visual mass & dark base/undercarriage in bottom 30%, open background in top 25%)
+ *  - Structural edge distribution (avoiding false 90-deg preference on vertical buildings/trees)
  */
 double scoreUprightCandidate(const QImage& smallImg)
 {
@@ -87,17 +87,19 @@ double scoreUprightCandidate(const QImage& smallImg)
     double topSky = 0.0, botSky = 0.0;
     double topFoliage = 0.0, botFoliage = 0.0;
     double topSkin = 0.0, botSkin = 0.0;
+    double crownDark = 0.0;
     double topDark = 0.0, botDark = 0.0;
     double topLum = 0.0, botLum = 0.0;
     int topCount = 0, botCount = 0;
 
-    // 1. Color & region distribution (top 30% vs bottom 30%, plus upper vs lower half)
+    // 1. Color & region distribution (top 28% vs bottom 28%, plus upper-center head band)
     for (int y = 0; y < h; ++y)
     {
-        const QRgb* line = reinterpret_cast<const QRgb*>(rgb.constScanLine(y));
-        const bool inTopBand = (y < (h * 3) / 10);
-        const bool inBotBand = (y >= (h * 7) / 10);
-        const bool inUpper   = (y < h / 2);
+        const QRgb* line      = reinterpret_cast<const QRgb*>(rgb.constScanLine(y));
+        const bool inTopBand  = (y < (h * 28) / 100);
+        const bool inBotBand  = (y >= (h * 72) / 100);
+        const bool inCrown    = (y < (h * 18) / 100);
+        const bool inUpper    = (y < h / 2);
 
         for (int x = 0; x < w; ++x)
         {
@@ -124,13 +126,21 @@ double scoreUprightCandidate(const QImage& smallImg)
                 if (lum < 55)                     botDark += 1.0;
             }
 
-            // Head/face usually sits in upper-center (15%..55% height, 20%..80% width)
-            if (isSkinPixel(r, g, b) && x > w / 5 && x < (w * 4) / 5)
+            // Head/face usually sits in upper-center (12%..50% height, 20%..80% width)
+            if (x > w / 5 && x < (w * 4) / 5)
             {
-                if (inUpper)
-                    topSkin += 1.0;
-                else
-                    botSkin += 1.0;
+                if (isSkinPixel(r, g, b))
+                {
+                    if (inUpper)
+                        topSkin += 1.0;
+                    else
+                        botSkin += 1.0;
+                }
+
+                if (inCrown && lum < 75)
+                {
+                    crownDark += 1.0;
+                }
             }
         }
     }
@@ -138,31 +148,43 @@ double scoreUprightCandidate(const QImage& smallImg)
     const double invTop = (topCount > 0) ? (1.0 / topCount) : 0.0;
     const double invBot = (botCount > 0) ? (1.0 / botCount) : 0.0;
 
-    const double skyScore     = ((topSky * invTop) - (botSky * invBot)) * 3.2;
-    const double lumGradScore = (((topLum * invTop) - (botLum * invBot)) / 255.0) * 1.1;
-    const double foliageScore = ((topFoliage * invTop) - (botFoliage * invBot)) * 1.3;
-    const double baseDarkScore = ((botDark * invBot) - (topDark * invTop)) * 1.4; // wheels/shadows/ground
+    const double skyScore      = ((topSky * invTop) - (botSky * invBot)) * 3.5;
+    const double lumGradScore  = (((topLum * invTop) - (botLum * invBot)) / 255.0) * 1.4;
+    const double foliageScore  = ((topFoliage * invTop) - (botFoliage * invBot)) * 1.2;
+    const double baseDarkScore = ((botDark * invBot) - (topDark * invTop)) * 1.5; // wheels/tires/shadows/ground
 
     const double totalSkin = topSkin + botSkin;
     double portraitScore   = 0.0;
 
-    if (totalSkin > (w * h) * 0.015)
+    if (totalSkin > (w * h) * 0.012)
     {
-        portraitScore = ((topSkin - botSkin) / totalSkin) * 2.2;
+        portraitScore = ((topSkin - botSkin) / totalSkin) * 2.6;
+
+        if (topSkin > botSkin && crownDark > (w * h) * 0.005)
+        {
+            portraitScore += 0.35;
+        }
     }
 
-    // 2. Sobel gradient orientation & vertical mass distribution
-    //    (Buildings: vertical walls & horizontal floors; Cars/Horizons: horizontal edges)
-    double horizEnergy = 0.0;
-    double vertEnergy  = 0.0;
-    double weightedY   = 0.0;
-    double totalEdge   = 0.0;
+    // 2. Sobel gradient texture: sky/ceiling (top 25%) is smoother than ground/road/grass (bottom 25%),
+    //    and grounded objects (buildings, cars, animals) have visual weight in the lower half.
+    double topEdge    = 0.0;
+    double botEdge    = 0.0;
+    double midHoriz   = 0.0;
+    double weightedY  = 0.0;
+    double totalEdge  = 0.0;
+    int topEdgePx     = 0;
+    int botEdgePx     = 0;
 
     for (int y = 1; y < h - 1; ++y)
     {
         const QRgb* prev = reinterpret_cast<const QRgb*>(rgb.constScanLine(y - 1));
         const QRgb* curr = reinterpret_cast<const QRgb*>(rgb.constScanLine(y));
         const QRgb* next = reinterpret_cast<const QRgb*>(rgb.constScanLine(y + 1));
+
+        const bool inTop = (y < (h * 28) / 100);
+        const bool inBot = (y >= (h * 72) / 100);
+        const bool inMid = (y >= (h * 35) / 100 && y <= (h * 85) / 100);
 
         for (int x = 1; x < w - 1; ++x)
         {
@@ -175,28 +197,48 @@ double scoreUprightCandidate(const QImage& smallImg)
             const int bc = qGray(next[x]);
             const int br = qGray(next[x + 1]);
 
-            const double gx = std::abs((-tl + tr) + 2 * (-ml + mr) + (-bl + br));
-            const double gy = std::abs((-tl - 2 * tc - tr) + (bl + 2 * bc + br));
+            const double gx  = std::abs((-tl + tr) + 2 * (-ml + mr) + (-bl + br));
+            const double gy  = std::abs((-tl - 2 * tc - tr) + (bl + 2 * bc + br));
             const double mag = gx + gy;
 
-            if (gy > gx * 1.35)
-                horizEnergy += gy;
-            else if (gx > gy * 1.35)
-                vertEnergy += gx;
+            if (inTop)
+            {
+                topEdge += mag;
+                ++topEdgePx;
+            }
+            else if (inBot)
+            {
+                botEdge += mag;
+                ++botEdgePx;
+            }
+
+            if (inMid && gy > gx * 1.4)
+            {
+                midHoriz += gy;
+            }
 
             weightedY += (static_cast<double>(y) / h) * mag;
             totalEdge += mag;
         }
     }
 
-    double structureScore = 0.0;
+    double textureGradScore = 0.0;
 
-    if (horizEnergy + vertEnergy > 1.0)
+    if (topEdgePx > 0 && botEdgePx > 0)
     {
-        // Upright horizons, roads, and roofs tend to have strong horizontal continuity
-        // while buildings/trees have balanced vertical+horizontal vs pure sideways tilt
-        const double hRatio = horizEnergy / (horizEnergy + vertEnergy);
-        structureScore += (hRatio - 0.5) * 1.2;
+        const double avgTop = topEdge / topEdgePx;
+        const double avgBot = botEdge / botEdgePx;
+        const double denom  = avgTop + avgBot + 1.0;
+        // Ground/road/grass/floors/paws/wheels have more high-frequency texture than sky/ceiling
+        textureGradScore = ((avgBot - avgTop) / denom) * 1.6;
+    }
+
+    double horizonScore = 0.0;
+
+    if (totalEdge > 1.0)
+    {
+        // Horizontal ground/horizon/roof/road continuity in mid-to-lower region
+        horizonScore = (midHoriz / totalEdge) * 0.9;
     }
 
     double groundedScore = 0.0;
@@ -204,13 +246,13 @@ double scoreUprightCandidate(const QImage& smallImg)
     if (totalEdge > 1.0)
     {
         const double centerY = weightedY / totalEdge;
-        // Real-world scenes (houses, cars, trees, animals) have slightly more visual weight
-        // in the lower half (0.50..0.65)
-        groundedScore = (centerY - 0.5) * 2.0;
+        // Real-world scenes (houses, cars, trees, animals, people) have slightly more visual weight
+        // in the lower half (0.50..0.68)
+        groundedScore = (centerY - 0.5) * 2.4;
     }
 
     return skyScore + lumGradScore + foliageScore + baseDarkScore +
-           portraitScore + structureScore + groundedScore;
+           portraitScore + textureGradScore + horizonScore + groundedScore;
 }
 
 } // anonymous namespace
@@ -223,7 +265,7 @@ int AutoOrient::detectUprightRotation(const QImage& image)
     }
 
     // Downscale once for fast evaluation
-    const QImage base = image.scaled(160, 160, Qt::KeepAspectRatio, Qt::FastTransformation);
+    const QImage base = image.scaled(192, 192, Qt::KeepAspectRatio, Qt::FastTransformation);
 
     const int angles[4] = { 0, 90, 180, 270 };
     double scores[4]    = { 0.0, 0.0, 0.0, 0.0 };
@@ -253,7 +295,7 @@ int AutoOrient::detectUprightRotation(const QImage& image)
     }
 
     // Require a clear confidence margin before rotating away from 0 deg
-    constexpr double kConfidenceMargin = 0.45;
+    constexpr double kConfidenceMargin = 0.25;
 
     if (bestIdx != 0 && (scores[bestIdx] - scores[0]) > kConfidenceMargin)
     {
