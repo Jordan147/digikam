@@ -47,12 +47,20 @@ void TransitionMngr::Private::registerTransitions()
     eff_transList.insert(TransitionMngr::SwapB2T,         &TransitionMngr::Private::transitionSwapB2T);
     eff_transList.insert(TransitionMngr::BlurIn,          &TransitionMngr::Private::transitionBlurIn);
     eff_transList.insert(TransitionMngr::BlurOut,         &TransitionMngr::Private::transitionBlurOut);
+    eff_transList.insert(TransitionMngr::DiagonalTLBR,    &TransitionMngr::Private::transitionDiagonalTLBR);
+    eff_transList.insert(TransitionMngr::DiagonalTRBL,    &TransitionMngr::Private::transitionDiagonalTRBL);
+    eff_transList.insert(TransitionMngr::DiagonalBLTR,    &TransitionMngr::Private::transitionDiagonalBLTR);
+    eff_transList.insert(TransitionMngr::DiagonalBRTL,    &TransitionMngr::Private::transitionDiagonalBRTL);
+    eff_transList.insert(TransitionMngr::MultiPhotoGrid,  &TransitionMngr::Private::transitionMultiPhotoGrid);
+    eff_transList.insert(TransitionMngr::StampEdge,       &TransitionMngr::Private::transitionStampEdge);
+    eff_transList.insert(TransitionMngr::External,        &TransitionMngr::Private::transitionExternal);
 }
 
 TransitionMngr::TransType TransitionMngr::Private::getRandomTransition() const
 {
     QList<TransitionMngr::TransType> effs = eff_transList.keys();
-    effs.removeAt(effs.indexOf(TransitionMngr::None));
+    effs.removeAll(TransitionMngr::None);
+    effs.removeAll(TransitionMngr::External);
 
     int i = randomGenerator->bounded(effs.count());
 

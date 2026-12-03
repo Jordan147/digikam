@@ -229,6 +229,10 @@ public:
     QString     subdirectoryForUrl(const QUrl& url, const QString& rootDir) const;
     void        syncDirectoryMetadata();
     QString     materialCacheDir()       const;
+    void        loadSavedOrientations();
+    void        saveOrientation(const QString& filePath, int angle, bool isManual);
+    void        clearManualOrientation(const QString& filePath);
+    int         savedOrientationFor(const QString& filePath, bool* outIsManual = nullptr) const;
     static bool compareSubdirNames(const QString& a, const QString& b);
     static bool isVideoFile(const QString& filePath);
 
@@ -296,9 +300,13 @@ public:
     int                               videoClipCount       = 3;                 ///< Number of story segments to clip per video.
     double                            videoClipSeconds     = 3.0;               ///< Duration in seconds per video story segment (default 3s).
     bool                              enableAutoOrient     = true;              ///< Automatically upright-orient photos.
+    QHash<QString, int>               manualRotations;                          ///< Per-file clockwise rotation override (0, 90, 180, 270).
+    QHash<QString, int>               autoOrientations;                         ///< Persisted auto-detected clockwise rotation (0, 90, 180, 270).
 
     bool                              enableMaterialCache  = true;              ///< Keep transcoded materials to speed up regeneration.
     QStringList                       discardedMaterials;                       ///< Cache keys explicitly marked for discard.
+    double                            totalDurationSec     = 0.0;               ///< Planned output video duration in seconds for encoding progress.
+    QString                           externalTransitionId;                     ///< Discovered system/plugin transition identifier when transition == External.
 };
 
 } // namespace Digikam

@@ -76255,3 +76255,146 @@ msgstr "Windows Media Video 8"
 #, kde-format
 msgid "Window Media Video 9"
 msgstr "Windows Media Video 9"
+
+#, kde-format
+msgid "Photo Preview & Orientation"
+msgstr "相片預覽與方向調整"
+
+#, kde-format
+msgid "Select a photo to preview"
+msgstr "請選取相片以預覽"
+
+#, kde-format
+msgid "Video clip selected"
+msgstr "已選取影片剪輯"
+
+#, kde-format
+msgid "Cannot load preview"
+msgstr "無法載入預覽"
+
+#, kde-format
+msgid "Rotate Left 90°"
+msgstr "左轉 90°"
+
+#, kde-format
+msgid "Rotate Right 90°"
+msgstr "右轉 90°"
+
+#, kde-format
+msgid "Flip 180°"
+msgstr "翻轉 180°"
+
+#, kde-format
+msgid "Manual orientation: %1°"
+msgstr "手動方向：%1°"
+
+#, kde-format
+msgid "Auto-orient: %1°"
+msgstr "自動轉正：%1°"
+
+#, kde-format
+msgid "Album Orientation Review"
+msgstr "相簿方向確認"
+
+#, kde-format
+msgid "Review each album before transcoding to verify that people, landscapes, buildings, vehicles, trees, and objects are oriented upright. Confirm all albums to proceed."
+msgstr "請於轉檔前逐一檢視各相簿，確認人物、風景、建築、車輛、樹木與物件皆已正確轉正；全部相簿確認完成後即可進入產生流程。"
+
+#, kde-format
+msgid "Confirm Album & Next"
+msgstr "確認此相簿並跳至下一個"
+
+#, kde-format
+msgid "Confirm All Albums"
+msgstr "全部相簿確認完成"
+
+#, kde-format
+msgid "[Confirmed]"
+msgstr "[已確認]"
+
+#, kde-format
+msgid "[Pending]"
+msgstr "[待確認]"
+
+#, kde-format
+msgid "Confirmed albums: %1 / %2"
+msgstr "已確認相簿：%1 / %2"
+
+#, kde-format
+msgid "Final video encoding: %p%"
+msgstr "最終影片合成進度：%p%"
+
+#, kde-format
+msgid "Diagonal Top-Left to Bottom-Right"
+msgstr "斜角進出（左上至右下）"
+
+#, kde-format
+msgid "Diagonal Top-Right to Bottom-Left"
+msgstr "斜角進出（右上至左下）"
+
+#, kde-format
+msgid "Diagonal Bottom-Left to Top-Right"
+msgstr "斜角進出（左下至右上）"
+
+#, kde-format
+msgid "Diagonal Bottom-Right to Top-Left"
+msgstr "斜角進出（右下至左上）"
+
+#, kde-format
+msgid "Multi-Photo Collage"
+msgstr "多相片組合拼貼"
+
+#, kde-format
+msgid "Postage Stamp Edge"
+msgstr "郵票齒狀邊緣"
+
+#, kde-format
+msgid "Manual orientation: %1° (Ctrl+Arrows)"
+msgstr "手動方向：%1°（Ctrl+方向鍵）"
+
+#, kde-format
+msgid "Auto-orient: %1° (Ctrl+Arrows)"
+msgstr "自動轉正：%1°（Ctrl+方向鍵）"
+
+#, kde-format
+msgid "Directories"
+msgstr "相簿目錄"
+
+#, kde-format
+msgid "All Albums (%1)"
+msgstr "全部相簿（%1）"
+
+#, kde-format
+msgid "Manual orientation: %1° (Shift+Arrows)"
+msgstr "手動方向：%1°（Shift+方向鍵）"
+
+#, kde-format
+msgid "Auto-orient: %1° (Shift+Arrows)"
+msgstr "自動轉正：%1°（Shift+方向鍵）"
+
+msgctxt "Transition: DiagonalTLBR"
+msgid "Diagonal Top-Left to Bottom-Right"
+msgstr "對角線（左上至右下）"
+
+msgctxt "Transition: DiagonalTRBL"
+msgid "Diagonal Top-Right to Bottom-Left"
+msgstr "對角線（右上至左下）"
+
+msgctxt "Transition: DiagonalBLTR"
+msgid "Diagonal Bottom-Left to Top-Right"
+msgstr "對角線（左下至右上）"
+
+msgctxt "Transition: DiagonalBRTL"
+msgid "Diagonal Bottom-Right to Top-Left"
+msgstr "對角線（右下至左上）"
+
+msgctxt "Transition: MultiPhotoGrid"
+msgid "Multi-Photo Collage"
+msgstr "多相片組合拼貼"
+
+msgctxt "Transition: StampEdge"
+msgid "Postage Stamp Edge"
+msgstr "郵票齒狀邊緣"
+
+msgid "Auto-Import"
+msgstr "自動帶入套件"

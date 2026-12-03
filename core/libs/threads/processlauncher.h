@@ -74,6 +74,7 @@ public:
 Q_SIGNALS:
 
     void signalComplete(bool success, int exitCode);
+    void signalOutputChunk(const QString& chunk);
 
 private:
 

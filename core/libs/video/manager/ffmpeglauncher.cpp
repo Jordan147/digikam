@@ -60,7 +60,14 @@ void FFmpegLauncher::encodeFrames()
 
     setWorkingDirectory(m_settings->outputDir);
     setProgram(ffmpegBin);
+    m_lastPct = -1;
+    connect(this, &ProcessLauncher::signalOutputChunk,
+            this, &FFmpegLauncher::slotParseProgressChunk,
+            Qt::DirectConnection);
     QStringList args;
+
+    args << QLatin1String("-progress")
+         << QLatin1String("pipe:1");
 
     // Frames input
 
@@ -337,6 +344,71 @@ QTime FFmpegLauncher::soundTrackLength(const QString& audioPath)
     }
 
     return QTime();
+}
+
+void FFmpegLauncher::slotParseProgressChunk(const QString& chunk)
+{
+    if (!m_settings || m_settings->totalDurationSec <= 0.0)
+    {
+        return;
+    }
+
+    double currentSec = -1.0;
+    const int usIdx   = chunk.lastIndexOf(QLatin1String("out_time_us="));
+
+    if (usIdx >= 0)
+    {
+        const int start = usIdx + 12;
+        int end         = start;
+
+        while (end < chunk.size() && chunk.at(end).isDigit())
+        {
+            ++end;
+        }
+
+        bool ok          = false;
+        const qint64 us  = chunk.mid(start, end - start).toLongLong(&ok);
+
+        if (ok)
+        {
+            currentSec = static_cast<double>(us) / 1000000.0;
+        }
+    }
+
+    if (currentSec < 0.0)
+    {
+        const int tIdx = chunk.lastIndexOf(QLatin1String("time="));
+
+        if (tIdx >= 0)
+        {
+            const QString sub   = chunk.mid(tIdx + 5, 12);
+            const QStringList p = sub.split(QLatin1Char(':'));
+
+            if (p.size() == 3)
+            {
+                bool ok1 = false, ok2 = false, ok3 = false;
+                const int hh    = p[0].toInt(&ok1);
+                const int mm    = p[1].toInt(&ok2);
+                const double ss = p[2].section(QLatin1Char(' '), 0, 0).toDouble(&ok3);
+
+                if (ok1 && ok2 && ok3)
+                {
+                    currentSec = hh * 3600.0 + mm * 60.0 + ss;
+                }
+            }
+        }
+    }
+
+    if (currentSec >= 0.0)
+    {
+        const int pct = qBound(0, qRound((currentSec / m_settings->totalDurationSec) * 100.0), 100);
+
+        if (pct != m_lastPct)
+        {
+            m_lastPct = pct;
+            Q_EMIT signalEncodingProgress(pct);
+        }
+    }
 }
 
 } // namespace Digikam

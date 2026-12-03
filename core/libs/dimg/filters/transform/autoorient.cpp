@@ -30,6 +30,14 @@
 // Qt includes
 
 #include <QColor>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QMutex>
+#include <QMutexLocker>
+#include <QStandardPaths>
 #include <QTransform>
 
 namespace Digikam
@@ -68,113 +76,295 @@ inline bool isFoliagePixel(int r, int g, int b)
  * Evaluate how likely `img` (already rotated to a candidate orientation)
  * is upright, combining:
  *  - Sky/ceiling-up (bright, smooth, blue/overcast) vs ground/floor-down (higher texture, darker)
- *  - Head-up / feet-down portrait cues (skin in upper-center + darker hair/crown above + wider lower body)
- *  - Grounded object stability (cars, buildings, trees, animals: heavier visual mass & dark base/undercarriage in bottom 30%, open background in top 25%)
- *  - Structural edge distribution (avoiding false 90-deg preference on vertical buildings/trees)
+ *  - Head-up / feet-down portrait & doll cues (skin/face symmetry in upper-center + hair/crown + wider body/base below)
+ *  - Tree cues (canopy/foliage in upper-mid + vertical trunk edges in lower-center)
+ *  - Tower / building cues (narrower upper spire/roof tapering to wider base + vertical central structure)
+ *  - Grounded object stability (cars, animals: heavier visual mass & dark base/wheels/paws in bottom 30%)
  */
-double scoreUprightCandidate(const QImage& smallImg)
+struct UprightFeatures
 {
+    double sky         = 0.0;
+    double lumGrad     = 0.0;
+    double foliage     = 0.0;
+    double baseDark    = 0.0;
+    double portrait    = 0.0;
+    double textureGrad = 0.0;
+    double horizon     = 0.0;
+    double uprightObj  = 0.0;
+    double grounded    = 0.0;
+};
+
+struct UprightWeights
+{
+    double sky         = 3.5;
+    double lumGrad     = 1.1;
+    double foliage     = 1.4;
+    double baseDark    = 1.1;
+    double portrait    = 2.6;
+    double textureGrad = 1.4;
+    double horizon     = 0.8;
+    double uprightObj  = 1.0;
+    double grounded    = 2.2;
+    bool   loaded      = false;
+};
+
+QMutex& weightsMutex()
+{
+    static QMutex m;
+    return m;
+}
+
+UprightWeights& learnedWeights()
+{
+    static UprightWeights w;
+    return w;
+}
+
+QString resolveWeightsPath(const QString& customPath)
+{
+    if (!customPath.isEmpty())
+    {
+        return customPath;
+    }
+
+    QString dir = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+
+    if (dir.isEmpty())
+    {
+        dir = QDir::homePath() + QLatin1String("/.local/share/digikam");
+    }
+
+    return QDir(dir).filePath(QLatin1String("autoorient_weights.json"));
+}
+
+void ensureWeightsLoaded(const QString& customPath = QString())
+{
+    UprightWeights& w = learnedWeights();
+
+    if (w.loaded && customPath.isEmpty())
+    {
+        return;
+    }
+
+    w.loaded = true;
+    const QString path = resolveWeightsPath(customPath);
+    QFile f(path);
+
+    if (!f.open(QIODevice::ReadOnly))
+    {
+        return;
+    }
+
+    const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+
+    if (!doc.isObject())
+    {
+        return;
+    }
+
+    const QJsonObject obj = doc.object();
+    auto loadVal = [&](const char* key, double& dst)
+    {
+        if (obj.contains(QLatin1String(key)))
+        {
+            dst = qBound(0.15, obj.value(QLatin1String(key)).toDouble(dst), 5.0);
+        }
+    };
+
+    loadVal("sky",         w.sky);
+    loadVal("lumGrad",     w.lumGrad);
+    loadVal("foliage",     w.foliage);
+    loadVal("baseDark",    w.baseDark);
+    loadVal("portrait",    w.portrait);
+    loadVal("textureGrad", w.textureGrad);
+    loadVal("horizon",     w.horizon);
+    loadVal("uprightObj",  w.uprightObj);
+    loadVal("grounded",    w.grounded);
+}
+
+void saveWeightsToDisk(const UprightWeights& w, const QString& customPath)
+{
+    const QString path = resolveWeightsPath(customPath);
+    QDir dir(QFileInfo(path).absolutePath());
+
+    if (!dir.exists())
+    {
+        dir.mkpath(QLatin1String("."));
+    }
+
+    QJsonObject obj;
+    obj.insert(QLatin1String("sky"),         w.sky);
+    obj.insert(QLatin1String("lumGrad"),     w.lumGrad);
+    obj.insert(QLatin1String("foliage"),     w.foliage);
+    obj.insert(QLatin1String("baseDark"),    w.baseDark);
+    obj.insert(QLatin1String("portrait"),    w.portrait);
+    obj.insert(QLatin1String("textureGrad"), w.textureGrad);
+    obj.insert(QLatin1String("horizon"),     w.horizon);
+    obj.insert(QLatin1String("uprightObj"),  w.uprightObj);
+    obj.insert(QLatin1String("grounded"),    w.grounded);
+
+    QFile f(path);
+
+    if (f.open(QIODevice::WriteOnly | QIODevice::Truncate))
+    {
+        f.write(QJsonDocument(obj).toJson(QJsonDocument::Indented));
+    }
+}
+
+double weightedScore(const UprightFeatures& f, const UprightWeights& w)
+{
+    return (f.sky         * w.sky)         +
+           (f.lumGrad     * w.lumGrad)     +
+           (f.foliage     * w.foliage)     +
+           (f.baseDark    * w.baseDark)    +
+           (f.portrait    * w.portrait)    +
+           (f.textureGrad * w.textureGrad) +
+           (f.horizon     * w.horizon)     +
+           (f.uprightObj  * w.uprightObj)  +
+           (f.grounded    * w.grounded);
+}
+
+UprightFeatures extractUprightFeatures(const QImage& smallImg)
+{
+    UprightFeatures feat;
     const int w = smallImg.width();
     const int h = smallImg.height();
 
     if (w < 8 || h < 8)
     {
-        return 0.0;
+        return feat;
     }
 
     const QImage rgb = smallImg.convertToFormat(QImage::Format_RGB32);
 
     double topSky = 0.0, botSky = 0.0;
-    double topFoliage = 0.0, botFoliage = 0.0;
+    double upperFoliage = 0.0, lowerFoliage = 0.0;
     double topSkin = 0.0, botSkin = 0.0;
     double crownDark = 0.0;
     double topDark = 0.0, botDark = 0.0;
     double topLum = 0.0, botLum = 0.0;
     int topCount = 0, botCount = 0;
+    int upperFolCount = 0, lowerFolCount = 0;
 
-    // 1. Color & region distribution (top 28% vs bottom 28%, plus upper-center head band)
+    // 1. Color & region distribution
     for (int y = 0; y < h; ++y)
     {
         const QRgb* line      = reinterpret_cast<const QRgb*>(rgb.constScanLine(y));
         const bool inTopBand  = (y < (h * 28) / 100);
         const bool inBotBand  = (y >= (h * 72) / 100);
+        const bool inUpperFol = (y >= (h * 5) / 100 && y < (h * 60) / 100);
+        const bool inLowerFol = (y >= (h * 65) / 100);
         const bool inCrown    = (y < (h * 18) / 100);
         const bool inUpper    = (y < h / 2);
 
-        for (int x = 0; x < w; ++x)
-        {
-            const QRgb px = line[x];
-            const int r   = qRed(px);
-            const int g   = qGreen(px);
-            const int b   = qBlue(px);
-            const int lum = (r * 299 + g * 587 + b * 114) / 1000;
+            // Count skin-colored pixels per row to filter out full-width wooden tables/floors/walls
+            // (a real face/head is localized and does not span >60% of the image width).
+            int rowSkin = 0;
 
-            if (inTopBand)
+            for (int x = 0; x < w; ++x)
             {
-                ++topCount;
-                topLum += lum;
-                if (isSkyPixel(r, g, b, lum))     topSky += 1.0;
-                if (isFoliagePixel(r, g, b))      topFoliage += 1.0;
-                if (lum < 55)                     topDark += 1.0;
-            }
-            else if (inBotBand)
-            {
-                ++botCount;
-                botLum += lum;
-                if (isSkyPixel(r, g, b, lum))     botSky += 1.0;
-                if (isFoliagePixel(r, g, b))      botFoliage += 1.0;
-                if (lum < 55)                     botDark += 1.0;
-            }
+                const QRgb px = line[x];
+                const int r   = qRed(px);
+                const int g   = qGreen(px);
+                const int b   = qBlue(px);
 
-            // Head/face usually sits in upper-center (12%..50% height, 20%..80% width)
-            if (x > w / 5 && x < (w * 4) / 5)
-            {
                 if (isSkinPixel(r, g, b))
                 {
-                    if (inUpper)
-                        topSkin += 1.0;
-                    else
-                        botSkin += 1.0;
-                }
-
-                if (inCrown && lum < 75)
-                {
-                    crownDark += 1.0;
+                    ++rowSkin;
                 }
             }
-        }
+
+            const bool localizedSkinRow = (rowSkin > 0 && rowSkin <= (w * 60) / 100);
+
+            for (int x = 0; x < w; ++x)
+            {
+                const QRgb px = line[x];
+                const int r   = qRed(px);
+                const int g   = qGreen(px);
+                const int b   = qBlue(px);
+                const int lum = (r * 299 + g * 587 + b * 114) / 1000;
+
+                if (inTopBand)
+                {
+                    ++topCount;
+                    topLum += lum;
+                    if (isSkyPixel(r, g, b, lum))     topSky += 1.0;
+                    if (lum < 55)                     topDark += 1.0;
+                }
+                else if (inBotBand)
+                {
+                    ++botCount;
+                    botLum += lum;
+                    if (isSkyPixel(r, g, b, lum))     botSky += 1.0;
+                    if (lum < 55)                     botDark += 1.0;
+                }
+
+                if (inUpperFol)
+                {
+                    ++upperFolCount;
+                    if (isFoliagePixel(r, g, b))      upperFoliage += 1.0;
+                }
+                else if (inLowerFol)
+                {
+                    ++lowerFolCount;
+                    if (isFoliagePixel(r, g, b))      lowerFoliage += 1.0;
+                }
+
+                // Head/face (people & dolls) usually sits in upper-center (12%..50% height, 20%..80% width)
+                if (x > w / 5 && x < (w * 4) / 5)
+                {
+                    if (localizedSkinRow && isSkinPixel(r, g, b))
+                    {
+                        if (inUpper)
+                            topSkin += 1.0;
+                        else
+                            botSkin += 1.0;
+                    }
+
+                    if (inCrown && lum < 75)
+                    {
+                        crownDark += 1.0;
+                    }
+                }
+            }
     }
 
     const double invTop = (topCount > 0) ? (1.0 / topCount) : 0.0;
     const double invBot = (botCount > 0) ? (1.0 / botCount) : 0.0;
 
-    const double skyScore      = ((topSky * invTop) - (botSky * invBot)) * 3.5;
-    const double lumGradScore  = (((topLum * invTop) - (botLum * invBot)) / 255.0) * 1.4;
-    const double foliageScore  = ((topFoliage * invTop) - (botFoliage * invBot)) * 1.2;
-    const double baseDarkScore = ((botDark * invBot) - (topDark * invTop)) * 1.5; // wheels/tires/shadows/ground
+    feat.sky      = (topSky * invTop) - (botSky * invBot);
+    feat.lumGrad  = ((topLum * invTop) - (botLum * invBot)) / 255.0;
+    feat.foliage  = (upperFolCount > 0 ? upperFoliage / upperFolCount : 0.0) -
+                    (lowerFolCount > 0 ? lowerFoliage / lowerFolCount : 0.0);
+    feat.baseDark = (botDark * invBot) - (topDark * invTop);
 
     const double totalSkin = topSkin + botSkin;
-    double portraitScore   = 0.0;
 
-    if (totalSkin > (w * h) * 0.012)
+    if (totalSkin > (w * h) * 0.010)
     {
-        portraitScore = ((topSkin - botSkin) / totalSkin) * 2.6;
+        feat.portrait = (topSkin - botSkin) / totalSkin;
 
-        if (topSkin > botSkin && crownDark > (w * h) * 0.005)
+        if (topSkin > botSkin && crownDark > (w * h) * 0.004)
         {
-            portraitScore += 0.35;
+            feat.portrait += 0.12;
         }
     }
 
-    // 2. Sobel gradient texture: sky/ceiling (top 25%) is smoother than ground/road/grass (bottom 25%),
-    //    and grounded objects (buildings, cars, animals) have visual weight in the lower half.
-    double topEdge    = 0.0;
-    double botEdge    = 0.0;
-    double midHoriz   = 0.0;
-    double weightedY  = 0.0;
-    double totalEdge  = 0.0;
-    int topEdgePx     = 0;
-    int botEdgePx     = 0;
+    // 2. Sobel gradient texture, vertical trunk/tower structure, and tapering silhouette (top width vs base width)
+    double topEdge      = 0.0;
+    double botEdge      = 0.0;
+    double midHoriz     = 0.0;
+    double trunkVert    = 0.0;
+    double trunkHoriz   = 0.0;
+    double centerVert   = 0.0;
+    double centerHoriz  = 0.0;
+    double weightedY    = 0.0;
+    double totalEdge    = 0.0;
+    int topEdgePx       = 0;
+    int botEdgePx       = 0;
+
+    int topMinX = w, topMaxX = -1;
+    int botMinX = w, botMaxX = -1;
 
     for (int y = 1; y < h - 1; ++y)
     {
@@ -182,9 +372,12 @@ double scoreUprightCandidate(const QImage& smallImg)
         const QRgb* curr = reinterpret_cast<const QRgb*>(rgb.constScanLine(y));
         const QRgb* next = reinterpret_cast<const QRgb*>(rgb.constScanLine(y + 1));
 
-        const bool inTop = (y < (h * 28) / 100);
-        const bool inBot = (y >= (h * 72) / 100);
-        const bool inMid = (y >= (h * 35) / 100 && y <= (h * 85) / 100);
+        const bool inTop       = (y < (h * 28) / 100);
+        const bool inBot       = (y >= (h * 72) / 100);
+        const bool inTopSpan   = (y >= (h * 12) / 100 && y <= (h * 38) / 100);
+        const bool inBotSpan   = (y >= (h * 62) / 100 && y <= (h * 88) / 100);
+        const bool inMid       = (y >= (h * 35) / 100 && y <= (h * 85) / 100);
+        const bool inTrunkBand = (y >= (h * 52) / 100 && y <= (h * 92) / 100);
 
         for (int x = 1; x < w - 1; ++x)
         {
@@ -212,9 +405,35 @@ double scoreUprightCandidate(const QImage& smallImg)
                 ++botEdgePx;
             }
 
+            if (mag > 45.0)
+            {
+                if (inTopSpan)
+                {
+                    if (x < topMinX) topMinX = x;
+                    if (x > topMaxX) topMaxX = x;
+                }
+                else if (inBotSpan)
+                {
+                    if (x < botMinX) botMinX = x;
+                    if (x > botMaxX) botMaxX = x;
+                }
+            }
+
             if (inMid && gy > gx * 1.4)
             {
                 midHoriz += gy;
+            }
+
+            if (x >= (w * 22) / 100 && x <= (w * 78) / 100)
+            {
+                if (gx > gy * 1.35)      centerVert  += gx;
+                else if (gy > gx * 1.35) centerHoriz += gy;
+
+                if (inTrunkBand)
+                {
+                    if (gx > gy * 1.35)      trunkVert  += gx;
+                    else if (gy > gx * 1.35) trunkHoriz += gy;
+                }
             }
 
             weightedY += (static_cast<double>(y) / h) * mag;
@@ -222,37 +441,46 @@ double scoreUprightCandidate(const QImage& smallImg)
         }
     }
 
-    double textureGradScore = 0.0;
-
     if (topEdgePx > 0 && botEdgePx > 0)
     {
         const double avgTop = topEdge / topEdgePx;
         const double avgBot = botEdge / botEdgePx;
         const double denom  = avgTop + avgBot + 1.0;
-        // Ground/road/grass/floors/paws/wheels have more high-frequency texture than sky/ceiling
-        textureGradScore = ((avgBot - avgTop) / denom) * 1.6;
+        feat.textureGrad    = (avgBot - avgTop) / denom;
     }
-
-    double horizonScore = 0.0;
 
     if (totalEdge > 1.0)
     {
-        // Horizontal ground/horizon/roof/road continuity in mid-to-lower region
-        horizonScore = (midHoriz / totalEdge) * 0.9;
+        feat.horizon = midHoriz / totalEdge;
     }
 
-    double groundedScore = 0.0;
+    if (trunkVert + trunkHoriz > 1.0)
+    {
+        const double trunkRatio = (trunkVert - trunkHoriz) / (trunkVert + trunkHoriz);
+        feat.uprightObj        += trunkRatio * 0.55;
+    }
+
+    if (centerVert + centerHoriz > 1.0)
+    {
+        const double cVertRatio = centerVert / (centerVert + centerHoriz);
+        feat.uprightObj        += (cVertRatio - 0.5) * 0.35;
+    }
+
+    if (topMaxX > topMinX && botMaxX > botMinX)
+    {
+        const double topSpan = static_cast<double>(topMaxX - topMinX);
+        const double botSpan = static_cast<double>(botMaxX - botMinX);
+        const double taper   = (botSpan - topSpan) / static_cast<double>(w);
+        feat.uprightObj     += qBound(-0.6, taper * 1.4, 0.8);
+    }
 
     if (totalEdge > 1.0)
     {
         const double centerY = weightedY / totalEdge;
-        // Real-world scenes (houses, cars, trees, animals, people) have slightly more visual weight
-        // in the lower half (0.50..0.68)
-        groundedScore = (centerY - 0.5) * 2.4;
+        feat.grounded        = centerY - 0.5;
     }
 
-    return skyScore + lumGradScore + foliageScore + baseDarkScore +
-           portraitScore + textureGradScore + horizonScore + groundedScore;
+    return feat;
 }
 
 } // anonymous namespace
@@ -262,6 +490,14 @@ int AutoOrient::detectUprightRotation(const QImage& image)
     if (image.isNull() || image.width() < 16 || image.height() < 16)
     {
         return 0;
+    }
+
+    UprightWeights w;
+
+    {
+        QMutexLocker locker(&weightsMutex());
+        ensureWeightsLoaded();
+        w = learnedWeights();
     }
 
     // Downscale once for fast evaluation
@@ -281,7 +517,7 @@ int AutoOrient::detectUprightRotation(const QImage& image)
             cand = base.transformed(tr, Qt::FastTransformation);
         }
 
-        scores[i] = scoreUprightCandidate(cand);
+        scores[i] = weightedScore(extractUprightFeatures(cand), w);
     }
 
     int bestIdx = 0;
@@ -294,8 +530,9 @@ int AutoOrient::detectUprightRotation(const QImage& image)
         }
     }
 
-    // Require a clear confidence margin before rotating away from 0 deg
-    constexpr double kConfidenceMargin = 0.25;
+    // Require a solid confidence margin before rotating away from 0 deg
+    // so already-upright photos (trees, towers, dolls) are not falsely rotated.
+    constexpr double kConfidenceMargin = 0.50;
 
     if (bestIdx != 0 && (scores[bestIdx] - scores[0]) > kConfidenceMargin)
     {
@@ -345,6 +582,105 @@ void AutoOrient::autoRotateDImg(DImg& image)
     {
         image.rotate(DImg::ROT270);
     }
+}
+
+void AutoOrient::learnFromManualCorrection(const QImage& exifRotatedImage,
+                                           int targetClockwiseAngle,
+                                           const QString& weightsPath)
+{
+    if (exifRotatedImage.isNull() || exifRotatedImage.width() < 16 || exifRotatedImage.height() < 16)
+    {
+        return;
+    }
+
+    const int normAngle = ((targetClockwiseAngle % 360) + 360) % 360;
+    int targetIdx       = 0;
+
+    if      (normAngle == 90)  targetIdx = 1;
+    else if (normAngle == 180) targetIdx = 2;
+    else if (normAngle == 270) targetIdx = 3;
+
+    const QImage base   = exifRotatedImage.scaled(192, 192, Qt::KeepAspectRatio, Qt::FastTransformation);
+    const int angles[4] = { 0, 90, 180, 270 };
+    UprightFeatures feats[4];
+
+    for (int i = 0; i < 4; ++i)
+    {
+        QImage cand = base;
+
+        if (angles[i] != 0)
+        {
+            QTransform tr;
+            tr.rotate(angles[i]);
+            cand = base.transformed(tr, Qt::FastTransformation);
+        }
+
+        feats[i] = extractUprightFeatures(cand);
+    }
+
+    QMutexLocker locker(&weightsMutex());
+    ensureWeightsLoaded(weightsPath);
+    UprightWeights& w = learnedWeights();
+
+    bool changed = false;
+
+    for (int iter = 0; iter < 5; ++iter)
+    {
+        int predIdx      = 0;
+        double bestScore = weightedScore(feats[0], w);
+
+        for (int i = 1; i < 4; ++i)
+        {
+            const double sc = weightedScore(feats[i], w);
+
+            if (sc > bestScore)
+            {
+                bestScore = sc;
+                predIdx   = i;
+            }
+        }
+
+        const double targetScore = weightedScore(feats[targetIdx], w);
+        const bool alreadyAligned = (targetIdx == 0)
+                                        ? ((bestScore - targetScore) <= 0.50)
+                                        : ((predIdx == targetIdx) && ((targetScore - weightedScore(feats[0], w)) > 0.50));
+
+        if (alreadyAligned)
+        {
+            break;
+        }
+
+        const int loserIdx = (predIdx == targetIdx) ? 0 : predIdx;
+        const double lr    = 0.15;
+        auto updateWeight  = [&](double& wt, double fTarget, double fPred)
+        {
+            wt = qBound(0.15, wt + lr * (fTarget - fPred), 5.0);
+        };
+
+        updateWeight(w.sky,         feats[targetIdx].sky,         feats[loserIdx].sky);
+        updateWeight(w.lumGrad,     feats[targetIdx].lumGrad,     feats[loserIdx].lumGrad);
+        updateWeight(w.foliage,     feats[targetIdx].foliage,     feats[loserIdx].foliage);
+        updateWeight(w.baseDark,    feats[targetIdx].baseDark,    feats[loserIdx].baseDark);
+        updateWeight(w.portrait,    feats[targetIdx].portrait,    feats[loserIdx].portrait);
+        updateWeight(w.textureGrad, feats[targetIdx].textureGrad, feats[loserIdx].textureGrad);
+        updateWeight(w.horizon,     feats[targetIdx].horizon,     feats[loserIdx].horizon);
+        updateWeight(w.uprightObj,  feats[targetIdx].uprightObj,  feats[loserIdx].uprightObj);
+        updateWeight(w.grounded,    feats[targetIdx].grounded,    feats[loserIdx].grounded);
+        changed = true;
+    }
+
+    if (changed)
+    {
+        saveWeightsToDisk(w, weightsPath);
+    }
+}
+
+void AutoOrient::resetLearnedWeights(const QString& weightsPath)
+{
+    QMutexLocker locker(&weightsMutex());
+    learnedWeights()        = UprightWeights();
+    learnedWeights().loaded = true;
+    QFile::remove(resolveWeightsPath(weightsPath));
 }
 
 } // namespace Digikam

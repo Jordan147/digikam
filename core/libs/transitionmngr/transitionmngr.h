@@ -61,7 +61,21 @@ public:
         SwapB2T,
         BlurIn,
         BlurOut,
-        Random
+        DiagonalTLBR,
+        DiagonalTRBL,
+        DiagonalBLTR,
+        DiagonalBRTL,
+        MultiPhotoGrid,
+        StampEdge,
+        Random,
+        External = 1000
+    };
+
+    struct SystemTransitionInfo
+    {
+        QString id;
+        QString name;
+        QString source;
     };
 
 public:
@@ -71,12 +85,14 @@ public:
 
     void setOutputSize(const QSize& size);
     void setTransition(TransType type);
+    void setExternalTransition(const QString& externalId, const QString& ffmpegPath = QString());
     void setInImage(const QImage& iimg);
     void setOutImage(const QImage& oimg);
 
     QImage currentFrame(int& tmout);
 
-    static QMap<TransType, QString> transitionNames();
+    static QMap<TransType, QString>      transitionNames();
+    static QList<SystemTransitionInfo>   discoverSystemTransitions(const QString& ffmpegPath = QString());
 
 private:
 

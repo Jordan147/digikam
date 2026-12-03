@@ -29,6 +29,7 @@ set(videoslideshowplugin_SRCS
     ${CMAKE_CURRENT_SOURCE_DIR}/vidslideimagespage.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/vidslidevideopage.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/vidslideoutputpage.cpp
+    ${CMAKE_CURRENT_SOURCE_DIR}/vidslideorientreviewpage.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/vidslidefinalpage.cpp
     ${CMAKE_CURRENT_SOURCE_DIR}/videoslideshowplugin.cpp
 )

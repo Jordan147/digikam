@@ -535,6 +535,18 @@ void VidSlideTask::run()
     const QList<SlideSegment> segments = buildSegments(m_settings);
     const QString rootDir              = m_settings->detectRootDirectory();
     const int totalItems               = qMax(1, m_settings->inputImages.count());
+    const qreal fps                    = qMax<qreal>(1.0, m_settings->videoFrameRate());
+
+    {
+        qint64 totalFrames = 0;
+
+        for (const SlideSegment& seg : segments)
+        {
+            totalFrames += qMax(1, seg.frames);
+        }
+
+        m_settings->totalDurationSec = static_cast<double>(totalFrames) / fps;
+    }
 
     auto relativeCachePath = [&](const QString& absPath) -> QString
     {
@@ -555,7 +567,8 @@ void VidSlideTask::run()
 
         return QDir::fromNativeSeparators(absPath);
     };
-    const qreal fps                    = qMax<qreal>(1.0, m_settings->videoFrameRate());
+    const qreal fps2                   = fps;
+    Q_UNUSED(fps2);
     int processedMedia                 = 0;
 
     QImage qiimg = FrameUtils::makeFramedImage(QString(), osize);
@@ -593,9 +606,13 @@ void VidSlideTask::run()
             return;
         }
 
+        const QString transTag = (m_settings->transition == TransitionMngr::External &&
+                                  !m_settings->externalTransitionId.isEmpty())
+                                     ? (QString::number((int)m_settings->transition) + QLatin1Char(':') + m_settings->externalTransitionId)
+                                     : QString::number((int)m_settings->transition);
         const QString transKey = VidSlideMaterialCache::computeKey(
             QLatin1String("trans"),
-            fromKey + QLatin1Char('>') + toKey + QLatin1Char('|') + QString::number((int)m_settings->transition),
+            fromKey + QLatin1Char('>') + toKey + QLatin1Char('|') + transTag,
             osize, 0);
 
         if (useCache && cache.hasValidTransition(transKey))
@@ -617,7 +634,16 @@ void VidSlideTask::run()
 
         transmngr.setInImage(fromImg);
         transmngr.setOutImage(toImg);
-        transmngr.setTransition(m_settings->transition);
+
+        if (m_settings->transition == TransitionMngr::External && !m_settings->externalTransitionId.isEmpty())
+        {
+            transmngr.setExternalTransition(m_settings->externalTransitionId,
+                                            VidSlideSettings::resolveWorkingFFmpegPath(m_settings->ffmpegPath));
+        }
+        else
+        {
+            transmngr.setTransition(m_settings->transition);
+        }
 
         int ttmout = 0;
         QVector<QImage> tframes;
@@ -842,17 +868,29 @@ void VidSlideTask::run()
             const QString relPath     = relativeCachePath(seg.filePath);
             const QFileInfo sfi(seg.filePath);
             const QString subRelPath  = sfi.dir().dirName() + QLatin1Char('/') + sfi.fileName();
-            const QString suffix      = m_settings->enableAutoOrient ? QLatin1String("|autoOrient2") : QString();
-            cacheKey                  = VidSlideMaterialCache::computeKey(
-                                            QLatin1String("photo"), relPath + suffix, osize, 0);
-            const QStringList fallbacks =
+            bool isManual            = false;
+            const int savedAngle     = m_settings->savedOrientationFor(seg.filePath, &isManual);
+            const int effectiveAngle = isManual
+                                           ? savedAngle
+                                           : (m_settings->enableAutoOrient ? savedAngle : 0);
+            const QString suffix     = (effectiveAngle >= 0)
+                                           ? QString::fromLatin1("|rot=%1").arg(effectiveAngle)
+                                           : (m_settings->enableAutoOrient ? QLatin1String("|autoOrient3") : QString());
+            cacheKey                 = VidSlideMaterialCache::computeKey(
+                                           QLatin1String("photo"), relPath + suffix, osize, 0);
+            QStringList fallbacks;
+
+            if (effectiveAngle < 0)
             {
-                VidSlideMaterialCache::computeKey(QLatin1String("photo"), relPath + suffix, osize, seg.frames),
-                VidSlideMaterialCache::computeKey(QLatin1String("photo"), subRelPath + suffix, osize, 0),
-                VidSlideMaterialCache::computeKey(QLatin1String("photo"), subRelPath + suffix, osize, seg.frames),
-                VidSlideMaterialCache::computeKey(QLatin1String("photo"), seg.filePath + suffix, osize, 0),
-                VidSlideMaterialCache::computeKey(QLatin1String("photo"), seg.filePath + suffix, osize, seg.frames)
-            };
+                fallbacks =
+                {
+                    VidSlideMaterialCache::computeKey(QLatin1String("photo"), relPath + suffix, osize, seg.frames),
+                    VidSlideMaterialCache::computeKey(QLatin1String("photo"), subRelPath + suffix, osize, 0),
+                    VidSlideMaterialCache::computeKey(QLatin1String("photo"), subRelPath + suffix, osize, seg.frames),
+                    VidSlideMaterialCache::computeKey(QLatin1String("photo"), seg.filePath + suffix, osize, 0),
+                    VidSlideMaterialCache::computeKey(QLatin1String("photo"), seg.filePath + suffix, osize, seg.frames)
+                };
+            }
 
             if (useCache)
             {
@@ -862,7 +900,7 @@ void VidSlideTask::run()
                 }
                 else
                 {
-                    for (const QString& fbKey : fallbacks)
+                    for (const QString& fbKey : std::as_const(fallbacks))
                     {
                         if (fbKey != cacheKey && cache.hasValidPhoto(fbKey, seg.filePath, osize))
                         {
@@ -885,7 +923,7 @@ void VidSlideTask::run()
             }
             else
             {
-                qoimg = FrameUtils::makeFramedImage(seg.filePath, osize, m_settings->enableAutoOrient);
+                qoimg = FrameUtils::makeFramedImage(seg.filePath, osize, m_settings->enableAutoOrient, effectiveAngle);
 
                 if (!isTitleCard && (osize.width() >= 1024) && (osize.height() >= 576))
                 {

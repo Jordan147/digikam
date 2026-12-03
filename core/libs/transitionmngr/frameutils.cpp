@@ -22,6 +22,7 @@
 #include <QPainter>
 #include <QPen>
 #include <QRect>
+#include <QTransform>
 
 // Local includes
 
@@ -34,7 +35,7 @@
 namespace Digikam
 {
 
-QImage FrameUtils::makeFramedImage(const QString& file, const QSize& outSize, bool autoOrient)
+QImage FrameUtils::makeFramedImage(const QString& file, const QSize& outSize, bool autoOrient, int manualAngle)
 {
     QImage timg;
 
@@ -54,9 +55,23 @@ QImage FrameUtils::makeFramedImage(const QString& file, const QSize& outSize, bo
         dimg.exifRotate(file);
         timg = dimg.copyQImage();
 
-        if (autoOrient && !timg.isNull())
+        if (!timg.isNull())
         {
-            timg = AutoOrient::autoRotateImage(timg);
+            if (manualAngle >= 0)
+            {
+                const int norm = ((manualAngle % 360) + 360) % 360;
+
+                if (norm != 0)
+                {
+                    QTransform tr;
+                    tr.rotate(norm);
+                    timg = timg.transformed(tr, Qt::SmoothTransformation);
+                }
+            }
+            else if (autoOrient)
+            {
+                timg = AutoOrient::autoRotateImage(timg);
+            }
         }
     }
 

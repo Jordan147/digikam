@@ -22,7 +22,10 @@
 
 #include <QCollator>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
+#include <QJsonDocument>
+#include <QJsonObject>
 #include <QMimeDatabase>
 #include <QProcess>
 #include <QRegularExpression>
@@ -63,6 +66,7 @@ void VidSlideSettings::readSettings(const KConfigGroup& group)
                    64000);
     transition   = (TransitionMngr::TransType)group.readEntry("Transition",
                    (int)TransitionMngr::None);
+    externalTransitionId = group.readEntry("ExternalTransitionId", QString());
     conflictRule = (FileSaveConflictBox::ConflictRule)group.readEntry("ConflictRule",
                    (int)FileSaveConflictBox::OVERWRITE);
     outputDir    = group.readEntry("OutputDir",
@@ -85,6 +89,7 @@ void VidSlideSettings::readSettings(const KConfigGroup& group)
     videoClipSeconds     = group.readEntry("VideoClipSeconds",     3.0);
     enableAutoOrient     = group.readEntry("EnableAutoOrient",     true);
     enableMaterialCache  = group.readEntry("EnableMaterialCache",  true);
+    loadSavedOrientations();
 }
 
 void VidSlideSettings::writeSettings(KConfigGroup& group)
@@ -97,7 +102,8 @@ void VidSlideSettings::writeSettings(KConfigGroup& group)
     group.writeEntry("VType",        (int)vType);
     group.writeEntry("VFormat",      (int)vFormat);
     group.writeEntry("VEffect",      (int)vEffect);
-    group.writeEntry("Transition",   (int)transition);
+    group.writeEntry("Transition",           (int)transition);
+    group.writeEntry("ExternalTransitionId", externalTransitionId);
     group.writeEntry("ABitRate",     abitRate);
     group.writeEntry("ConflictRule", (int)conflictRule);
     group.writeEntry("OutputDir",    outputDir);
@@ -1191,6 +1197,200 @@ QString VidSlideSettings::resolveWorkingFFmpegPath(const QString& configuredPath
     }
 
     return configuredPath;
+}
+
+namespace
+{
+
+QString orientationsStorePath()
+{
+    QString baseDir = QStandardPaths::writableLocation(QStandardPaths::AppLocalDataLocation);
+
+    if (baseDir.isEmpty())
+    {
+        baseDir = QDir::homePath() + QLatin1String("/.local/share/digikam");
+    }
+
+    return QDir(baseDir).filePath(QLatin1String("videoslideshow_orientations.json"));
+}
+
+QString orientationRelKey(const QString& filePath, const QString& rootDir)
+{
+    if (!rootDir.isEmpty() && filePath.startsWith(rootDir))
+    {
+        QString rel = filePath.mid(rootDir.size());
+
+        while (rel.startsWith(QLatin1Char('/')) || rel.startsWith(QLatin1Char('\\')))
+        {
+            rel.remove(0, 1);
+        }
+
+        if (!rel.isEmpty())
+        {
+            return QDir::fromNativeSeparators(rel);
+        }
+    }
+
+    return QString();
+}
+
+void writeOrientationsJson(const QHash<QString, int>& manual, const QHash<QString, int>& autoMap)
+{
+    const QString path = orientationsStorePath();
+    QDir dir(QFileInfo(path).absolutePath());
+
+    if (!dir.exists())
+    {
+        dir.mkpath(QLatin1String("."));
+    }
+
+    QJsonObject manObj;
+
+    for (auto it = manual.constBegin(); it != manual.constEnd(); ++it)
+    {
+        manObj.insert(it.key(), it.value());
+    }
+
+    QJsonObject autoObj;
+
+    for (auto it = autoMap.constBegin(); it != autoMap.constEnd(); ++it)
+    {
+        autoObj.insert(it.key(), it.value());
+    }
+
+    QJsonObject root;
+    root.insert(QLatin1String("manual"), manObj);
+    root.insert(QLatin1String("auto"),   autoObj);
+
+    QFile f(path);
+
+    if (f.open(QIODevice::WriteOnly | QIODevice::Truncate))
+    {
+        f.write(QJsonDocument(root).toJson(QJsonDocument::Compact));
+    }
+}
+
+} // anonymous namespace
+
+void VidSlideSettings::loadSavedOrientations()
+{
+    manualRotations.clear();
+    autoOrientations.clear();
+
+    QFile f(orientationsStorePath());
+
+    if (!f.open(QIODevice::ReadOnly))
+    {
+        return;
+    }
+
+    const QJsonDocument doc = QJsonDocument::fromJson(f.readAll());
+
+    if (!doc.isObject())
+    {
+        return;
+    }
+
+    const QJsonObject root    = doc.object();
+    const QJsonObject manObj  = root.value(QLatin1String("manual")).toObject();
+    const QJsonObject autoObj = root.value(QLatin1String("auto")).toObject();
+
+    for (auto it = manObj.constBegin(); it != manObj.constEnd(); ++it)
+    {
+        manualRotations.insert(it.key(), ((it.value().toInt() % 360) + 360) % 360);
+    }
+
+    for (auto it = autoObj.constBegin(); it != autoObj.constEnd(); ++it)
+    {
+        autoOrientations.insert(it.key(), ((it.value().toInt() % 360) + 360) % 360);
+    }
+}
+
+void VidSlideSettings::saveOrientation(const QString& filePath, int angle, bool isManual)
+{
+    if (filePath.isEmpty())
+    {
+        return;
+    }
+
+    const int norm        = ((angle % 360) + 360) % 360;
+    const QString relKey  = orientationRelKey(filePath, detectRootDirectory());
+
+    if (isManual)
+    {
+        manualRotations.insert(filePath, norm);
+
+        if (!relKey.isEmpty())
+        {
+            manualRotations.insert(relKey, norm);
+        }
+    }
+    else
+    {
+        autoOrientations.insert(filePath, norm);
+
+        if (!relKey.isEmpty())
+        {
+            autoOrientations.insert(relKey, norm);
+        }
+    }
+
+    writeOrientationsJson(manualRotations, autoOrientations);
+}
+
+void VidSlideSettings::clearManualOrientation(const QString& filePath)
+{
+    if (filePath.isEmpty())
+    {
+        return;
+    }
+
+    const QString relKey = orientationRelKey(filePath, detectRootDirectory());
+    manualRotations.remove(filePath);
+
+    if (!relKey.isEmpty())
+    {
+        manualRotations.remove(relKey);
+    }
+
+    writeOrientationsJson(manualRotations, autoOrientations);
+}
+
+int VidSlideSettings::savedOrientationFor(const QString& filePath, bool* outIsManual) const
+{
+    if (filePath.isEmpty())
+    {
+        if (outIsManual) *outIsManual = false;
+        return -1;
+    }
+
+    const QString relKey = orientationRelKey(filePath, detectRootDirectory());
+
+    if (manualRotations.contains(filePath))
+    {
+        if (outIsManual) *outIsManual = true;
+        return manualRotations.value(filePath);
+    }
+
+    if (!relKey.isEmpty() && manualRotations.contains(relKey))
+    {
+        if (outIsManual) *outIsManual = true;
+        return manualRotations.value(relKey);
+    }
+
+    if (outIsManual) *outIsManual = false;
+
+    if (autoOrientations.contains(filePath))
+    {
+        return autoOrientations.value(filePath);
+    }
+
+    if (!relKey.isEmpty() && autoOrientations.contains(relKey))
+    {
+        return autoOrientations.value(relKey);
+    }
+
+    return -1;
 }
 
 } // namespace Digikam

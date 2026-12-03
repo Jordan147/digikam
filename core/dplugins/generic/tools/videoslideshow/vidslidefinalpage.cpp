@@ -161,6 +161,9 @@ void VidSlideFinalPage::slotProcess()
     connect(d->encoder, SIGNAL(signalProgress(int)),
             d->progressBar, SLOT(setValue(int)));
 
+    connect(d->encoder, SIGNAL(signalEncodingProgress(int)),
+            this, SLOT(slotEncodingProgress(int)));
+
     connect(d->encoder, SIGNAL(signalMessage(QString,bool)),
             this, SLOT(slotMessage(QString,bool)));
 
@@ -190,6 +193,17 @@ void VidSlideFinalPage::slotMessage(const QString& mess, bool err)
 {
     d->progressView->addEntry(mess, err ? DHistoryView::ErrorEntry
                                         : DHistoryView::ProgressEntry);
+}
+
+void VidSlideFinalPage::slotEncodingProgress(int percent)
+{
+    if (d->progressBar->maximum() != 100)
+    {
+        d->progressBar->setRange(0, 100);
+    }
+
+    d->progressBar->setFormat(i18n("Final video encoding: %p%"));
+    d->progressBar->setValue(qBound(0, percent, 100));
 }
 
 void VidSlideFinalPage::slotDone(bool completed)

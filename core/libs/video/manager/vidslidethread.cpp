@@ -102,6 +102,9 @@ void VidSlideThread::slotEncodeFrames(bool prepareDone)
     m_encoder = new FFmpegLauncher(this);
     m_encoder->setSettings(m_settings);
 
+    connect(m_encoder, &FFmpegLauncher::signalEncodingProgress,
+            this, &VidSlideThread::signalEncodingProgress);
+
     connect(m_encoder, &ProcessLauncher::signalComplete,
             this, &VidSlideThread::slotEncodeDone,
             Qt::DirectConnection);

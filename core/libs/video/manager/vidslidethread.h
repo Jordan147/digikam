@@ -44,6 +44,7 @@ public:
 Q_SIGNALS:
 
     void signalProgress(int);
+    void signalEncodingProgress(int percent);
     void signalComplete(bool);
     void signalMessage(const QString&, bool);
 

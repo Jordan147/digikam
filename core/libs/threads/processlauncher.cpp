@@ -17,6 +17,8 @@
 // Qt includes
 
 #include <QByteArray>
+#include <QMutex>
+#include <QMutexLocker>
 #include <QProcess>
 #include <QSharedPointer>
 #include <QElapsedTimer>
@@ -49,6 +51,7 @@ public:
     int                      timeOut       = 30000;           ///< in milli-seconds;
     qint64                   elapsed       = 0;
     QString                  output;
+    mutable QMutex           outputMutex;
 };
 
 ProcessLauncher::ProcessLauncher(QObject* const parent)
@@ -59,9 +62,11 @@ ProcessLauncher::ProcessLauncher(QObject* const parent)
 
 ProcessLauncher::~ProcessLauncher()
 {
-    if (!d->process.isNull())
+    requestInterruption();
+
+    if (isRunning())
     {
-        d->process->kill();
+        wait(3000);
     }
 
     delete d;
@@ -94,6 +99,7 @@ int ProcessLauncher::exitCode() const
 
 QString ProcessLauncher::output() const
 {
+    QMutexLocker locker(&d->outputMutex);
     return d->output;
 }
 
@@ -128,8 +134,14 @@ void ProcessLauncher::run()
     QProcessEnvironment env = adjustedEnvironmentForAppImage();
     d->process->setProcessEnvironment(env);
 
+    {
+        QMutexLocker locker(&d->outputMutex);
+        d->output.clear();
+    }
+
     connect(d->process.data(), SIGNAL(readyRead()),
-            this, SLOT(slotReadyRead()));
+            this, SLOT(slotReadyRead()),
+            Qt::DirectConnection);
 
     QElapsedTimer etimer;
     etimer.start();
@@ -140,11 +152,21 @@ void ProcessLauncher::run()
 
     if (d->process->waitForStarted(d->timeOut))
     {
-        d->successFlag = d->process->waitForFinished(-1) && (d->process->exitStatus() == QProcess::NormalExit);
+        while (!d->process->waitForFinished(100))
+        {
+            if (isInterruptionRequested())
+            {
+                d->process->kill();
+                d->process->waitForFinished(1000);
+                break;
+            }
+        }
+
+        slotReadyRead();
+
+        d->successFlag = (d->process->exitStatus() == QProcess::NormalExit) && !isInterruptionRequested();
         d->elapsed     = etimer.elapsed();
         d->exitCode    = d->process->exitCode();
-
-        msleep(500);  // Wait a little bit to flush the event loop.
 
         qCInfo(DIGIKAM_GENERAL_LOG) << "=== Process execution is complete!";
         qCInfo(DIGIKAM_GENERAL_LOG) << "> Process exit code        :" << d->exitCode;
@@ -155,17 +177,30 @@ void ProcessLauncher::run()
         qCWarning(DIGIKAM_GENERAL_LOG) << "=== Process execution failed!";
     }
 
+    d->process.reset();
+
     Q_EMIT signalComplete(d->successFlag, d->exitCode);
 }
 
 void ProcessLauncher::slotReadyRead()
 {
+    if (d->process.isNull())
+    {
+        return;
+    }
+
     QByteArray data = d->process->readAll();
 
     if (!data.isEmpty())
     {
         QString txt = QString::fromLocal8Bit(data.data(), data.size());
-        d->output.append(txt);
+
+        {
+            QMutexLocker locker(&d->outputMutex);
+            d->output.append(txt);
+        }
+
+        Q_EMIT signalOutputChunk(txt);
 
         if (d->consoleTraces)
         {

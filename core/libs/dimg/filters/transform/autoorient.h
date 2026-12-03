@@ -55,6 +55,15 @@ public:
      */
     static QImage autoRotateImage(const QImage& image);
     static void   autoRotateDImg(DImg& image);
+
+    /**
+     * Learn from a user's manual upright correction (`targetClockwiseAngle` in {0, 90, 180, 270}
+     * applied to `exifRotatedImage`) and persist updated scoring weights into experience.
+     */
+    static void   learnFromManualCorrection(const QImage& exifRotatedImage,
+                                            int targetClockwiseAngle,
+                                            const QString& weightsPath = QString());
+    static void   resetLearnedWeights(const QString& weightsPath = QString());
 };
 
 } // namespace Digikam

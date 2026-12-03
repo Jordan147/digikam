@@ -64,9 +64,18 @@ public:
      */
     QTime soundTrackLength(const QString& audioPath);
 
+Q_SIGNALS:
+
+    void signalEncodingProgress(int percent);
+
+private Q_SLOTS:
+
+    void slotParseProgressChunk(const QString& chunk);
+
 private:
 
-    VidSlideSettings* m_settings = nullptr;
+    VidSlideSettings* m_settings   = nullptr;
+    int               m_lastPct    = -1;
 };
 
 } // namespace Digikam

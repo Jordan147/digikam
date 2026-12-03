@@ -65,6 +65,10 @@ public:
 
     bool                                          eff_isRunning         = false;
     TransitionMngr::TransType                     eff_curTransition     = TransitionMngr::None;
+    QString                                       eff_externalId;
+    QString                                       eff_ffmpegPath;
+    QVector<QImage>                               eff_externalFrames;
+    int                                           eff_externalIndex     = 0;
 
     // values for state of various transitions:
     int                                           eff_x                 = 0;
@@ -142,8 +146,17 @@ private:
     int transitionSwapB2T(bool aInit);
     int transitionBlurIn(bool aInit);
     int transitionBlurOut(bool aInit);
+    int transitionDiagonalTLBR(bool aInit);
+    int transitionDiagonalTRBL(bool aInit);
+    int transitionDiagonalBLTR(bool aInit);
+    int transitionDiagonalBRTL(bool aInit);
+    int transitionMultiPhotoGrid(bool aInit);
+    int transitionStampEdge(bool aInit);
+    int transitionExternal(bool aInit);
 
 private:
+
+    int    transitionDiagonal(bool aInit, int dirX, int dirY);
 
     QRgb   convertFromPremult(const QRgb& p)       const;
     QImage fastBlur(const QImage& img, int radius) const;

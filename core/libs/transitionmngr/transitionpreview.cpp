@@ -39,6 +39,8 @@ public:
     QTimer                    transTimer;
     TransitionMngr*           mngr              = nullptr;
     TransitionMngr::TransType curTransition     = TransitionMngr::None;
+    QString                   curExternalId;
+    QString                   curFfmpegPath;
     QSize                     previewSize       = QSize(192, 144);
 };
 
@@ -101,7 +103,18 @@ void TransitionPreview::startPreview(TransitionMngr::TransType eff)
 {
     stopPreview();
     d->curTransition = eff;
+    d->curExternalId.clear();
     d->mngr->setTransition(eff);
+    d->transTimer.start(100);
+}
+
+void TransitionPreview::startExternalPreview(const QString& externalId, const QString& ffmpegPath)
+{
+    stopPreview();
+    d->curTransition = TransitionMngr::External;
+    d->curExternalId = externalId;
+    d->curFfmpegPath = ffmpegPath;
+    d->mngr->setExternalTransition(externalId, ffmpegPath);
     d->transTimer.start(100);
 }
 
@@ -126,7 +139,14 @@ void TransitionPreview::stopPreview()
 
 void TransitionPreview::slotRestart()
 {
-    startPreview(d->curTransition);
+    if (d->curTransition == TransitionMngr::External && !d->curExternalId.isEmpty())
+    {
+        startExternalPreview(d->curExternalId, d->curFfmpegPath);
+    }
+    else
+    {
+        startPreview(d->curTransition);
+    }
 }
 
 } // namespace Digikam

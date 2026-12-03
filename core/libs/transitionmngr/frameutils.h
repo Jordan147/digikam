@@ -33,7 +33,8 @@ public:
 
     static QImage makeFramedImage(const QString& file,
                                   const QSize& outSize,
-                                  bool autoOrient = false);
+                                  bool autoOrient = false,
+                                  int manualAngle = -1);
     static QImage makeScaledImage(QImage& timg, const QSize& outSize);
     static QImage makeTitleImage(const QString& title,
                                  const QString& subtitle,

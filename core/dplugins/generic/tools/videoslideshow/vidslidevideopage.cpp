@@ -73,6 +73,7 @@ public:
     QComboBox*         stdVal       = nullptr;
     QComboBox*         codecVal     = nullptr;
     QComboBox*         transVal     = nullptr;
+    QPushButton*       autoImportTransBtn = nullptr;
     QComboBox*         effVal          = nullptr;
     QCheckBox*         prologueCheck   = nullptr;
     QLineEdit*         prologueEdit    = nullptr;
@@ -227,17 +228,12 @@ VidSlideVideoPage::VidSlideVideoPage(QWizard* const dialog, const QString& title
     transLabel->setText(i18n("Type:"));
     d->transVal               = new QComboBox(transGrp);
     d->transVal->setEditable(false);
-
-    QMap<TransitionMngr::TransType, QString> map4                = TransitionMngr::transitionNames();
-    QMap<TransitionMngr::TransType, QString>::const_iterator it4 = map4.constBegin();
-
-    while (it4 != map4.constEnd())
-    {
-        d->transVal->addItem(it4.value(), (int)it4.key());
-        ++it4;
-    }
-
     transLabel->setBuddy(d->transVal);
+
+    d->autoImportTransBtn     = new QPushButton(i18n("Auto-Import"), transGrp);
+    d->autoImportTransBtn->setToolTip(i18n("Automatically discover and import system FFmpeg xfade transitions and external transition_plugins/*.json packages."));
+
+    populateTransitions();
 
     QLabel* const transNote  = new QLabel(transGrp);
     transNote->setWordWrap(true);
@@ -249,10 +245,11 @@ VidSlideVideoPage::VidSlideVideoPage(QWizard* const dialog, const QString& title
     QGridLayout* const transGrid = new QGridLayout(transGrp);
     transGrid->setSpacing(layoutSpacing());
 
-    transGrid->addWidget(transLabel,      0, 0, 1, 1);
-    transGrid->addWidget(d->transVal,     0, 1, 1, 1);
-    transGrid->addWidget(transNote,       1, 0, 1, 2);
-    transGrid->addWidget(d->transPreview, 0, 2, 2, 1);
+    transGrid->addWidget(transLabel,            0, 0, 1, 1);
+    transGrid->addWidget(d->transVal,           0, 1, 1, 1);
+    transGrid->addWidget(d->autoImportTransBtn, 0, 2, 1, 1);
+    transGrid->addWidget(transNote,             1, 0, 1, 3);
+    transGrid->addWidget(d->transPreview,       0, 3, 2, 1);
     transGrid->setColumnStretch(1, 10);
     transGrid->setRowStretch(1, 10);
 
@@ -393,6 +390,9 @@ VidSlideVideoPage::VidSlideVideoPage(QWizard* const dialog, const QString& title
     connect(d->transVal, SIGNAL(currentIndexChanged(int)),
             this, SLOT(slotTransitionChanged()));
 
+    connect(d->autoImportTransBtn, &QPushButton::clicked,
+            this, &VidSlideVideoPage::slotAutoImportTransitions);
+
     connect(d->effVal, SIGNAL(currentIndexChanged(int)),
             this, SLOT(slotEffectChanged()));
 }
@@ -402,10 +402,99 @@ VidSlideVideoPage::~VidSlideVideoPage()
     delete d;
 }
 
+void VidSlideVideoPage::populateTransitions()
+{
+    if (!d->transVal)
+    {
+        return;
+    }
+
+    const QVariant prevType = d->transVal->currentData(Qt::UserRole);
+    const QString prevExt   = d->transVal->currentData(Qt::UserRole + 1).toString();
+
+    const QSignalBlocker blocker(d->transVal);
+    d->transVal->clear();
+
+    const QMap<TransitionMngr::TransType, QString> map4 = TransitionMngr::transitionNames();
+
+    for (auto it4 = map4.constBegin(); it4 != map4.constEnd(); ++it4)
+    {
+        d->transVal->addItem(it4.value(), (int)it4.key());
+    }
+
+    const QString ffmpegBin = d->settings
+                                  ? VidSlideSettings::resolveWorkingFFmpegPath(d->settings->ffmpegPath)
+                                  : QString();
+    const QList<TransitionMngr::SystemTransitionInfo> sysList = TransitionMngr::discoverSystemTransitions(ffmpegBin);
+
+    if (!sysList.isEmpty())
+    {
+        d->transVal->insertSeparator(d->transVal->count());
+
+        for (const auto& info : sysList)
+        {
+            const int row = d->transVal->count();
+            d->transVal->addItem(info.name, (int)TransitionMngr::External);
+            d->transVal->setItemData(row, info.id, Qt::UserRole + 1);
+        }
+    }
+
+    if (prevType.isValid())
+    {
+        if (prevType.toInt() == (int)TransitionMngr::External && !prevExt.isEmpty())
+        {
+            for (int i = 0; i < d->transVal->count(); ++i)
+            {
+                if (d->transVal->itemData(i, Qt::UserRole).toInt() == (int)TransitionMngr::External &&
+                    d->transVal->itemData(i, Qt::UserRole + 1).toString() == prevExt)
+                {
+                    d->transVal->setCurrentIndex(i);
+                    return;
+                }
+            }
+        }
+        else
+        {
+            const int idx = d->transVal->findData(prevType.toInt(), Qt::UserRole);
+
+            if (idx >= 0)
+            {
+                d->transVal->setCurrentIndex(idx);
+            }
+        }
+    }
+}
+
+void VidSlideVideoPage::slotAutoImportTransitions()
+{
+    populateTransitions();
+    slotTransitionChanged();
+}
+
 void VidSlideVideoPage::slotTransitionChanged()
 {
     d->transPreview->stopPreview();
-    d->transPreview->startPreview((TransitionMngr::TransType)d->transVal->currentIndex());
+    const QVariant dataVal = d->transVal->currentData(Qt::UserRole);
+
+    if (!dataVal.isValid())
+    {
+        return;
+    }
+
+    const auto transType = (TransitionMngr::TransType)dataVal.toInt();
+
+    if (transType == TransitionMngr::External)
+    {
+        const QString extId     = d->transVal->currentData(Qt::UserRole + 1).toString();
+        const QString ffmpegBin = d->settings
+                                      ? VidSlideSettings::resolveWorkingFFmpegPath(d->settings->ffmpegPath)
+                                      : QString();
+        d->transPreview->startExternalPreview(extId, ffmpegBin);
+    }
+    else
+    {
+        d->transPreview->startPreview(transType);
+    }
 }
 
 void VidSlideVideoPage::slotEffectChanged()
@@ -465,7 +554,29 @@ void VidSlideVideoPage::initializePage()
     d->bitrateVal->setCurrentIndex(d->settings->vbitRate);
     d->stdVal->setCurrentIndex(d->settings->vStandard);
     d->effVal->setCurrentIndex(d->settings->vEffect);
-    d->transVal->setCurrentIndex(d->settings->transition);
+    populateTransitions();
+
+    if (d->settings->transition == TransitionMngr::External && !d->settings->externalTransitionId.isEmpty())
+    {
+        int foundIdx = -1;
+
+        for (int i = 0; i < d->transVal->count(); ++i)
+        {
+            if (d->transVal->itemData(i, Qt::UserRole).toInt() == (int)TransitionMngr::External &&
+                d->transVal->itemData(i, Qt::UserRole + 1).toString() == d->settings->externalTransitionId)
+            {
+                foundIdx = i;
+                break;
+            }
+        }
+
+        d->transVal->setCurrentIndex((foundIdx >= 0) ? foundIdx : 0);
+    }
+    else
+    {
+        const int idx = d->transVal->findData((int)d->settings->transition, Qt::UserRole);
+        d->transVal->setCurrentIndex((idx >= 0) ? idx : 0);
+    }
 
     QList<QUrl> previewUrls;
     previewUrls.reserve(2);
@@ -549,7 +660,13 @@ bool VidSlideVideoPage::validatePage()
     d->settings->vStandard  = (VidSlideSettings::VidStd)d->stdVal->currentIndex();
     d->settings->vCodec     = (VidSlideSettings::VidCodec)d->codecVal->currentData().toInt();
     d->settings->vEffect    = (EffectMngr::EffectType)d->effVal->currentIndex();
-    d->settings->transition = (TransitionMngr::TransType)d->transVal->currentIndex();
+    const QVariant transData = d->transVal->currentData(Qt::UserRole);
+    d->settings->transition  = transData.isValid()
+                                   ? (TransitionMngr::TransType)transData.toInt()
+                                   : TransitionMngr::None;
+    d->settings->externalTransitionId = (d->settings->transition == TransitionMngr::External)
+                                            ? d->transVal->currentData(Qt::UserRole + 1).toString()
+                                            : QString();
 
     d->settings->enablePrologue       = d->prologueCheck->isChecked();
     d->settings->prologueTitle        = d->prologueEdit->text().trimmed();
