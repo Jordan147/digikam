@@ -20,6 +20,8 @@
 #include <QUrl>
 #include <QString>
 
+class QListWidgetItem;
+
 // Local includes
 
 #include "dwizardpage.h"
@@ -44,15 +46,26 @@ public:
 
     void setItemsList(const QList<QUrl>& urls);
 
+protected:
+
+    bool eventFilter(QObject* obj, QEvent* event) override;
+
 private Q_SLOTS:
 
     void slotOrderChanged();
-    void slotMoveAlbumUp();
-    void slotMoveAlbumDown();
+    void slotDirectoryClicked();
+    void slotDirectoryRowsMoved();
+    void slotListSelectionChanged();
+    void slotThumbSelected(int row);
+    void slotThumbCheckChanged(QListWidgetItem* item);
 
 private:
 
-    void moveSelectedAlbum(int direction);
+    void populateDirectoryList(const QList<QUrl>& urls);
+    void populateThumbGridForDir(const QString& dirKey, const QString& selectPath = QString());
+    void setManualRotationAngle(int targetAngle);
+    void applyManualRotationDelta(int deltaDeg);
+    void refreshNonManualThumbnails();
 
 private:
 

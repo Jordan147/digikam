@@ -86,8 +86,6 @@ public:
     QTreeWidget*       subdirTree       = nullptr;
     QPushButton*       selectAllSubBtn  = nullptr;
     QPushButton*       clearAllSubBtn   = nullptr;
-    QPushButton*       moveSubUpBtn     = nullptr;
-    QPushButton*       moveSubDownBtn   = nullptr;
     bool               subdirOrderChanged = false;
     QLabel*            duration         = nullptr;
     VidSlideWizard*    wizard       = nullptr;
@@ -308,16 +306,12 @@ VidSlideVideoPage::VidSlideVideoPage(QWizard* const dialog, const QString& title
     d->autoOrientCheck         = new QCheckBox(i18n("Automatically upright-orient photos (people, sky, buildings, cars, trees, animals)"), storyGrp);
 
     d->subdirPrefCheck         = new QCheckBox(i18n("Insert chapter preface when switching subdirectories:"), storyGrp);
-    d->moveSubUpBtn            = new QPushButton(i18n("Move Up"), storyGrp);
-    d->moveSubDownBtn          = new QPushButton(i18n("Move Down"), storyGrp);
     d->selectAllSubBtn         = new QPushButton(i18n("Select All"), storyGrp);
     d->clearAllSubBtn          = new QPushButton(i18n("Clear All"), storyGrp);
 
     QHBoxLayout* const subHdrRow = new QHBoxLayout;
     subHdrRow->addWidget(d->subdirPrefCheck);
     subHdrRow->addStretch(10);
-    subHdrRow->addWidget(d->moveSubUpBtn);
-    subHdrRow->addWidget(d->moveSubDownBtn);
     subHdrRow->addWidget(d->selectAllSubBtn);
     subHdrRow->addWidget(d->clearAllSubBtn);
 
@@ -325,6 +319,11 @@ VidSlideVideoPage::VidSlideVideoPage(QWizard* const dialog, const QString& title
     d->subdirTree->setHeaderLabels(QStringList() << i18n("Subdirectory (Check to insert)") << i18n("Preface Title (Double-click to edit)"));
     d->subdirTree->setRootIsDecorated(false);
     d->subdirTree->setMaximumHeight(110);
+    d->subdirTree->setDragEnabled(true);
+    d->subdirTree->viewport()->setAcceptDrops(true);
+    d->subdirTree->setDragDropMode(QAbstractItemView::InternalMove);
+    d->subdirTree->setDropIndicatorShown(true);
+    d->subdirTree->setDefaultDropAction(Qt::MoveAction);
     d->subdirTree->header()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     d->subdirTree->header()->setSectionResizeMode(1, QHeaderView::Stretch);
 
@@ -361,11 +360,8 @@ VidSlideVideoPage::VidSlideVideoPage(QWizard* const dialog, const QString& title
     connect(d->subdirPrefCheck, SIGNAL(toggled(bool)),
             d->clearAllSubBtn, SLOT(setEnabled(bool)));
 
-    connect(d->moveSubUpBtn, &QPushButton::clicked,
-            this, &VidSlideVideoPage::slotMoveSubdirUp);
-
-    connect(d->moveSubDownBtn, &QPushButton::clicked,
-            this, &VidSlideVideoPage::slotMoveSubdirDown);
+    connect(d->subdirTree->model(), &QAbstractItemModel::rowsMoved,
+            this, &VidSlideVideoPage::slotSubdirOrderChanged);
 
     connect(d->selectAllSubBtn, SIGNAL(clicked()),
             this, SLOT(slotSelectAllSubdirs()));
@@ -746,15 +742,13 @@ void VidSlideVideoPage::initializePage()
         item->setText(0, sub);
         item->setText(1, pref.title);
         item->setData(0, Qt::UserRole, sub);
-        item->setFlags(item->flags() | Qt::ItemIsUserCheckable | Qt::ItemIsEditable);
+        item->setFlags((item->flags() | Qt::ItemIsUserCheckable | Qt::ItemIsEditable | Qt::ItemIsDragEnabled) & ~Qt::ItemIsDropEnabled);
         item->setCheckState(0, pref.enabled ? Qt::Checked : Qt::Unchecked);
     }
 
     const bool hasSubdirs = !subdirs.isEmpty();
     d->subdirPrefCheck->setEnabled(hasSubdirs);
     d->subdirTree->setEnabled(hasSubdirs && d->settings->enableSubdirPrefaces);
-    d->moveSubUpBtn->setEnabled(hasSubdirs);
-    d->moveSubDownBtn->setEnabled(hasSubdirs);
     d->selectAllSubBtn->setEnabled(hasSubdirs && d->settings->enableSubdirPrefaces);
     d->clearAllSubBtn->setEnabled(hasSubdirs && d->settings->enableSubdirPrefaces);
 
@@ -777,30 +771,9 @@ void VidSlideVideoPage::slotClearAllSubdirs()
     }
 }
 
-void VidSlideVideoPage::slotMoveSubdirUp()
+void VidSlideVideoPage::slotSubdirOrderChanged()
 {
-    const int row = d->subdirTree->indexOfTopLevelItem(d->subdirTree->currentItem());
-
-    if (row > 0)
-    {
-        QTreeWidgetItem* const item = d->subdirTree->takeTopLevelItem(row);
-        d->subdirTree->insertTopLevelItem(row - 1, item);
-        d->subdirTree->setCurrentItem(item);
-        d->subdirOrderChanged = true;
-    }
-}
-
-void VidSlideVideoPage::slotMoveSubdirDown()
-{
-    const int row = d->subdirTree->indexOfTopLevelItem(d->subdirTree->currentItem());
-
-    if (row >= 0 && row + 1 < d->subdirTree->topLevelItemCount())
-    {
-        QTreeWidgetItem* const item = d->subdirTree->takeTopLevelItem(row);
-        d->subdirTree->insertTopLevelItem(row + 1, item);
-        d->subdirTree->setCurrentItem(item);
-        d->subdirOrderChanged = true;
-    }
+    d->subdirOrderChanged = true;
 }
 
 bool VidSlideVideoPage::validatePage()

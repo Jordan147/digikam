@@ -76432,3 +76432,6 @@ msgstr "相簿上移"
 
 msgid "Move Album Down"
 msgstr "相簿下移"
+
+msgid "Directory Photos (Check to Include, Shift+Arrows to Rotate)"
+msgstr "目錄內所有相片（勾選保留，Shift+方向鍵旋轉擺正）"

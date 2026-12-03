@@ -39,7 +39,6 @@
 #include "vidslideimagespage.h"
 #include "vidslidevideopage.h"
 #include "vidslideoutputpage.h"
-#include "vidslideorientreviewpage.h"
 #include "vidslidefinalpage.h"
 
 namespace DigikamGenericVideoSlideShowPlugin
@@ -56,7 +55,6 @@ public:
     VidSlideImagesPage*     imagesPage = nullptr;
     VidSlideVideoPage*      videoPage  = nullptr;
     VidSlideOutputPage*       outputPage       = nullptr;
-    VidSlideOrientReviewPage* orientReviewPage = nullptr;
     VidSlideFinalPage*        finalPage        = nullptr;
     VidSlideSettings*       settings   = nullptr;
 };
@@ -81,7 +79,6 @@ VidSlideWizard::VidSlideWizard(QWidget* const parent, DInfoInterface* const ifac
     d->imagesPage           = new VidSlideImagesPage(this, i18n("Images List"));
     d->videoPage            = new VidSlideVideoPage(this,  i18n("Video Settings"));
     d->outputPage           = new VidSlideOutputPage(this,       i18n("Output Settings"));
-    d->orientReviewPage     = new VidSlideOrientReviewPage(this, i18n("Album Orientation Review"));
     d->finalPage            = new VidSlideFinalPage(this,        i18n("Generating Video Slideshow"));
 
     connect(this, SIGNAL(currentIdChanged(int)),

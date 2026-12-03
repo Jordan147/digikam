@@ -49,8 +49,7 @@ private Q_SLOTS:
     void slotSlideDuration();
     void slotSelectAllSubdirs();
     void slotClearAllSubdirs();
-    void slotMoveSubdirUp();
-    void slotMoveSubdirDown();
+    void slotSubdirOrderChanged();
     void slotAutoImportTransitions();
     void slotAutoImportEffects();
 
