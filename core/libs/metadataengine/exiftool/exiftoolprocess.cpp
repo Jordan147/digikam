@@ -17,6 +17,11 @@
 
 #include "exiftoolprocess_p.h"
 
+// Qt includes
+
+#include <QCoreApplication>
+#include <QDir>
+
 // C includes
 
 #if defined(Q_OS_LINUX)
@@ -470,6 +475,17 @@ void ExifToolProcess::changeExifToolProgram(const QString& etExePath)
 #else
 
         d->etExePath = QStandardPaths::findExecutable(exifToolBin());
+
+        if (d->etExePath.isEmpty())
+        {
+            QStringList possiblePaths({QCoreApplication::applicationDirPath(),
+                                       QCoreApplication::applicationDirPath() + QLatin1String("/Image-ExifTool"),
+                                       QLatin1String("/opt/homebrew/bin"),
+                                       QLatin1String("/usr/local/bin"),
+                                       QDir::homePath() + QLatin1String("/CraftRoot/bin")});
+
+            d->etExePath = QStandardPaths::findExecutable(exifToolBin(), possiblePaths);
+        }
 
 #endif
 

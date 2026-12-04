@@ -76491,3 +76491,17 @@ msgstr "史詩暖調配樂"
 msgctxt "Audio Mood: Random"
 msgid "Random Mood (Auto-Switch)"
 msgstr "隨機格調（自動切換）"
+
+#, kde-format
+msgid "Elapsed: %1 | Estimated remaining: %2"
+msgstr "已使用時間：%1 ｜ 預估剩餘時間：%2"
+
+msgid "Elapsed: 00:00 | Estimated remaining: --:--"
+msgstr "已使用時間：00:00 ｜ 預估剩餘時間：--:--"
+
+#, kde-format
+msgid "Elapsed: %1 | Estimated remaining: 00:00"
+msgstr "已使用時間：%1 ｜ 預估剩餘時間：00:00"
+
+msgid "Preparing frames: %p%"
+msgstr "準備影格素材：%p%"

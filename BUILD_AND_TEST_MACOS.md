@@ -103,6 +103,15 @@ craft --package digikam
 ```
 封裝完成後的 `.dmg` 檔案會輸出於 `/Users/jordan/CraftRoot/tmp/`。
 
+> **注意**：若封裝或安裝到 `/Applications/digikam.app` 後啟動出現 `Library not loaded: @executable_path/../Frameworks/QtStateMachine.framework/Versions/A/QtStateMachine` 閃退，表示封裝工具遺漏了 `QtStateMachine.framework`，可執行以下指令補齊並重新簽章：
+> ```bash
+> ditto ~/CraftRoot/lib/QtStateMachine.framework /Applications/digikam.app/Contents/Frameworks/QtStateMachine.framework
+> install_name_tool -id @executable_path/../Frameworks/QtStateMachine.framework/Versions/A/QtStateMachine /Applications/digikam.app/Contents/Frameworks/QtStateMachine.framework/Versions/A/QtStateMachine
+> install_name_tool -change @rpath/QtGui.framework/Versions/A/QtGui @executable_path/../Frameworks/QtGui.framework/Versions/A/QtGui /Applications/digikam.app/Contents/Frameworks/QtStateMachine.framework/Versions/A/QtStateMachine
+> install_name_tool -change @rpath/QtCore.framework/Versions/A/QtCore @executable_path/../Frameworks/QtCore.framework/Versions/A/QtCore /Applications/digikam.app/Contents/Frameworks/QtStateMachine.framework/Versions/A/QtStateMachine
+> codesign --force --sign - /Applications/digikam.app/Contents/Frameworks/QtStateMachine.framework/Versions/A/QtStateMachine
+> ```
+
 ---
 
 ## 五、測試程序
@@ -127,12 +136,20 @@ cmake --build /Users/jordan/.gemini/antigravity/brain/78da622e-7f9e-4d8a-99f5-08
 ### 2. digiKam 實機功能驗證路徑
 1. **強化版投影片輸出（Video Slideshow）**
    - 選單 **`Tools` → `Create Video Slideshow...`**
+   - 於 **Images List** 頁面驗證三欄編輯工作區（目錄列表｜縮圖窗格｜原圖／影片預覽）：
+     - 左欄目錄名稱可點擊即時切換縮圖，亦可直接滑鼠拖曳調整目錄順序。
+     - 中欄縮圖支援勾選納入／排除並持久化儲存（`videoslideshow_selection.json`），上方提供 **「重置勾選狀態」**（保留擺正狀態）。
+     - 右欄支援相片放大預覽與影片循環預覽，並可用 `Shift+方向鍵`（`上：0°`、`右：+90°`、`下：+180°`、`左：-90°`）手動擺正與自動學習規則（`videoslideshow_orientations.json`）。
    - 於 **Video Settings** 頁面驗證：
-     - 頂層目錄名稱自動帶入前序片頭（可修改）
-     - 子目錄依日期標記優先排序，並可勾選與雙擊編輯章節序言
-     - 影片劇情自動剪輯（預設 **3 段**、每段 **3.0 秒**，皆可調整）
-     - 相片自動轉正開關（頭上腳下、天上地下、房屋、車、樹、動物）
-   - 於 **Output Settings** 頁面的 **Transcoded Material Cache** 區段驗證：可勾選保留或移棄已轉檔之材料，加速重新產出。
+     - 前序（頂層目錄）、章節序言（可拖曳排序與雙擊編輯）與結尾後序（`Epilogue`），以及美化版字卡與直放相片兩側氛圍背景填補。
+     - 轉場與顯示影像效果選單，以及 **「自動帶入套件」**（FFmpeg `xfade`／視訊濾鏡與外部 JSON 外掛）。
+     - 相片自動轉正與 **「轉檔時自動修正模糊、光線與對比」** 開關。
+   - 於 **Output Settings** 頁面驗證：
+     - **背景音格調**（5 種內建格調、隨機格調、自訂檔案、靜音）與 **「隨機更換」** 即時試聽。
+     - 流水號防覆蓋輸出（`videoslideshow_001.*`）與 **Transcoded Material Cache** 快取保留／移棄。
+   - 於 **Generating Video Slideshow** 頁面驗證 FFmpeg 即時編碼完成度百分比（`0%`–`100%`）。
 2. **批次相片自動轉正（Batch Queue Manager）**
    - 選單 **`Tools` → `Batch Queue Manager`**（快速鍵 `B`）
    - 選擇 **`Transform` → `Rotate`**，勾選 **`Auto Upright (People, Sky, Buildings, Cars, Trees, Animals)`** 執行批次自動轉正。
+
+> 完整功能說明、歷次版本摘要與跨平台建置指南請另參閱 [FEATURES_AND_GUIDE.md](FEATURES_AND_GUIDE.md) 與 [CROSS_PLATFORM_BUILD.md](CROSS_PLATFORM_BUILD.md)。

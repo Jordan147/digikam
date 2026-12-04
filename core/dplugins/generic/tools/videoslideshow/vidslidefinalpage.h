@@ -45,7 +45,9 @@ private Q_SLOTS:
     void slotProcess();
     void slotDone(bool);
     void slotMessage(const QString&, bool);
+    void slotPrepareProgress(int value);
     void slotEncodingProgress(int percent);
+    void slotUpdateTimeLabel();
 
 private:
 
