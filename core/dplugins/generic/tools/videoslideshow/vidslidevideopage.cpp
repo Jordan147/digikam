@@ -78,10 +78,13 @@ public:
     QPushButton*       autoImportEffBtn   = nullptr;
     QCheckBox*         prologueCheck   = nullptr;
     QLineEdit*         prologueEdit    = nullptr;
+    QCheckBox*         epilogueCheck   = nullptr;
+    QLineEdit*         epilogueEdit    = nullptr;
     QCheckBox*         videoClipsCheck  = nullptr;
     QSpinBox*          videoClipsSpin   = nullptr;
     QDoubleSpinBox*    videoClipSecSpin = nullptr;
     QCheckBox*         autoOrientCheck  = nullptr;
+    QCheckBox*         autoEnhanceCheck = nullptr;
     QCheckBox*         subdirPrefCheck  = nullptr;
     QTreeWidget*       subdirTree       = nullptr;
     QPushButton*       selectAllSubBtn  = nullptr;
@@ -277,6 +280,10 @@ VidSlideVideoPage::VidSlideVideoPage(QWizard* const dialog, const QString& title
     d->prologueEdit            = new QLineEdit(storyGrp);
     d->prologueEdit->setPlaceholderText(i18n("Opening prologue title"));
 
+    d->epilogueCheck           = new QCheckBox(i18n("Show closing epilogue:"), storyGrp);
+    d->epilogueEdit            = new QLineEdit(storyGrp);
+    d->epilogueEdit->setPlaceholderText(i18n("Closing epilogue title (e.g. Thank You for Watching)"));
+
     d->videoClipsCheck         = new QCheckBox(i18n("Support videos: automatically clip story segments and play sequentially"), storyGrp);
     QLabel* const clipLbl      = new QLabel(i18n("Segments:"), storyGrp);
     d->videoClipsSpin          = new QSpinBox(storyGrp);
@@ -304,6 +311,7 @@ VidSlideVideoPage::VidSlideVideoPage(QWizard* const dialog, const QString& title
     clipRow->addWidget(d->videoClipSecSpin);
 
     d->autoOrientCheck         = new QCheckBox(i18n("Automatically upright-orient photos (people, sky, buildings, cars, trees, animals)"), storyGrp);
+    d->autoEnhanceCheck        = new QCheckBox(i18n("Auto-enhance photo clarity, lighting and contrast"), storyGrp);
 
     d->subdirPrefCheck         = new QCheckBox(i18n("Insert chapter preface when switching subdirectories:"), storyGrp);
     d->selectAllSubBtn         = new QPushButton(i18n("Select All"), storyGrp);
@@ -331,13 +339,19 @@ VidSlideVideoPage::VidSlideVideoPage(QWizard* const dialog, const QString& title
     storyGrid->setSpacing(QApplication::style()->pixelMetric(QStyle::PM_LayoutVerticalSpacing));
     storyGrid->addWidget(d->prologueCheck,   0, 0, 1, 1);
     storyGrid->addWidget(d->prologueEdit,    0, 1, 1, 1);
-    storyGrid->addLayout(clipRow,            1, 0, 1, 2);
-    storyGrid->addWidget(d->autoOrientCheck, 2, 0, 1, 2);
-    storyGrid->addLayout(subHdrRow,          3, 0, 1, 2);
-    storyGrid->addWidget(d->subdirTree,      4, 0, 1, 2);
+    storyGrid->addWidget(d->epilogueCheck,   1, 0, 1, 1);
+    storyGrid->addWidget(d->epilogueEdit,    1, 1, 1, 1);
+    storyGrid->addLayout(clipRow,            2, 0, 1, 2);
+    storyGrid->addWidget(d->autoOrientCheck,  3, 0, 1, 2);
+    storyGrid->addWidget(d->autoEnhanceCheck, 4, 0, 1, 2);
+    storyGrid->addLayout(subHdrRow,           5, 0, 1, 2);
+    storyGrid->addWidget(d->subdirTree,       6, 0, 1, 2);
 
     connect(d->prologueCheck, SIGNAL(toggled(bool)),
             d->prologueEdit, SLOT(setEnabled(bool)));
+
+    connect(d->epilogueCheck, SIGNAL(toggled(bool)),
+            d->epilogueEdit, SLOT(setEnabled(bool)));
 
     connect(d->videoClipsCheck, SIGNAL(toggled(bool)),
             d->videoClipsSpin, SLOT(setEnabled(bool)));
@@ -732,12 +746,16 @@ void VidSlideVideoPage::initializePage()
     d->prologueCheck->setChecked(d->settings->enablePrologue);
     d->prologueEdit->setEnabled(d->settings->enablePrologue);
     d->prologueEdit->setText(d->settings->prologueTitle);
+    d->epilogueCheck->setChecked(d->settings->enableEpilogue);
+    d->epilogueEdit->setEnabled(d->settings->enableEpilogue);
+    d->epilogueEdit->setText(d->settings->epilogueTitle);
     d->videoClipsCheck->setChecked(d->settings->enableVideoClips);
     d->videoClipsSpin->setValue(qBound(1, d->settings->videoClipCount, 10));
     d->videoClipsSpin->setEnabled(d->settings->enableVideoClips);
     d->videoClipSecSpin->setValue(qBound(0.5, d->settings->videoClipSeconds, 60.0));
     d->videoClipSecSpin->setEnabled(d->settings->enableVideoClips);
     d->autoOrientCheck->setChecked(d->settings->enableAutoOrient);
+    d->autoEnhanceCheck->setChecked(d->settings->autoEnhancePhoto);
 
     d->subdirOrderChanged = false;
     d->subdirPrefCheck->setChecked(d->settings->enableSubdirPrefaces);
@@ -812,10 +830,13 @@ bool VidSlideVideoPage::validatePage()
 
     d->settings->enablePrologue       = d->prologueCheck->isChecked();
     d->settings->prologueTitle        = d->prologueEdit->text().trimmed();
+    d->settings->enableEpilogue       = d->epilogueCheck->isChecked();
+    d->settings->epilogueTitle        = d->epilogueEdit->text().trimmed();
     d->settings->enableVideoClips     = d->videoClipsCheck->isChecked();
     d->settings->videoClipCount       = d->videoClipsSpin->value();
     d->settings->videoClipSeconds     = d->videoClipSecSpin->value();
     d->settings->enableAutoOrient     = d->autoOrientCheck->isChecked();
+    d->settings->autoEnhancePhoto     = d->autoEnhanceCheck->isChecked();
     d->settings->enableSubdirPrefaces = d->subdirPrefCheck->isChecked();
 
     QStringList newOrder;

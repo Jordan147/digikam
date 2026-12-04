@@ -80,12 +80,18 @@ void FFmpegLauncher::encodeFrames()
 
     // Audio input
 
-    if (!m_settings->audioTrack.isEmpty())
+    const QString activeAudio = !m_settings->effectiveAudioTrack.isEmpty()
+                                    ? m_settings->effectiveAudioTrack
+                                    : ((m_settings->audioMood == VidSlideSettings::AudioCustomFile)
+                                           ? m_settings->audioTrack
+                                           : QString());
+
+    if (!activeAudio.isEmpty() && QFileInfo::exists(activeAudio))
     {
         args << QLatin1String("-stream_loop")
              << QLatin1String("-1")
              << QLatin1String("-i")
-             << QDir::toNativeSeparators(m_settings->audioTrack); // Audio file to use as soundtrack.
+             << QDir::toNativeSeparators(activeAudio); // Audio file to use as soundtrack.
 
         if (m_settings->vFormat == VidSlideSettings::MP4)
         {
@@ -114,16 +120,16 @@ void FFmpegLauncher::encodeFrames()
     // JPEG full-range (yuvj420p) to standard yuv420p so QuickTime and all players open cleanly.
 
     QStringList vfFilters;
+    const QSize osize = m_settings->videoSize();
+    const int fps     = qMax(1, static_cast<int>(ceil(m_settings->videoFrameRate())));
+    const int outW    = qMax(2, (osize.width()  / 2) * 2);
+    const int outH    = qMax(2, (osize.height() / 2) * 2);
+
+    vfFilters << QString::fromLatin1("fps=%1").arg(fps);
 
     if (m_settings->vEffect != EffectMngr::None)
     {
-        const QSize osize = m_settings->videoSize();
-        const int fps     = qMax(1, static_cast<int>(ceil(m_settings->videoFrameRate())));
         const int segF    = qMax(1, m_settings->imgFrames);
-        const int outW    = qMax(2, osize.width());
-        const int outH    = qMax(2, osize.height());
-
-        vfFilters << QString::fromLatin1("fps=%1").arg(fps);
 
         QString cropExpr;
         QString extraFilter;

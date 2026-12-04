@@ -29,6 +29,8 @@
 #include <QJsonObject>
 #include <QMimeDatabase>
 #include <QProcess>
+#include <QProcessEnvironment>
+#include <QRandomGenerator>
 #include <QRegularExpression>
 #include <QSet>
 #include <QStandardPaths>
@@ -70,11 +72,13 @@ void VidSlideSettings::readSettings(const KConfigGroup& group)
                    (int)TransitionMngr::None);
     externalTransitionId = group.readEntry("ExternalTransitionId", QString());
     conflictRule = (FileSaveConflictBox::ConflictRule)group.readEntry("ConflictRule",
-                   (int)FileSaveConflictBox::OVERWRITE);
+                   (int)FileSaveConflictBox::DIFFNAME);
     outputDir    = group.readEntry("OutputDir",
                    QStandardPaths::writableLocation(QStandardPaths::MoviesLocation));
     audioTrack   = group.readEntry("AudioTrack",
                    QString());
+    audioMood    = (AudioMood)group.readEntry("AudioMood",
+                   (int)AudioRandomMood);
     outputPlayer = (VidPlayer)group.readEntry("OutputPlayer",
                    (int)INTERNAL);
     ffmpegPath   = group.readEntry("FFmpegPath",
@@ -84,12 +88,15 @@ void VidSlideSettings::readSettings(const KConfigGroup& group)
     strength     = group.readEntry("Strength",
                    5);
     enablePrologue       = group.readEntry("EnablePrologue",       true);
+    enableEpilogue       = group.readEntry("EnableEpilogue",       true);
+    epilogueTitle        = group.readEntry("EpilogueTitle",        QString());
     titleFrames          = group.readEntry("TitleFrames",          75);
     enableSubdirPrefaces = group.readEntry("EnableSubdirPrefaces", true);
     enableVideoClips     = group.readEntry("EnableVideoClips",     true);
     videoClipCount       = group.readEntry("VideoClipCount",       3);
     videoClipSeconds     = group.readEntry("VideoClipSeconds",     3.0);
     enableAutoOrient     = group.readEntry("EnableAutoOrient",     true);
+    autoEnhancePhoto     = group.readEntry("AutoEnhancePhoto",     true);
     enableMaterialCache  = group.readEntry("EnableMaterialCache",  true);
     loadSavedOrientations();
     loadSavedSelectionState();
@@ -112,17 +119,21 @@ void VidSlideSettings::writeSettings(KConfigGroup& group)
     group.writeEntry("ConflictRule", (int)conflictRule);
     group.writeEntry("OutputDir",    outputDir);
     group.writeEntry("AudioTrack",   audioTrack);
+    group.writeEntry("AudioMood",    (int)audioMood);
     group.writeEntry("OutputPlayer", (int)outputPlayer);
     group.writeEntry("FFmpegPath",   ffmpegPath);
     group.writeEntry("Equalize",     equalize);
     group.writeEntry("Strength",     strength);
     group.writeEntry("EnablePrologue",       enablePrologue);
+    group.writeEntry("EnableEpilogue",       enableEpilogue);
+    group.writeEntry("EpilogueTitle",        epilogueTitle);
     group.writeEntry("TitleFrames",          titleFrames);
     group.writeEntry("EnableSubdirPrefaces", enableSubdirPrefaces);
     group.writeEntry("EnableVideoClips",     enableVideoClips);
     group.writeEntry("VideoClipCount",       videoClipCount);
     group.writeEntry("VideoClipSeconds",     videoClipSeconds);
     group.writeEntry("EnableAutoOrient",     enableAutoOrient);
+    group.writeEntry("AutoEnhancePhoto",     autoEnhancePhoto);
     group.writeEntry("EnableMaterialCache",  enableMaterialCache);
 }
 
@@ -1573,6 +1584,135 @@ void VidSlideSettings::resetExcludedFiles()
 {
     excludedFiles.clear();
     saveSelectionState();
+}
+
+QMap<VidSlideSettings::AudioMood, QString> VidSlideSettings::audioMoodNames()
+{
+    QMap<AudioMood, QString> map;
+    map[AudioNone]          = i18nc("Audio Mood: None",          "None (Silent)");
+    map[AudioCustomFile]    = i18nc("Audio Mood: Custom File",   "Custom Audio File...");
+    map[AudioWarmAcoustic]  = i18nc("Audio Mood: Warm Acoustic", "Warm Acoustic Strings");
+    map[AudioCalmAmbient]   = i18nc("Audio Mood: Calm Ambient",  "Calm Healing Ambient");
+    map[AudioUpbeatTravel]  = i18nc("Audio Mood: Upbeat Travel", "Upbeat Travel Rhythm");
+    map[AudioRomanticPiano] = i18nc("Audio Mood: Romantic",      "Romantic Soft Piano");
+    map[AudioCinematicEpic] = i18nc("Audio Mood: Cinematic",     "Cinematic Warm Swell");
+    map[AudioRandomMood]    = i18nc("Audio Mood: Random",        "Random Mood (Auto-Switch)");
+    return map;
+}
+
+QString VidSlideSettings::generateMoodAudioTrack(AudioMood mood,
+                                                 const QString& ffmpegBin,
+                                                 const QString& destDir,
+                                                 double durationSec)
+{
+    if (mood == AudioNone || mood == AudioCustomFile || ffmpegBin.isEmpty() || destDir.isEmpty())
+    {
+        return QString();
+    }
+
+    AudioMood resolved = mood;
+
+    if (resolved == AudioRandomMood)
+    {
+        static const AudioMood choices[] =
+        {
+            AudioWarmAcoustic,
+            AudioCalmAmbient,
+            AudioUpbeatTravel,
+            AudioRomanticPiano,
+            AudioCinematicEpic
+        };
+        resolved = choices[QRandomGenerator::global()->bounded(5)];
+    }
+
+    QDir dir(destDir);
+
+    if (!dir.exists())
+    {
+        dir.mkpath(QLatin1String("."));
+    }
+
+    const QString outWav = dir.filePath(QString::fromLatin1("mood_bgm_%1.wav").arg((int)resolved));
+    QString expr;
+    QString postFilter = QLatin1String("lowpass=f=2400,afade=t=in:st=0:d=1.2,afade=t=out:st=22.5:d=1.5");
+
+    switch (resolved)
+    {
+        case AudioWarmAcoustic:
+            // C-G-Am-F gentle plucked harmonic progression (6s per chord = 24s loop)
+            expr = QLatin1String(
+                "0.16*exp(-3.5*mod(t,0.75))*(sin(2*PI*(if(lt(mod(t,24),6),261.63,if(lt(mod(t,24),12),196.00,if(lt(mod(t,24),18),220.00,174.61))))*t)"
+                "+0.55*sin(2*PI*(if(lt(mod(t,24),6),329.63,if(lt(mod(t,24),12),246.94,if(lt(mod(t,24),18),261.63,220.00))))*t)"
+                "+0.40*sin(2*PI*(if(lt(mod(t,24),6),392.00,if(lt(mod(t,24),12),293.66,if(lt(mod(t,24),18),329.63,261.63))))*t))"
+                "|0.16*exp(-3.5*mod(t+0.375,0.75))*(sin(2*PI*(if(lt(mod(t,24),6),261.63,if(lt(mod(t,24),12),196.00,if(lt(mod(t,24),18),220.00,174.61))))*t)"
+                "+0.55*sin(2*PI*(if(lt(mod(t,24),6),392.00,if(lt(mod(t,24),12),293.66,if(lt(mod(t,24),18),329.63,261.63))))*t))");
+            break;
+
+        case AudioCalmAmbient:
+            // Lush pentatonic ambient pad with slow breathing swell
+            expr = QLatin1String(
+                "0.14*(0.7+0.3*sin(2*PI*0.125*t))*(sin(2*PI*220*t)+0.65*sin(2*PI*277.18*t)+0.5*sin(2*PI*329.63*t)+0.35*sin(2*PI*440*t))"
+                "|0.14*(0.7+0.3*cos(2*PI*0.125*t))*(sin(2*PI*220.5*t)+0.65*sin(2*PI*277.8*t)+0.5*sin(2*PI*330.2*t)+0.35*sin(2*PI*441*t))");
+            break;
+
+        case AudioUpbeatTravel:
+            // Bright 120 BPM travel arpeggio pulse
+            expr = QLatin1String(
+                "0.17*exp(-5.0*mod(t,0.5))*(sin(2*PI*(293.66+146.83*floor(mod(t*2,4)))*t)+0.45*sin(2*PI*(440+110*floor(mod(t*4,2)))*t))"
+                "|0.17*exp(-5.0*mod(t+0.25,0.5))*(sin(2*PI*(293.66+146.83*floor(mod(t*2+1,4)))*t)+0.45*sin(2*PI*587.33*t))");
+            postFilter = QLatin1String("lowpass=f=3200,afade=t=in:st=0:d=0.8,afade=t=out:st=23.0:d=1.0");
+            break;
+
+        case AudioRomanticPiano:
+            // F-C-Dm-Bb soft lyrical piano-like arpeggio
+            expr = QLatin1String(
+                "0.16*exp(-2.2*mod(t,1.0))*(sin(2*PI*(if(lt(mod(t,24),6),174.61,if(lt(mod(t,24),12),130.81,if(lt(mod(t,24),18),146.83,116.54))))*t)"
+                "+0.60*sin(2*PI*(if(lt(mod(t,24),6),349.23,if(lt(mod(t,24),12),261.63,if(lt(mod(t,24),18),293.66,233.08))))*t)"
+                "+0.35*sin(2*PI*(if(lt(mod(t,24),6),440.00,if(lt(mod(t,24),12),329.63,if(lt(mod(t,24),18),349.23,293.66))))*t))"
+                "|0.16*exp(-2.2*mod(t+0.5,1.0))*(sin(2*PI*(if(lt(mod(t,24),6),261.63,if(lt(mod(t,24),12),196.00,if(lt(mod(t,24),18),220.00,174.61))))*t)"
+                "+0.50*sin(2*PI*(if(lt(mod(t,24),6),440.00,if(lt(mod(t,24),12),329.63,if(lt(mod(t,24),18),349.23,293.66))))*t))");
+            break;
+
+        case AudioCinematicEpic:
+        default:
+            // Deep rich fifths & warm octave swell
+            expr = QLatin1String(
+                "0.16*(0.65+0.35*sin(2*PI*0.083*t))*(sin(2*PI*110*t)+0.75*sin(2*PI*164.81*t)+0.55*sin(2*PI*220*t)+0.35*sin(2*PI*329.63*t))"
+                "|0.16*(0.65+0.35*sin(2*PI*0.083*t+0.5))*(sin(2*PI*110.3*t)+0.75*sin(2*PI*165.2*t)+0.55*sin(2*PI*220.6*t)+0.35*sin(2*PI*330.2*t))");
+            break;
+    }
+
+    QProcess proc;
+#ifdef Q_OS_MACOS
+    const QString libDir = QDir(QFileInfo(ffmpegBin).absolutePath()).filePath(QLatin1String("../lib"));
+
+    if (QFileInfo::exists(libDir))
+    {
+        QProcessEnvironment env = QProcessEnvironment::systemEnvironment();
+        const QString canonical = QDir(libDir).canonicalPath();
+        const QString prev      = env.value(QLatin1String("DYLD_LIBRARY_PATH"));
+        env.insert(QLatin1String("DYLD_LIBRARY_PATH"),
+                   prev.isEmpty() ? canonical : (canonical + QLatin1Char(':') + prev));
+        proc.setProcessEnvironment(env);
+    }
+#endif
+
+    proc.start(ffmpegBin, QStringList()
+               << QLatin1String("-y")
+               << QLatin1String("-f") << QLatin1String("lavfi")
+               << QLatin1String("-i") << QString::fromLatin1("aevalsrc=%1:s=44100:d=%2")
+                                             .arg(expr)
+                                             .arg(durationSec, 0, 'f', 1)
+               << QLatin1String("-af") << postFilter
+               << QLatin1String("-c:a") << QLatin1String("pcm_s16le")
+               << outWav);
+
+    if (proc.waitForFinished(15000) && proc.exitCode() == 0 && QFileInfo(outWav).size() > 1024)
+    {
+        return outWav;
+    }
+
+    return QString();
 }
 
 } // namespace Digikam

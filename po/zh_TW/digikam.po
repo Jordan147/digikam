@@ -76438,3 +76438,56 @@ msgstr "目錄內所有相片（勾選保留，Shift+方向鍵旋轉擺正）"
 
 msgid "Reset Checks"
 msgstr "重置勾選狀態"
+
+msgid "Epilogue"
+msgstr "後序"
+
+msgid "Show closing epilogue:"
+msgstr "顯示結尾後序："
+
+msgid "Closing epilogue title (e.g. Thank You for Watching)"
+msgstr "結尾後序標題（例如：感謝觀賞）"
+
+msgid "Thank You for Watching"
+msgstr "感謝觀賞"
+
+msgid "Auto-enhance photo clarity, lighting and contrast"
+msgstr "轉檔時自動修正模糊、光線與對比（人物／景象更柔和清晰）"
+
+msgid "Soundtrack Mood:"
+msgstr "背景音格調："
+
+msgid "Randomize"
+msgstr "隨機更換"
+
+msgctxt "Audio Mood: None"
+msgid "None (Silent)"
+msgstr "無背景音（靜音）"
+
+msgctxt "Audio Mood: Custom File"
+msgid "Custom Audio File..."
+msgstr "自訂音訊檔案…"
+
+msgctxt "Audio Mood: Warm Acoustic"
+msgid "Warm Acoustic Strings"
+msgstr "溫暖木吉他弦音"
+
+msgctxt "Audio Mood: Calm Ambient"
+msgid "Calm Healing Ambient"
+msgstr "寧靜療癒氛圍"
+
+msgctxt "Audio Mood: Upbeat Travel"
+msgid "Upbeat Travel Rhythm"
+msgstr "輕快旅行節奏"
+
+msgctxt "Audio Mood: Romantic"
+msgid "Romantic Soft Piano"
+msgstr "浪漫柔和鋼琴"
+
+msgctxt "Audio Mood: Cinematic"
+msgid "Cinematic Warm Swell"
+msgstr "史詩暖調配樂"
+
+msgctxt "Audio Mood: Random"
+msgid "Random Mood (Auto-Switch)"
+msgstr "隨機格調（自動切換）"

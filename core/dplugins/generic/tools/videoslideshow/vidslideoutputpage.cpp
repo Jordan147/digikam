@@ -26,6 +26,7 @@
 #include <QHBoxLayout>
 #include <QListWidget>
 #include <QPushButton>
+#include <QRandomGenerator>
 #include <QStyle>
 #include <QComboBox>
 #include <QCheckBox>
@@ -75,7 +76,9 @@ public:
 
 public:
 
-    DFileSelector*       audioUrl    = nullptr;
+    QComboBox*           audioMoodVal    = nullptr;
+    QPushButton*         randomAudioBtn  = nullptr;
+    DFileSelector*       audioUrl        = nullptr;
     DFileSelector*       destUrl     = nullptr;
     FileSaveConflictBox* conflictBox = nullptr;
     QComboBox*           playerVal   = nullptr;
@@ -210,6 +213,19 @@ VidSlideOutputPage::VidSlideOutputPage(QWizard* const dialog, const QString& tit
     QWidget* const audioBox      = new QWidget(d->expanderBox);
     QGridLayout* const audioGrid = new QGridLayout(audioBox);
 
+    QLabel* const moodLabel  = new QLabel(i18n("Soundtrack Mood:"), audioBox);
+    d->audioMoodVal          = new QComboBox(audioBox);
+    const QMap<VidSlideSettings::AudioMood, QString> moodMap = VidSlideSettings::audioMoodNames();
+
+    for (auto mit = moodMap.constBegin(); mit != moodMap.constEnd(); ++mit)
+    {
+        d->audioMoodVal->addItem(mit.value(), (int)mit.key());
+    }
+
+    d->randomAudioBtn        = new QPushButton(i18n("Randomize"), audioBox);
+    d->randomAudioBtn->setToolTip(i18n("Pick and preview a random soundtrack mood."));
+    moodLabel->setBuddy(d->audioMoodVal);
+
     QLabel* const audioLabel = new QLabel(audioBox);
     audioLabel->setWordWrap(false);
     audioLabel->setText(i18n("Soundtrack File:"));
@@ -238,20 +254,28 @@ VidSlideOutputPage::VidSlideOutputPage(QWizard* const dialog, const QString& tit
                             "played in loop. If the audio length is larger than video, it will be trimmed. "
                             "Leave this setting empty if you do not want a soundtrack to the media.</i>"));
 
-    audioGrid->addWidget(audioLabel,      0, 0, 1, 1);
-    audioGrid->addWidget(d->audioUrl,     0, 1, 1, 2);
-    audioGrid->addWidget(durationLabel,   1, 0, 1, 1);
-    audioGrid->addWidget(d->duration,     1, 2, 1, 1);
+    audioGrid->addWidget(moodLabel,         0, 0, 1, 1);
+    audioGrid->addWidget(d->audioMoodVal,   0, 1, 1, 1);
+    audioGrid->addWidget(d->randomAudioBtn, 0, 2, 1, 1);
+    audioGrid->addWidget(audioLabel,        1, 0, 1, 1);
+    audioGrid->addWidget(d->audioUrl,       1, 1, 1, 2);
+    audioGrid->addWidget(durationLabel,     2, 0, 1, 1);
+    audioGrid->addWidget(d->duration,       2, 2, 1, 1);
 
 #ifdef HAVE_MEDIAPLAYER
 
-    audioGrid->addWidget(previewLabel,    2, 0, 1, 1);
-    audioGrid->addWidget(d->audioPlayer,  2, 2, 1, 1);
+    audioGrid->addWidget(previewLabel,      3, 0, 1, 1);
+    audioGrid->addWidget(d->audioPlayer,    3, 2, 1, 1);
 
 #endif
 
-    audioGrid->addWidget(audioNote,       3, 0, 1, 3);
+    audioGrid->addWidget(audioNote,         4, 0, 1, 3);
     audioGrid->setColumnStretch(1, 10);
+
+    connect(d->audioMoodVal, QOverload<int>::of(&QComboBox::currentIndexChanged),
+            this, &VidSlideOutputPage::slotAudioMoodChanged);
+    connect(d->randomAudioBtn, &QPushButton::clicked,
+            this, &VidSlideOutputPage::slotRandomizeAudioMood);
 
     d->expanderBox->addItem(audioBox,
                             QIcon::fromTheme(QLatin1String("audio-mp3")),
@@ -431,12 +455,12 @@ void VidSlideOutputPage::initializePage()
     }
 
     d->audioUrl->setFileDlgPath(d->settings->audioTrack);
-
-#ifdef HAVE_MEDIAPLAYER
-
-    d->audioPlayer->setAudioFile(d->settings->audioTrack);
-
-#endif
+    const int moodIdx = d->audioMoodVal->findData((int)d->settings->audioMood);
+    {
+        const QSignalBlocker blocker(d->audioMoodVal);
+        d->audioMoodVal->setCurrentIndex((moodIdx >= 0) ? moodIdx : 0);
+    }
+    slotAudioMoodChanged();
 
     d->destUrl->setFileDlgPath(d->settings->outputDir);
     d->conflictBox->setConflictRule(d->settings->conflictRule);
@@ -460,6 +484,7 @@ bool VidSlideOutputPage::validatePage()
     d->settings->vFormat             = (VidSlideSettings::VidFormat)d->formatVal->currentIndex();
     d->settings->outputDir           = d->destUrl->fileDlgPath();
     d->settings->audioTrack          = d->audioUrl->fileDlgPath();
+    d->settings->audioMood           = (VidSlideSettings::AudioMood)d->audioMoodVal->currentData().toInt();
     d->settings->conflictRule        = d->conflictBox->conflictRule();
     d->settings->outputPlayer        = (VidSlideSettings::VidPlayer)d->playerVal->currentIndex();
     d->settings->equalize            = d->equalize->isChecked();
@@ -557,29 +582,84 @@ void VidSlideOutputPage::slotTriggerUpdate()
     d->trigUpdate->start(1000);
 }
 
-bool VidSlideOutputPage::isComplete() const
+void VidSlideOutputPage::slotAudioMoodChanged()
 {
-    d->duration->setText(QLatin1String("---"));
+    const auto mood     = (VidSlideSettings::AudioMood)d->audioMoodVal->currentData().toInt();
+    const bool isCustom = (mood == VidSlideSettings::AudioCustomFile);
+    d->audioUrl->setEnabled(isCustom);
 
-    QString apath = d->audioUrl->fileDlgPath();
+    QString previewPath;
+
+    if (isCustom)
+    {
+        previewPath = d->audioUrl->fileDlgPath();
+    }
+    else if (mood != VidSlideSettings::AudioNone && d->settings)
+    {
+        const QString ffmpegBin = VidSlideSettings::resolveWorkingFFmpegPath(d->settings->ffmpegPath);
+        const QString tmpDir    = QStandardPaths::writableLocation(QStandardPaths::TempLocation)
+                                  + QLatin1String("/digikam_bgm_preview");
+        previewPath = VidSlideSettings::generateMoodAudioTrack(mood, ffmpegBin, tmpDir, 24.0);
+    }
 
 #ifdef HAVE_MEDIAPLAYER
+    d->audioPlayer->setAudioFile(previewPath);
+    d->audioPlayer->setDisabled(previewPath.isEmpty());
+#endif
+    d->duration->setText(previewPath.isEmpty() ? QLatin1String("---") : QLatin1String("00:00:24"));
+}
 
-    d->audioPlayer->setAudioFile(apath);
-    d->audioPlayer->setDisabled(apath.isEmpty());
+void VidSlideOutputPage::slotRandomizeAudioMood()
+{
+    static const VidSlideSettings::AudioMood moods[] =
+    {
+        VidSlideSettings::AudioWarmAcoustic,
+        VidSlideSettings::AudioCalmAmbient,
+        VidSlideSettings::AudioUpbeatTravel,
+        VidSlideSettings::AudioRomanticPiano,
+        VidSlideSettings::AudioCinematicEpic
+    };
+    const int cur = d->audioMoodVal->currentData().toInt();
+    int pick = (int)moods[QRandomGenerator::global()->bounded(5)];
 
+    if (pick == cur)
+    {
+        pick = (int)moods[(QRandomGenerator::global()->bounded(4) + 1) % 5];
+    }
 
+    const int idx = d->audioMoodVal->findData(pick);
+
+    if (idx >= 0)
+    {
+        d->audioMoodVal->setCurrentIndex(idx);
+    }
+}
+
+bool VidSlideOutputPage::isComplete() const
+{
+    const auto mood = (VidSlideSettings::AudioMood)d->audioMoodVal->currentData().toInt();
+
+    if (mood == VidSlideSettings::AudioCustomFile)
+    {
+        d->duration->setText(QLatin1String("---"));
+
+        QString apath = d->audioUrl->fileDlgPath();
+
+#ifdef HAVE_MEDIAPLAYER
+        d->audioPlayer->setAudioFile(apath);
+        d->audioPlayer->setDisabled(apath.isEmpty());
 #endif
 
-    if (!apath.isEmpty())
-    {
-        FFmpegLauncher ffmpeg;
-        ffmpeg.setSettings(d->wizard->settings());
-        d->wizard->settings()->soundtrackLength = ffmpeg.soundTrackLength(apath);
-
-        if (d->wizard->settings()->soundtrackLength.isValid())
+        if (!apath.isEmpty())
         {
-            d->duration->setText(d->wizard->settings()->soundtrackLength.toString());
+            FFmpegLauncher ffmpeg;
+            ffmpeg.setSettings(d->wizard->settings());
+            d->wizard->settings()->soundtrackLength = ffmpeg.soundTrackLength(apath);
+
+            if (d->wizard->settings()->soundtrackLength.isValid())
+            {
+                d->duration->setText(d->wizard->settings()->soundtrackLength.toString());
+            }
         }
     }
 

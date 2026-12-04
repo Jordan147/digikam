@@ -34,7 +34,9 @@ public:
     static QImage makeFramedImage(const QString& file,
                                   const QSize& outSize,
                                   bool autoOrient = false,
-                                  int manualAngle = -1);
+                                  int manualAngle = -1,
+                                  bool enhance = false);
+    static QImage enhancePhotoForVideo(const QImage& src);
     static QImage makeScaledImage(QImage& timg, const QSize& outSize);
     static QImage makeTitleImage(const QString& title,
                                  const QString& subtitle,

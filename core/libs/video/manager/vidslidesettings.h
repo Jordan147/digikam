@@ -153,6 +153,21 @@ public:
     };
 
     /**
+     * Built-in soundtrack moods & random mode.
+     */
+    enum AudioMood
+    {
+        AudioNone = 0,
+        AudioCustomFile,
+        AudioWarmAcoustic,
+        AudioCalmAmbient,
+        AudioUpbeatTravel,
+        AudioRomanticPiano,
+        AudioCinematicEpic,
+        AudioRandomMood
+    };
+
+    /**
      * Video rates in bits per seconds.
      */
     enum VidBitRate
@@ -215,6 +230,11 @@ public:
     static QMap<VidCodec,   QString> videoCodecNames();
     static QMap<VidFormat,  QString> videoFormatNames();
     static QMap<VidPlayer,  QString> videoPlayerNames();
+    static QMap<AudioMood,  QString> audioMoodNames();
+    static QString generateMoodAudioTrack(AudioMood mood,
+                                          const QString& ffmpegBin,
+                                          const QString& destDir,
+                                          double durationSec = 24.0);
 
     static QSize videoSizeFromType(VidType type);       ///< Return the current size from a type of video.
     static bool isVideoTVFormat(VidType type);          ///< Return true if type is a video TV format. If false is returned type is computer graphics screen format.
@@ -249,7 +269,9 @@ public:
     // -- Generator settings ------
 
     QList<QUrl>                       inputImages;                              ///< Images stream.
-    QString                           audioTrack;                               ///< Soundtrack stream.
+    QString                           audioTrack;                               ///< Custom soundtrack stream.
+    AudioMood                         audioMood         = AudioRandomMood;      ///< Built-in mood BGM or custom/none.
+    QString                           effectiveAudioTrack;                      ///< Resolved runtime audio path (custom or synthesized mood).
 
     TransitionMngr::TransType         transition        = TransitionMngr::None; ///< Transition type between images.
 
@@ -266,7 +288,7 @@ public:
     /**
      * Rule to follow if video file already exists.
      */
-    FileSaveConflictBox::ConflictRule conflictRule      = FileSaveConflictBox::OVERWRITE;
+    FileSaveConflictBox::ConflictRule conflictRule      = FileSaveConflictBox::DIFFNAME;
 
     /**
      * Encoded video stream directory.
@@ -297,7 +319,9 @@ public:
 
     bool                              enablePrologue       = true;              ///< Show top-level folder name as opening title segment.
     QString                           prologueTitle;                            ///< Editable opening title text.
-    int                               titleFrames          = 75;                ///< Frames to display prologue/preface title cards.
+    bool                              enableEpilogue       = true;              ///< Show closing epilogue title segment at end.
+    QString                           epilogueTitle;                            ///< Editable closing epilogue text.
+    int                               titleFrames          = 75;                ///< Frames to display prologue/preface/epilogue title cards.
 
     bool                              enableSubdirPrefaces = true;              ///< Insert section preface when subdirectory changes.
     QMap<QString, SubdirPreface>      subdirPrefaces;                           ///< Per-subdirectory preface settings.
@@ -309,6 +333,7 @@ public:
     int                               videoClipCount       = 3;                 ///< Number of story segments to clip per video.
     double                            videoClipSeconds     = 3.0;               ///< Duration in seconds per video story segment (default 3s).
     bool                              enableAutoOrient     = true;              ///< Automatically upright-orient photos.
+    bool                              autoEnhancePhoto     = true;              ///< Auto-correct blur, lighting, and contrast for clearer portraits & landscapes.
     QHash<QString, int>               manualRotations;                          ///< Per-file clockwise rotation override (0, 90, 180, 270).
     QHash<QString, int>               autoOrientations;                         ///< Persisted auto-detected clockwise rotation (0, 90, 180, 270).
 

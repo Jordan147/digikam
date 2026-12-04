@@ -43,6 +43,8 @@ public:
 private Q_SLOTS:
 
     void slotTriggerUpdate();
+    void slotAudioMoodChanged();
+    void slotRandomizeAudioMood();
     void slotRefreshCacheList();
     void slotKeepAllMaterials();
     void slotDiscardAllMaterials();

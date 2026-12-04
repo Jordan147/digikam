@@ -17,6 +17,8 @@
 // Qt includes
 
 #include <QByteArray>
+#include <QDir>
+#include <QFileInfo>
 #include <QMutex>
 #include <QMutexLocker>
 #include <QProcess>
@@ -132,6 +134,20 @@ void ProcessLauncher::run()
     d->process->setWorkingDirectory(d->dir);
 
     QProcessEnvironment env = adjustedEnvironmentForAppImage();
+#ifdef Q_OS_MACOS
+    if (!d->prog.isEmpty())
+    {
+        const QString libDir = QDir(QFileInfo(d->prog).absolutePath()).filePath(QLatin1String("../lib"));
+
+        if (QFileInfo::exists(libDir))
+        {
+            const QString canonical = QDir(libDir).canonicalPath();
+            const QString prev      = env.value(QLatin1String("DYLD_LIBRARY_PATH"));
+            env.insert(QLatin1String("DYLD_LIBRARY_PATH"),
+                       prev.isEmpty() ? canonical : (canonical + QLatin1Char(':') + prev));
+        }
+    }
+#endif
     d->process->setProcessEnvironment(env);
 
     {
